@@ -146,8 +146,8 @@ class MiseAJour:
 
     def _fiche(self):
         try:
-            brut = telecharger(self.adresse + "main/version.json", 4_000_000)
-            signature = telecharger(self.adresse + "main/version.json.sig", 1000)
+            # Signature sur la première ligne, fiche ensuite : un seul fichier, donc jamais dépareillés.
+            signature, _, brut = telecharger(self.adresse + "main/fiche.txt", 4_000_000).partition(b"\n")
         except (OSError, ValueError):
             raise Echec("Impossible de vérifier les mises à jour. Le PC a-t-il Internet ?") from None
         return brut, lire_fiche(brut, signature)
