@@ -1,6 +1,6 @@
 {
 "version": 14,
-"etiquette": "v14",
+"etiquette": "d3bd7ce78c1ad57b4cd775cc84a5655116588b4f",
 "notes": [
 "Bouton « Mettre à jour »",
 "Voix ULTRON",
@@ -168,8 +168,8 @@
 8056
 ],
 "miseajour.py": [
-"1d42647c906b07f485fffa0bedb640ed91e3cebacccd6121b8774b69ce84b725",
-20426
+"8b5bd0930aec158c209c8e6dd2404c3b894f8e245c098fa372ca922ec93cc22a",
+20430
 ],
 "oreille.py": [
 "9f7b5c89931b700f866871e57c1d4cbdf0c69e39df9d9700af1292ac53687e39",
