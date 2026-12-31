@@ -247,3 +247,5 @@ progress { height: 12px; accent-color: var(--bleu); } .fait { color: var(--vert)
 .titres { margin: 0; } .titres button { min-height: 52px; } .titres button .ico:last-child:not(:first-child) { color: var(--doux); } .bouton.grand { align-self: center; flex: none; }
 #diagnostic, #dossiers { width: 100%; max-width: 460px; } #diagnostic textarea { width: 100%; border: 0; border-radius: 16px; padding: 14px; background: #0c234f; color: inherit; font: 14px/1.5 ui-monospace, Consolas, monospace; resize: vertical; } #dossiers strong { overflow-wrap: anywhere; font-weight: 500; }
 @media (max-width: 480px) { .segments:has(label:nth-child(4)) span { font-size: 15px; } }
+.video { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .video button { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; min-height: 64px; border-radius: 18px; background: #0d2a5e; font-size: 14px; } .video button:active { background: var(--bleu); }
+@media (orientation: landscape) and (max-height: 500px) { .video button { min-height: 44px; padding: 4px; } .video span:last-child { display: none; } }

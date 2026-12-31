@@ -3,7 +3,7 @@
   const { el, icone } = HP;
 
   /* ---------- Liaison ---------- */
-  let prise = null, prete = false, raison = '', voulue = false, relance, vie, essais = 0;
+  let prise = null, prete = false, raison = '', voulue = false, relance, vie, garde, verifier = () => {}, essais = 0;
   const annoncer = (ok, texte) => {
     prete = ok; raison = texte;
     document.body.classList.toggle('direct', ok);
@@ -13,28 +13,33 @@
   const connecter = () => {
     clearTimeout(relance);
     if (!voulue || prise) return;
-    if (HP.connexion.etat !== 'relie') { annoncer(false, 'Reliez d’abord cet appareil au PC.'); return; }
+    if (HP.connexion.etat !== 'relie') { annoncer(false, HP.connexion.etat === 'absent' ? 'Le PC ne répond pas. Nouvel essai…' : 'Reliez d’abord cet appareil au PC.'); return; }
     annoncer(false, 'Connexion…');
     const p = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/direct');
     let refus = '';
     prise = p;
     p.onopen = () => p.send(JSON.stringify({ cle: HP.stockage.lire('cle', '') }));
-    p.onmessage = (e) => {
-      const m = JSON.parse(e.data);
-      if (m.pret) { essais = 0; annoncer(true, ''); clearInterval(vie); vie = setInterval(() => envoyer({ t: 'vie' }), 15000); }
-      if (m.erreur) refus = m.erreur;
-    };
-    p.onclose = () => {
+    const perdre = () => {
       if (prise !== p) return;
       prise = null;
-      clearInterval(vie);
+      clearInterval(vie); clearTimeout(garde);
       annoncer(false, refus || 'Connexion perdue. Nouvel essai…');
       if (!refus) relance = setTimeout(connecter, Math.min(5000, 500 * 2 ** essais++));
     };
+    /* Sans réponse en 4 secondes, la liaison est morte (téléphone verrouillé, Wi-Fi changé) : on recommence sans attendre. */
+    verifier = () => { envoyer({ t: 'vie' }); clearTimeout(garde); garde = setTimeout(() => { perdre(); p.close(); }, 4000); };
+    garde = setTimeout(() => { perdre(); p.close(); }, 8000);
+    p.onmessage = (e) => {
+      clearTimeout(garde);
+      const m = JSON.parse(e.data);
+      if (m.pret) { essais = 0; annoncer(true, ''); clearInterval(vie); vie = setInterval(() => { if (!document.hidden) verifier(); else envoyer({ t: 'vie' }); }, 15000); }
+      if (m.erreur) refus = m.erreur;
+    };
+    p.onclose = perdre;
   };
   const couper = () => {
     voulue = false;
-    clearTimeout(relance); clearInterval(vie);
+    clearTimeout(relance); clearInterval(vie); clearTimeout(garde);
     const p = prise;
     prise = null; annoncer(false, '');
     if (p) p.close();
@@ -44,10 +49,10 @@
     if (['souris', 'clavier', 'ecran'].includes(HP.vues.courante())) { voulue = true; connecter(); } else couper();
   });
   document.addEventListener('connexion', connecter);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) connecter(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(garde); return; } if (prise && prete) verifier(); else connecter(); });
 
   const etatDirect = () => {
-    const aRelier = HP.connexion.etat !== 'relie';
+    const aRelier = HP.connexion.etat === 'arelier';
     return el('p', { id: 'etat-direct', class: prete ? 'direct-ok' : 'bientot' }, el('span', {}, prete ? 'Vous commandez ' + HP.connexion.pc : raison || 'Connexion…'),
       !prete && aRelier && el('button', { type: 'button', class: 'bouton plein', onclick: () => HP.editeur.liaison() }, 'Relier'));
   };

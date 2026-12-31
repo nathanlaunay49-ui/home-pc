@@ -23,7 +23,7 @@
     try {
       const r = await HP.connexion.appeler('api/commande', commande, ['scene', 'lire'].includes(commande.action) ? 45000 : 6000);
       HP.connexion.prevoir(r.energie);
-      return { envoyee: true, ...(r.titre && { titre: r.titre }) };
+      return { ...r, envoyee: true };
     } catch (e) {
       HP.connexion.tester();
       return { envoyee: false, raison: e.message };
@@ -47,6 +47,7 @@
     effacer() {
       historique = [];
       HP.stockage.ecrire('historique', historique);
+      HP.stockage.ecrire('titres', []);
       document.dispatchEvent(new Event('historique'));
     },
     ouvrir: (r) => (r.type === 'scene' ? HP.commandes.scene(r) : r.type === 'logiciel' ? HP.commandes.logiciel({ id: r.logiciel, nom: r.nom }, r.id) : lancer({
@@ -58,14 +59,14 @@
     /* Une scène : le PC lit ses étapes dans sa propre copie et les joue une par une. */
     async scene(r) {
       if (HP.connexion.etat === 'relie') await HP.raccourcis.partager();
-      return lancer({ action: 'scene', raccourci: r.id, titre: r.nom });
+      return lancer({ action: 'scene', raccourci: r.id, titre: r.nom, doux: HP.reglages.doux });
     },
     /* Un film ou une musique du PC : { chemin, nom } depuis la liste, ou { recherche, genre } à la voix. */
     async lire(f) {
       const c = f.chemin ? { action: 'lire', chemin: f.chemin } : { action: 'lire', recherche: f.recherche, ...(f.genre && { genre: f.genre }) };
       const r = await transmettre(c);
       document.dispatchEvent(new CustomEvent('commande', { detail: { ...c, titre: f.nom || f.recherche, ...r } }));
-      if (r.envoyee) HP.medias.actualiser(true);
+      if (r.envoyee) { HP.fichiers.retenir(r); HP.medias.actualiser(true); }
       return r;
     },
     /* Lecture et volume : pas d'historique ni de carte, seulement un message si cela échoue. */
@@ -74,8 +75,10 @@
       if (r.envoyee) HP.medias.actualiser(true);
       return r;
     },
+    /* commande : plein_ecran, sous_titres, avancer ou reculer ; fois : nombre de sauts */
+    video: (commande, fois = 1) => transmettre({ action: 'video', commande, fois }),
     /* commande : veille, eteindre, redemarrer ou annuler */
-    energie: (commande, minutes = 0) => transmettre({ action: 'energie', commande, minutes }),
+    energie: (commande, minutes = 0) => transmettre({ action: 'energie', commande, minutes, doux: HP.reglages.doux }),
     rechercher: (requete, moteur = HP.reglages.moteur) => lancer({
       action: 'rechercher', requete, moteur, titre: requete, lien: lien(moteur, requete),
     }),
@@ -95,8 +98,8 @@
     },
     /* Logiciels du PC. La première lecture peut prendre quelques secondes. */
     logiciels: [],
-    async lireLogiciels() {
-      const r = await HP.connexion.appeler('api/logiciels', null, 45000);
+    async lireLogiciels(frais) {
+      const r = await HP.connexion.appeler('api/logiciels' + (frais ? '?frais' : ''), null, 45000);
       HP.connexion.logiciels = r.liste;
       return r.liste;
     },

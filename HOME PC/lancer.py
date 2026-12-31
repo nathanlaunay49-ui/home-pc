@@ -25,7 +25,7 @@ LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 def deja_lance():
     try:
-        with LOCAL.open(f"http://localhost:{PORT}/api/etat", timeout=3) as r:
+        with LOCAL.open(f"http://127.0.0.1:{PORT}/api/etat", timeout=3) as r:
             d = json.load(r)
             return d.get("version", 0) if d.get("service") == "homepc" else None
     except (OSError, ValueError, AttributeError):
@@ -34,7 +34,7 @@ def deja_lance():
 
 def arreter_ancienne():
     """Demande à l'autre version de HOME PC de s'arrêter, comme le bouton de sa page."""
-    demande = urllib.request.Request(f"http://localhost:{PORT}/api/pc/arreter", b'{"ok":true}', {"Content-Type": "application/json"})
+    demande = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/pc/arreter", b'{"ok":true}', {"Content-Type": "application/json"})
     try:
         LOCAL.open(demande, timeout=5).close()
     except OSError:
@@ -55,10 +55,22 @@ def se_cacher():
         ctypes.windll.kernel32.FreeConsole()
 
 
+def fenetre_sage():
+    """Un clic dans la fenêtre noire de Windows met normalement le programme en attente : on enlève ce piège."""
+    if sys.platform == "win32":
+        k, mode = ctypes.WinDLL("kernel32"), ctypes.c_uint32()
+        k.GetStdHandle.restype = ctypes.c_void_p
+        entree = ctypes.c_void_p(k.GetStdHandle(-10))
+        if k.GetConsoleMode(entree, ctypes.byref(mode)):
+            k.SetConsoleMode(entree, (mode.value | 0x80) & ~0x40)
+
+
 def main():
     discret = "--discret" in sys.argv[1:]
     if discret:
         se_cacher()
+    else:
+        fenetre_sage()
     version = deja_lance()
     if version == VERSION:
         print("HOME PC est déjà lancé : j'ouvre sa page.")

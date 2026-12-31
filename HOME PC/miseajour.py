@@ -366,7 +366,7 @@ def repond(version, processus, secondes, port=8080):
     fin = time.monotonic() + secondes
     while time.monotonic() < fin:
         try:
-            with LOCAL.open(f"http://localhost:{port}/api/etat", timeout=3) as r:
+            with LOCAL.open(f"http://127.0.0.1:{port}/api/etat", timeout=3) as r:
                 if json.load(r).get("version") == version:
                     return True
         except (OSError, ValueError, AttributeError):

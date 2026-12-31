@@ -191,7 +191,7 @@ class Fichiers:
             self.demarrer(str(f))
         except OSError:
             raise Introuvable("Windows n'a pas de lecteur pour ce fichier. VLC, gratuit, les lit presque tous.") from None
-        return titre(f.name)
+        return {"titre": titre(f.name), "chemin": chemin, "genre": genre(f.name)}
 
     def lire_demande(self, demande, voulu=None):
         trouves = self.chercher(demande, voulu, 1)

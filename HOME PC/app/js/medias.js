@@ -23,6 +23,12 @@
     } catch { /* le voyant de connexion signale déjà la coupure */ }
   };
 
+  const video = (nom, ic, commande) => el('button', { type: 'button', onclick: async () => {
+    if (navigator.vibrate) navigator.vibrate(12);
+    const r = await HP.commandes.video(commande);
+    if (!r.envoyee) HP.message(r.raison); else if (r.secondes > 10) HP.message(`${r.lecteur} avance de ${r.secondes} secondes.`);
+  } }, icone(ic), el('span', {}, nom));
+
   const contenu = () => {
     const l = etat && etat.lecteur, relie = HP.connexion.etat === 'relie';
     const titre = !relie ? 'Reliez cet appareil au PC' : l ? l.titre || 'Lecture en cours' : etat && etat.suivi ? 'Aucune lecture en cours' : 'Commandes du PC';
@@ -45,6 +51,7 @@
           onchange: () => { geste = 0; } }),
         b('Monter le volume', 'audio', () => envoyer({ action: 'volume', pas: 5 }))),
       affiche,
+      relie && el('div', { class: 'video' }, video('Reculer', 'recul', 'reculer'), video('Avancer', 'avance', 'avancer'), video('Sous-titres', 'soustitres', 'sous_titres'), video('Plein écran', 'plein', 'plein_ecran')),
     ];
   };
 

@@ -20,7 +20,8 @@ import time
 import unicodedata
 
 WINDOWS = platform.system() == "Windows"
-FRAICHEUR = 300  # secondes avant de relire la liste
+FRAICHEUR = 3600  # secondes avant de relire la liste ; le formulaire « Logiciel » demande toujours une liste fraîche
+PLANCHER = 15  # mais pas plus souvent que cela
 MENU = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
         "Get-StartApps | Select-Object Name,AppID | ConvertTo-Json -Compress")  # texte fixe
 ECARTES = re.compile(
@@ -134,13 +135,16 @@ class Logiciels:
 
     def lister(self, forcer=False):
         with self.verrou:
-            if self.lu is None or forcer or time.monotonic() - self.lu > FRAICHEUR:
+            if self.lu is None or forcer and time.monotonic() - self.lu > PLANCHER or time.monotonic() - self.lu > FRAICHEUR:
                 tous, noms = {}, set()
                 for source in self.sources:
                     try:
                         trouves = source()
                     except (OSError, ImportError):
                         continue  # Steam ou Epic absent
+                    except Exception as e:  # une liste abîmée ne doit pas cacher les autres
+                        print(f"Une liste de logiciels est illisible : {type(e).__name__}", flush=True)
+                        continue
                     for e in trouves:
                         if e and simplifier(e["nom"]) not in noms:
                             noms.add(simplifier(e["nom"]))

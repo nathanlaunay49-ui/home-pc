@@ -75,6 +75,7 @@
   const plus = () => [
     el('h2', {}, 'Alimentation du PC'),
     alimentation(),
+    el('label', { class: 'bascule' }, el('span', {}, 'Baisser le son en douceur avant la fin d’une minuterie'), el('input', { id: 'reg-doux', type: 'checkbox', role: 'switch', checked: HP.reglages.doux, onchange: (e) => HP.changerReglage('doux', e.target.checked) })),
     el('p', { class: 'note' }, 'Vous aurez toujours quelques secondes pour annuler. Le téléphone ne peut pas rallumer un PC éteint.'),
     el('h2', {}, 'Sur le PC'),
     el('div', { class: 'etats' }, el('button', { type: 'button', onclick: () => HP.vues.aller('fichiers') }, icone('dossier'), 'Mes films et musiques')),

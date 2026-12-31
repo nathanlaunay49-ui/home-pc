@@ -168,6 +168,21 @@
     return null;
   };
 
+  /* ---------- Télécommande vidéo ---------- */
+  const comprendreVideo = (phrase) => {
+    const n = sansPolitesse(phrase), v = (reponse, commande, fois) => ({ reponse, faire: async () => {
+      const r = await HP.commandes.video(commande, fois);
+      return r.envoyee && r.secondes ? { ...r, reponse: `${commande === 'avancer' ? 'J’avance' : 'Je recule'} de ${r.secondes < 100 ? r.secondes + ' secondes' : direDuree(Math.round(r.secondes / 60))}.` } : r.envoyee ? r : { ...r, dit: true };
+    } });
+    if (/^(?:(?:mets?|passe|active|enleve|quitte|sors)(?: la video| le film| youtube| netflix)?(?: en| du| le| de)? ?)?plein ecran$/.test(n)) return v('C’est fait.', 'plein_ecran');
+    if (/^(?:(?:mets?|active|affiche|enleve|coupe|change|retire|desactive) )?(?:les |des )?sous titres$/.test(n)) return v('C’est fait.', 'sous_titres');
+    const m = n.match(/^(avance|recule|reviens en arriere|retour en arriere)(?: (?:la video|le film))?(?: de)?(?: (\d{1,3}|une?|deux|trois|quatre|cinq|dix|quinze|vingt|trente|quarante|cinquante) (secondes?|minutes?))?$/);
+    if (!m) return null;
+    const s = m[2] ? (Number(m[2]) || MOTS[m[2]]) * (m[3].startsWith('min') ? 60 : 1) : 10;
+    if (s > 300) return { reponse: 'Je peux avancer ou reculer de cinq minutes au maximum.' };
+    return v(m[1] === 'avance' ? 'J’avance.' : 'Je recule.', m[1] === 'avance' ? 'avancer' : 'reculer', Math.max(1, Math.round(s / 10)));
+  };
+
   /* ---------- Films et musiques du PC ---------- */
   const comprendreFichier = (phrase) => {
     const n = sansPolitesse(phrase);
@@ -178,7 +193,7 @@
     const m = n.match(/^(?:mets?|mettre|lances?|lancer|joues?|jouer|lis|lire|ouvre|regarder?) (?:moi |nous )?(?:(?:le|la|l|un|une|mon|ma) )?(film|video|episode|serie|dessin anime|musique|chanson|morceau|titre|album) (?:(?:qui s )?appelee? )?(.+)$/);
     if (!m || /\b(?:pause|lecture|suivante?|precedente?|fort|forte|muet|volume|google|youtube|spotify|netflix|deezer|disney|twitch|plein ecran)\b/.test(m[2])) return null;
     const son = ['musique', 'chanson', 'morceau', 'titre', 'album'].includes(m[1]), recherche = m[2].replace(/ (?:du pc|sur le pc|sur l ordinateur|sur la tele)$/, '').replace(son ? /^(?:de |d |du )/ : /^$/, '');
-    return { reponse: `Je lance ${recherche}.`, faire: async () => { const r = await HP.commandes.lire({ recherche, genre: son ? 'son' : 'video' }); return r.envoyee ? { ...r, reponse: `Je lance ${r.titre}.` } : { ...r, reponse: `J’ai cherché « ${recherche} » sur le PC.` }; } };
+    return { reponse: `Je lance ${recherche}.`, faire: async () => { const r = await HP.commandes.lire({ recherche, genre: son ? 'son' : 'video' }); return r.envoyee ? { ...r, reponse: `Je lance ${r.titre}.` } : { ...r, dit: true, raison: r.raison.startsWith('Je ne trouve pas') ? `Je ne trouve pas « ${recherche} » dans les films et musiques du PC.` : r.raison }; } };
   };
 
   /* ---------- Veille, arrêt, minuterie ---------- */
@@ -241,6 +256,8 @@
       sujet = sujet.replace(/^(?:sur\s+)?(?:(?:des|de la|du|de)\s+|de l[’']\s*|d[’'])?/i, '').trim();
       if (sujet) return { reponse: `Compris : rechercher « ${sujet} » sur ${HP.commandes.MOTEURS[moteur].nom}.`, faire: () => HP.commandes.rechercher(sujet, moteur) };
     }
+    const video = comprendreVideo(n);
+    if (video) return video;
     const fichier = comprendreFichier(n);
     if (fichier) return fichier;
     const energie = comprendreEnergie(n);
@@ -270,7 +287,7 @@
     if (/\b(bonjour|bonsoir|salut|coucou)\b/.test(n)) return { reponse: 'Bonjour. Tous les systèmes de l’interface sont prêts.' };
     if (/\b(merci)\b/.test(n)) return { reponse: 'Avec plaisir.' };
     if (/\b(qui es tu|ton nom|tu es qui)\b/.test(n)) return { reponse: 'Je suis ULTRON, l’assistant de HOME PC. Je commande le PC, je lance vos recherches et je réponds à vos questions simples.' };
-    if (/\b(aide|que sais tu|peux tu faire|sais faire)\b/.test(n)) return { reponse: 'Demandez-moi d’ouvrir un raccourci ou un logiciel du PC, de lancer une recherche, de mettre en pause, de régler le volume, de lancer un film ou une musique du PC, de jouer une scène comme « soirée film », d’éteindre le PC, de revenir à l’accueil ou de donner l’heure.' };
+    if (/\b(aide|que sais tu|peux tu faire|sais faire)\b/.test(n)) return { reponse: 'Demandez-moi d’ouvrir un raccourci ou un logiciel du PC, de lancer une recherche, de mettre en pause, de régler le volume, de passer en plein écran, de lancer un film ou une musique du PC, de jouer une scène comme « soirée film », d’éteindre le PC, de revenir à l’accueil ou de donner l’heure.' };
     return { reponse: 'Je ne sais pas encore répondre à cela. Essayez « ouvre YouTube » ou « recherche des films de science-fiction ». Pour une vraie conversation, branchez un modèle depuis la page du PC.', vague: true };
   };
 
@@ -319,7 +336,8 @@
         if (!actuel()) return;
         reponse = resultat?.reponse || reponse; /* le vrai titre trouvé par le PC */
       }
-      const suite = resultat && resultat.envoyee === false
+      if (resultat?.dit) reponse = resultat.raison;
+      const suite = resultat && resultat.envoyee === false && !resultat.dit
         ? ` Mais cela n’a pas marché. ${resultat.raison}` : '';
       ajouter('ultron', reponse + suite, resultat && !resultat.envoyee ? resultat.lien : null);
       await HP.voix.dire(reponse + suite);

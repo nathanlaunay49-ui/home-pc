@@ -23,6 +23,9 @@
     HP.commandes.lire(f);
   } }, icone(f.genre === 'dossier' ? 'dossier' : f.genre === 'video' ? 'film' : 'note'), el('span', {}, f.nom), f.genre === 'dossier' && icone('suite')));
 
+  /* Gardés sur cet appareil seulement ; « Effacer l'historique » les oublie aussi. */
+  const derniers = () => { const d = HP.stockage.lire('titres', []); return Array.isArray(d) ? d : []; };
+
   const contenu = () => {
     const vide = cherche ? 'Aucun titre ne correspond.' : chemin ? 'Aucun film ni aucune musique dans ce dossier.' : 'Aucun dossier trouvé.';
     return [
@@ -32,6 +35,7 @@
       erreur ? el('p', { class: 'erreur', role: 'alert' }, erreur)
         : !elements ? el('p', { class: 'vide' }, cherche ? 'Le PC cherche…' : 'Le PC lit le dossier…')
           : elements.length ? el('ul', { class: 'recherches titres' }, elements.map(ligne)) : el('p', { class: 'vide' }, vide),
+      !chemin && !cherche && derniers().length > 0 && el('div', { class: 'groupe-titres' }, el('h2', {}, 'Derniers lancés'), el('ul', { class: 'recherches titres' }, derniers().map(ligne))),
       !chemin && !cherche && el('p', { class: 'note' }, 'Le fichier s’ouvre sur le PC, dans votre lecteur habituel. Pour montrer un autre dossier ou un disque, ajoutez-le depuis la page HOME PC du PC.'),
     ];
   };
@@ -39,6 +43,11 @@
 
   let attente;
   HP.fichiers = {
+    retenir(r) {
+      if (!r.chemin) return;
+      HP.stockage.ecrire('titres', [{ chemin: r.chemin, nom: r.titre, genre: r.genre }, ...derniers().filter((x) => x.chemin !== r.chemin)].slice(0, 6));
+      if (!chemin && !cherche && elements) dessiner();
+    },
     vue() {
       charger(cherche ? { recherche: cherche } : { chemin });
       return [

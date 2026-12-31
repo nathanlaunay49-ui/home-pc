@@ -96,7 +96,7 @@
       dessinerLogiciels();
       if (HP.connexion.etat !== 'relie') { lignes.replaceChildren(el('p', { class: 'note' }, 'Reliez d’abord cet appareil au PC pour voir ses logiciels.')); return; }
       if (!HP.connexion.logiciels.length) lignes.replaceChildren(el('p', { class: 'note' }, 'Le PC prépare la liste…'));
-      try { await HP.connexion.lireLogiciels(); dessinerLogiciels(); } catch (e) { lignes.replaceChildren(el('p', { class: 'erreur' }, e.message)); }
+      try { await HP.connexion.lireLogiciels(true); dessinerLogiciels(); } catch (e) { lignes.replaceChildren(el('p', { class: 'erreur' }, e.message)); }
     };
     /* Scène : des cases à cocher, rien à écrire. */
     const zoneScene = el('div', { class: 'groupe' });

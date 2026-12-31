@@ -45,6 +45,7 @@ Certains films protégés peuvent apparaître noirs, et l'écran de verrouillage
 
 Dans « Plus », choisissez un délai puis « Mettre en veille », « Éteindre » ou « Redémarrer ». Ou dites à ULTRON : « éteins dans 30 minutes ».
 Un bandeau montre le temps restant et permet d'annuler, comme la phrase « annule ».
+Avec une minuterie, le son descend pendant les vingt dernières secondes, puis le volume habituel est remis. Ce réglage se coupe dans « Plus ».
 Un document non enregistré peut retenir l'arrêt : Windows vous laisse alors décider.
 Le téléphone ne peut pas rallumer un PC éteint ou en veille.
 
@@ -65,7 +66,15 @@ Touchez-la sur l'accueil, ou dites : « ULTRON, soirée film ». Un arrêt prév
 Dans « Audio », touchez « Mes films et musiques ». On y voit les dossiers Vidéos, Musique et Téléchargements du PC. Un appui lance le fichier sur le PC, dans votre lecteur habituel.
 ULTRON comprend « mets le film Interstellar » ou « mets la chanson One More Time ». Il cherche dans les noms des fichiers.
 Pour un autre dossier ou un disque, collez son adresse sur la page du PC, dans « Films et musiques ».
+« Derniers lancés » garde sur le téléphone les six derniers titres ; « Effacer l'historique », dans les réglages, les oublie.
 Si Windows ne sait pas lire un fichier, installez VLC, gratuit.
+
+## Télécommande vidéo
+
+Dans « Audio », les boutons « Reculer », « Avancer », « Sous-titres » et « Plein écran » agissent sur la vidéo au premier plan du PC.
+Ils connaissent YouTube, Netflix, Disney+ et Prime Video dans le navigateur, ainsi que VLC et le Lecteur multimédia de Windows. Ailleurs, HOME PC refuse au lieu d'appuyer au hasard.
+Netflix, Disney+ et le Lecteur multimédia n'ont pas de touche pour les sous-titres : choisissez-les avec la page « Écran ».
+ULTRON comprend « plein écran », « mets les sous-titres », « avance de 30 secondes » et « recule ».
 
 ## Choisir la voix d'ULTRON
 
@@ -124,7 +133,7 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 
 ## Sécurité
 
-- Les raccourcis et ULTRON n'ont que huit actions : ouvrir une adresse http(s), lancer un logiciel de la liste dressée par le PC, lancer une recherche, commander la lecture, régler le volume, lancer un film ou une musique des dossiers choisis, jouer une scène enregistrée, et mettre en veille, éteindre ou redémarrer le PC.
+- Les raccourcis et ULTRON n'ont que neuf actions : ouvrir une adresse http(s), lancer un logiciel de la liste dressée par le PC, lancer une recherche, commander la lecture, appuyer sur les touches vidéo d'un lecteur connu, régler le volume, lancer un film ou une musique des dossiers choisis, jouer une scène enregistrée, et mettre en veille, éteindre ou redémarrer le PC.
 - La souris et le clavier donnent à un appareil relié le même contrôle qu'une vraie souris. Retirez un appareil perdu depuis la page du PC.
 - Les appareils reliés voient seulement les noms des vidéos et des musiques des dossiers choisis. Seul le PC peut ajouter un dossier. Aucun autre fichier n'est montré ni ouvert, et une scène ne fait que ces mêmes actions.
 - L'écran n'est envoyé qu'aux appareils reliés, et seulement quand la page « Écran » est ouverte. ULTRON n'y a pas accès.
@@ -140,7 +149,7 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 - `Lancer HOME PC.bat`, `lancer.py` : démarrage, `demarrage.py` : lancement avec Windows
 - `entrees.py` : souris et clavier de Windows
 - `logiciels.py` : liste et lancement des logiciels, `fichiers.py` : films et musiques
-- `ecran.py` : image de l'écran, `energie.py` : veille et arrêt
+- `ecran.py` : image de l'écran, `energie.py` : veille et arrêt, `video.py` : touches des lecteurs vidéo
 - `medias.py` : lecture et volume de Windows
 - `oreille.py` : écoute, `voix.py` : voix du PC, `paquets.py` : téléchargements vérifiés, `cerveau.py` : conversation facultative, `certificats.py` : connexion chiffrée
 - `miseajour.py` : mises à jour signées, `version.json` : empreinte de chaque fichier

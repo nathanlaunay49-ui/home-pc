@@ -26,12 +26,20 @@
   const connecter = () => {
     clearTimeout(relance);
     if (!voulue || prise || document.hidden) return;
-    if (HP.connexion.etat !== 'relie') { annoncer('Reliez d’abord cet appareil au PC.'); return; }
+    if (HP.connexion.etat !== 'relie') { annoncer(HP.connexion.etat === 'absent' ? 'Le PC ne répond pas. Nouvel essai…' : 'Reliez d’abord cet appareil au PC.'); return; }
     if (!image) annoncer('Connexion à l’écran…');
     const p = prise = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/ecran');
     p.binaryType = 'arraybuffer';
     let refus = '';
-    const vivant = () => { clearTimeout(garde); garde = setTimeout(() => p.close(), 10000); };
+    const perdre = () => {
+      if (prise !== p) return;
+      prise = null;
+      clearTimeout(garde);
+      annoncer(refus || 'Image perdue. Nouvel essai…');
+      if (!refus) relance = setTimeout(connecter, Math.min(5000, 500 * 2 ** essais++));
+    };
+    const vivant = () => { if (prise !== p) return; clearTimeout(garde); garde = setTimeout(() => { perdre(); p.close(); }, 10000); }; /* un réseau coupé ne prévient pas */
+    vivant();
     p.onopen = () => { vivant(); p.send(JSON.stringify({ cle: HP.stockage.lire('cle', '') })); };
     p.onmessage = async (e) => {
       vivant();
@@ -58,13 +66,7 @@
       doser(performance.now() - envoiA);
       demander();
     };
-    p.onclose = () => {
-      if (prise !== p) return;
-      prise = null;
-      clearTimeout(garde);
-      annoncer(refus || 'Image perdue. Nouvel essai…');
-      if (!refus) relance = setTimeout(connecter, Math.min(5000, 500 * 2 ** essais++));
-    };
+    p.onclose = perdre;
   };
   const couper = () => {
     voulue = false;

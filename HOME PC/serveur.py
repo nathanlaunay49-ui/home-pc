@@ -16,6 +16,7 @@ import re
 import secrets
 import socket
 import ssl
+import sys
 import threading
 import time
 import urllib.parse
@@ -31,12 +32,13 @@ import logiciels
 import medias
 import miseajour
 import oreille
+import video
 import voix
 
 ICI = pathlib.Path(__file__).resolve().parent
 APP = ICI / "app"
 APPAREILS = ICI / "donnees" / "appareils.json"
-VERSION = 15
+VERSION = 16
 PORT = 8080
 PORT_SUR = 8443  # le même serveur, chiffré : obligatoire pour le micro
 DUREE_CODE = 600  # un code de liaison vit dix minutes
@@ -63,7 +65,7 @@ def texte(valeur, maximum):
     if not isinstance(valeur, str):
         raise Refus(400, "Valeur invalide.")
     valeur = valeur.strip()
-    if not valeur or len(valeur) > maximum or re.search(r"[\x00-\x1f\x7f]", valeur):
+    if not valeur or len(valeur) > maximum or re.search(r"[\x00-\x1f\x7f\ud800-\udfff]", valeur):
         raise Refus(400, "Valeur invalide.")
     return valeur
 
@@ -119,7 +121,7 @@ def action_energie(demande, pc):
     if commande == "annuler":
         pc.energie.annuler()
     elif isinstance(commande, str) and commande in energie.COMMANDES and type(minutes) is int and 0 <= minutes <= energie.MAXIMUM:
-        pc.energie.programmer(commande, minutes)
+        pc.energie.programmer(commande, minutes, demande.get("doux") is True)
     else:
         raise Refus(400, "Commande d'alimentation inconnue.")
 
@@ -134,13 +136,24 @@ def action_lancer(demande, pc):
 def action_lire(demande, pc):
     try:
         if "chemin" in demande:
-            return {"titre": pc.fichiers.lire(demande["chemin"])}
+            return pc.fichiers.lire(demande["chemin"])
         genre = demande.get("genre")
         if genre not in (None, "video", "son"):
             raise Refus(400, "Genre inconnu.")
-        return {"titre": pc.fichiers.lire_demande(texte(demande.get("recherche"), 200), genre)}
+        return pc.fichiers.lire_demande(texte(demande.get("recherche"), 200), genre)
     except fichiers.Introuvable as e:
         raise Refus(409, str(e)) from None
+
+
+def action_video(demande, pc):
+    commande, fois = demande.get("commande"), demande.get("fois", 1)
+    if not isinstance(commande, str) or commande not in video.COMMANDES or type(fois) is not int or not 1 <= fois <= 30:
+        raise Refus(400, "Commande vidéo inconnue.")
+    try:
+        lecteur, secondes = pc.video.commander(commande, fois)
+    except video.Impossible as e:
+        raise Refus(409, str(e)) from None
+    return {"lecteur": lecteur, "secondes": secondes}
 
 
 def action_scene(demande, pc):
@@ -161,7 +174,7 @@ def action_scene(demande, pc):
             etapes.append({"action": "ouvrir", "lien": r["url"]} if r["type"] == "site" else {"action": "lancer", "logiciel": r["logiciel"]}
                           if r["type"] == "logiciel" else {"action": "rechercher", "requete": r["requete"], "moteur": r["moteur"]})
     if scene["fin"]:
-        etapes.append({"action": "energie", **scene["fin"]})
+        etapes.append({"action": "energie", **scene["fin"], "doux": demande.get("doux") is True})
     soucis = ["Un raccourci de cette scène a été supprimé."] if absents else []
     for i, etape in enumerate(etapes):  # une étape ratée n'empêche pas les suivantes
         try:
@@ -177,7 +190,7 @@ def action_scene(demande, pc):
 
 ACTIONS = {"ouvrir": action_ouvrir, "rechercher": action_rechercher, "lecture": action_lecture, "volume": action_volume,
            "energie": action_energie, "lancer": action_lancer,
-           "lire": action_lire, "scene": action_scene}
+           "lire": action_lire, "scene": action_scene, "video": action_video}
 
 
 def executer(demande, pc):
@@ -190,6 +203,8 @@ def executer(demande, pc):
         raise Refus(501, "La veille et l'arrêt ne marchent que sous Windows pour l'instant.")
     if nom == "lancer" and not pc.logiciels:
         raise Refus(501, "Les logiciels ne s'ouvrent que sous Windows pour l'instant.")
+    if nom == "video" and not pc.video:
+        raise Refus(501, "La télécommande vidéo ne marche que sous Windows pour l'instant.")
     if nom == "lire" and not pc.fichiers:
         raise Refus(501, "Vos films et musiques ne s'ouvrent que sous Windows pour l'instant.")
     try:
@@ -204,7 +219,10 @@ def ecrire_fichier(fichier, donnees):
     """Écrit d'un seul coup : une coupure de courant ne peut pas laisser un fichier à moitié écrit."""
     fichier.parent.mkdir(exist_ok=True)
     provisoire = fichier.with_suffix(".tmp")
-    provisoire.write_text(json.dumps(donnees, ensure_ascii=False, indent=1), "utf-8")
+    with open(provisoire, "w", encoding="utf-8") as f:
+        json.dump(donnees, f, ensure_ascii=False, indent=1)
+        f.flush()
+        os.fsync(f.fileno())  # vraiment sur le disque avant de remplacer l'ancien
     provisoire.replace(fichier)
 
 
@@ -369,7 +387,8 @@ class Serveur(http.server.ThreadingHTTPServer):
 
     def __init__(self, port=PORT, liaison=None, son=None):
         self.son = son or (medias.Medias().demarrer() if entrees.WINDOWS else None)
-        self.energie = energie.Energie() if entrees.WINDOWS else None
+        self.energie = energie.Energie(son=self.son) if entrees.WINDOWS else None
+        self.video = video.Video() if entrees.WINDOWS else None
         self.logiciels = logiciels.Logiciels() if entrees.WINDOWS else None
         self.liaison = liaison or Liaison()
         self.fichiers = fichiers.Fichiers(self.liaison.fichier.with_name("dossiers.json"), ecrire_fichier) if entrees.WINDOWS else None
@@ -382,6 +401,11 @@ class Serveur(http.server.ThreadingHTTPServer):
         self.autorite = None  # certificat public, quand la connexion chiffrée est prête
         self.sur = None
         super().__init__(("0.0.0.0", port), Page)
+
+    def handle_error(self, request, client_address):
+        erreur = sys.exception()
+        if not isinstance(erreur, (ConnectionError, TimeoutError)):  # un appareil parti n'est pas un problème
+            print(f"Une demande a échoué : {type(erreur).__name__}", flush=True)
 
     def securiser(self, ip, port=PORT_SUR):
         """Ouvre aussi l'adresse chiffrée. Sans elle, tout marche sauf le micro du téléphone."""
@@ -448,6 +472,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
     server_version = "HOMEPC"
     sys_version = ""
     timeout = 15
+    marque = None
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
         ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -460,11 +485,39 @@ class Page(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    empreintes = {}
+
+    def send_head(self):
+        """Compare le contenu des pages, pas leur date : après une mise à jour ou un retour en arrière, une date peut tromper le téléphone."""
+        chemin = pathlib.Path(self.translate_path(self.path))
+        if chemin.is_dir():
+            chemin /= "index.html"
+        try:
+            s = chemin.stat()
+            cle = (str(chemin), s.st_mtime_ns, s.st_size)
+            if cle not in self.empreintes:
+                self.empreintes[cle] = '"' + hashlib.sha256(chemin.read_bytes()).hexdigest()[:20] + '"'
+            self.marque = self.empreintes[cle]
+        except OSError:
+            self.marque = None
+        if self.marque and self.headers.get("If-None-Match", "").removeprefix("W/") == self.marque:
+            self.send_response(304)
+            self.end_headers()
+            return None
+        del self.headers["If-Modified-Since"]
+        return super().send_head()
+
+    def send_response(self, *a):
+        self.corps_envoye = True
+        super().send_response(*a)
+
     def list_directory(self, path):
         self.send_error(404)
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
+        if self.marque:
+            self.send_header("ETag", self.marque)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -529,8 +582,16 @@ class Page(http.server.SimpleHTTPRequestHandler):
             self.close_connection = True
             self.vider()
             self.repondre({"erreur": r.raison}, r.code)
+        except (ConnectionError, TimeoutError, ssl.SSLError):
+            raise  # appareil parti : personne à qui répondre
+        except Exception as e:  # un défaut imprévu doit se voir, au lieu de ressembler à une panne du Wi-Fi
+            print(f"Erreur imprévue pour {chemin} : {type(e).__name__} : {e}", flush=True)
+            self.close_connection = True
+            if not self.corps_envoye:
+                self.vider()
+                self.repondre({"erreur": f"Le PC a rencontré un problème imprévu ({type(e).__name__})."}, 500)
 
-    corps_lu = False
+    corps_lu = corps_envoye = False
 
     def vider(self):
         """Finit de recevoir une demande refusée : sinon le téléphone ne voit qu'une coupure, sans la raison."""
@@ -621,7 +682,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
         if self.headers.get("Upgrade", "").lower() != "websocket" or not jeton or not self.headers.get("Origin"):
             raise Refus(400, "Liaison directe attendue.")
         accord = hashlib.sha1((jeton + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()
-        self.close_connection = True
+        self.close_connection = self.corps_envoye = True
         self.wfile.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                           f"Sec-WebSocket-Accept: {base64.b64encode(accord).decode()}\r\n\r\n").encode())
         self.connection.settimeout(45)  # le téléphone donne signe de vie toutes les 15 secondes
@@ -824,6 +885,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
         lignes.append(f"Appareils reliés : {len(s.liaison.appareils)}, connexion sécurisée : {'oui' if s.sur else 'non'}")
         if s.son:
             essai("Son", lambda: "oui" if s.son.etat()["volume"] is not None else "volume illisible")
+            essai("Télécommande vidéo", lambda: video.reconnaitre(*video.au_premier_plan()) or "aucun lecteur connu au premier plan") if entrees.WINDOWS else None
             essai("Titre en cours", lambda: "suivi par Windows" if s.son.etat()["suivi"] else "non suivi")
         if entrees.WINDOWS or s.logiciels:
             essai("Écran", ecran_lu)
@@ -860,7 +922,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
 
     def lister_logiciels(self):
         self.exiger_liaison()
-        return {"liste": self.server.logiciels.lister() if self.server.logiciels else []}
+        return {"liste": self.server.logiciels.lister(forcer="frais" in urllib.parse.urlsplit(self.path).query) if self.server.logiciels else []}
 
     def icone(self):
         self.exiger_liaison()
