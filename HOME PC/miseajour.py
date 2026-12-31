@@ -59,7 +59,7 @@ def lire_fiche(brut, signature):
         f = json.loads(brut)
         version, etiquette, fichiers = f["version"], f["etiquette"], f["fichiers"]
         notes = [str(n)[:200] for n in f.get("notes", [])][:8]
-        if type(version) is not int or not re.fullmatch(r"v\d{1,6}", etiquette) or not isinstance(fichiers, dict) or "lancer.py" not in fichiers:
+        if type(version) is not int or not re.fullmatch(r"[0-9a-f]{40}", etiquette) or not isinstance(fichiers, dict) or "lancer.py" not in fichiers:
             raise ValueError
         if len({n.lower() for n in fichiers}) != len(fichiers):
             raise ValueError
