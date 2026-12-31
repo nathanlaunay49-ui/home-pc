@@ -66,7 +66,23 @@
     <section>
       <h3>Démarrage</h3>
       <label class="bascule"><span>Lancer HOME PC quand j’ouvre ma session Windows</span><input type="checkbox" role="switch" id="demarrage" disabled></label>
-      <p class="texte" id="aide-demarrage">Sans fenêtre et sans ouvrir de page. Pour revenir ici, double-cliquez sur « Lancer HOME PC ». Avant de supprimer le dossier, désactivez cette option et arrêtez HOME PC.</p>
+      <label class="bascule"><span>Afficher l’accueil en plein écran</span><input type="checkbox" role="switch" id="plein" disabled></label>
+      <p class="texte" id="aide-demarrage">Sur le PC, F11 quitte le plein écran et Alt + F4 ferme l’accueil. HOME PC continue de répondre au téléphone. Pour revenir ici, double-cliquez sur « Lancer HOME PC ». Avant de supprimer le dossier, désactivez le lancement et arrêtez HOME PC.</p>
+    </section>
+    <section>
+      <h3>Allumage à distance</h3>
+      <p class="texte">Le PC peut s’allumer quand le téléphone lui envoie un signal par la box. Ce PC doit d’abord l’accepter.</p>
+      <div id="carte" class="groupe"></div>
+      <details>
+        <summary>Préparer ce PC</summary>
+        <ol>
+          <li>Reliez-le à la box par un câble.</li>
+          <li>Dans le Gestionnaire de périphériques, ouvrez « Cartes réseau », puis les propriétés de la carte. Dans « Gestion de l’alimentation », autorisez-la à sortir l’ordinateur du mode veille.</li>
+          <li>Dans « Avancé », activez « Wake on Magic Packet » si cette ligne existe.</li>
+          <li>Mettez le PC en veille, puis essayez de l’allumer avec l’application d’allumage du téléphone.</li>
+          <li>Pour l’allumer même après un arrêt complet, il faut aussi activer « Wake on LAN » dans le BIOS et couper le démarrage rapide de Windows. Tous les PC ne le permettent pas.</li>
+        </ol>
+      </details>
     </section>
     <section>
       <h3>Conversation libre, facultative</h3>

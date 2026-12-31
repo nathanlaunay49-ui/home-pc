@@ -248,7 +248,7 @@ void main(){
       document.body.dataset.ultron = nouveau;
       document.dispatchEvent(new Event('etat-ultron'));
     },
-    nomEtat: () => (nom === 'repos' && ['absent', 'arelier'].includes(HP.connexion.etat) ? 'PC non relié' : ETATS[nom].nom),
+    nomEtat: () => (nom === 'repos' && ['absent', 'arelier'].includes(HP.connexion.etat) ? (HP.connexion.horsLigne() ? 'Le PC ne répond pas' : 'PC non relié') : ETATS[nom].nom),
     /* Force du son capté par le micro, de 0 à 1. */
     niveau(v) { voix = Math.max(voix, v); },
     /* Voix du PC : on lit sa vraie force à chaque image. */

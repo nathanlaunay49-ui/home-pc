@@ -184,7 +184,7 @@
     test: ['Test en cours…', 'L’application interroge le PC.'],
     relie: ['Relié à ' + HP.connexion.pc, 'Vos raccourcis et recherches s’ouvrent sur ce PC.'],
     arelier: ['PC trouvé, pas encore relié', 'Scannez le QR code affiché sur le PC.'],
-    absent: ['Le PC ne répond pas', 'Vérifiez que HOME PC est lancé et que l’appareil est sur le même Wi-Fi.'],
+    absent: ['Le PC ne répond pas', HP.connexion.horsLigne() ? 'Il est éteint, en veille ou sur un autre réseau. HOME PC se reconnecte tout seul. Si le PC est allumé, scannez à nouveau son QR code.' : 'Vérifiez que HOME PC est lancé et que l’appareil est sur le même Wi-Fi.'],
   }[HP.connexion.etat]);
   const blocServeur = () => el('div', { id: 'bloc-serveur', class: 'serveur', 'data-etat': HP.connexion.etat }, el('i'),
     el('div', { class: 'infos' }, el('strong', {}, etatServeur()[0]), el('small', {}, etatServeur()[1])),
@@ -236,6 +236,7 @@
   const reglages = () => { ouvrir('Réglages',
     section('PC', blocServeur()),
     section('Mise à jour', HP.miseajour.bloc()),
+    section('Allumage du PC', el('p', { class: 'texte' }, 'Préparez un bouton pour allumer le PC depuis cet appareil.'), el('div', { class: 'ligne' }, el('button', { type: 'button', class: 'bouton discret', onclick: HP.allumage.regler }, 'Préparer l’allumage'))),
     section('Raccourcis et scènes', listeRaccourcis(),
       el('div', { class: 'ligne' },
         el('button', { type: 'button', class: 'bouton plein', onclick: () => raccourci(null, reglages) }, icone('ajouter'), 'Ajouter'),
@@ -323,11 +324,11 @@
     const page = 'http://' + location.hostname + ':8080/micro.html';
     ouvrir('Parler à ULTRON', manque === 'ecoute'
       ? el('div', { class: 'groupe' }, el('p', { class: 'texte' }, 'L’écoute s’installe une seule fois, sur le PC.'),
-        el('ol', { class: 'etapes' }, el('li', {}, 'Sur le PC, ouvrez la page du QR code de HOME PC.'), el('li', {}, 'Dans « Voix et démarrage », choisissez « Installer l’écoute ».'), el('li', {}, 'Attendez la fin du téléchargement, puis touchez à nouveau le micro ici.')))
+        el('ol', { class: 'etapes' }, el('li', {}, 'Sur le PC, ouvrez la page du QR code de HOME PC.'), el('li', {}, 'Dans « Écoute », choisissez « Installer l’écoute ».'), el('li', {}, 'Attendez la fin du téléchargement, puis touchez à nouveau le micro ici.')))
       : el('div', { class: 'groupe' }, el('p', { class: 'texte' }, 'Les téléphones n’autorisent le micro que sur une connexion sécurisée. Il faut la préparer une seule fois.'),
         el('ol', { class: 'etapes' }, el('li', {}, 'Sur la page du PC, choisissez « Avec le micro » au-dessus du QR code.'), el('li', {}, 'Visez ce QR code avec l’appareil photo.'), el('li', {}, 'Suivez les étapes affichées.')),
         !navigator.standalone && location.protocol === 'http:' && el('div', { class: 'ligne' }, el('a', { class: 'bouton plein', href: page }, 'Préparer cet appareil'))));
   };
 
-  HP.editeur = { SCENES, scene: (nom) => raccourci(modeleScene(nom)), raccourci, reglages, liaison, micro };
+  HP.editeur = { SCENES, ouvrir, scene: (nom) => raccourci(modeleScene(nom)), raccourci, reglages, liaison, micro };
 })();

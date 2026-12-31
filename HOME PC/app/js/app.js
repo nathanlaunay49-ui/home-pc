@@ -33,7 +33,7 @@
   $('#micro').append(icone('micro'));
   $('#reglages').append(icone('reglages'));
   $('#reglages').onclick = HP.editeur.reglages;
-  $('#connexion').onclick = () => (HP.connexion.etat === 'relie' ? HP.editeur.reglages() : HP.editeur.liaison());
+  $('#connexion').onclick = () => (HP.connexion.etat === 'relie' || HP.connexion.horsLigne() ? HP.editeur.reglages() : HP.editeur.liaison());
 
   const dessinerMoteur = () => {
     const m = HP.reglages.moteur, b = $('#moteur');
@@ -55,7 +55,7 @@
   };
 
   const dessinerConnexion = () => {
-    const nom = { test: 'Test…', relie: 'Relié', arelier: 'À relier', absent: 'Non relié' }[HP.connexion.etat];
+    const nom = { test: 'Test…', relie: 'Relié', arelier: 'À relier', absent: HP.connexion.horsLigne() ? 'Hors ligne' : 'Non relié' }[HP.connexion.etat];
     $('#connexion').dataset.etat = HP.connexion.etat;
     $('#connexion span').textContent = nom;
     $('#connexion').setAttribute('aria-label', 'Connexion : ' + nom);
@@ -102,7 +102,8 @@
       el('div', {}, el('strong', {}, { lancer: 'Lancer ' + c.titre, ouvrir: 'Ouvrir ' + c.titre, lire: c.titre, scene: c.titre }[c.action] || `Rechercher «\u00a0${c.titre}\u00a0»`),
         el('p', {}, c.envoyee ? (c.action === 'scene' ? 'Scène lancée sur ' : 'Ouvert sur ') + HP.connexion.pc + '.' : c.raison)),
       !c.envoyee && c.lien && el('a', { class: 'bouton discret', href: c.lien, target: '_blank', rel: 'noopener', onclick: () => setTimeout(fermerCommande, 300) }, 'Ouvrir ici', icone('externe')),
-      !c.envoyee && HP.connexion.etat !== 'relie' && el('button', { type: 'button', class: 'bouton plein', onclick: () => { fermerCommande(); HP.editeur.liaison(); } }, 'Relier'),
+      !c.envoyee && HP.connexion.horsLigne() && el('button', { type: 'button', class: 'bouton plein', onclick: () => { fermerCommande(); HP.allumage.lancer(); } }, 'Allumer le PC'),
+      !c.envoyee && HP.connexion.etat !== 'relie' && !HP.connexion.horsLigne() && el('button', { type: 'button', class: 'bouton plein', onclick: () => { fermerCommande(); HP.editeur.liaison(); } }, 'Relier'),
       el('button', { type: 'button', class: 'rond', 'aria-label': 'Fermer', onclick: fermerCommande }, icone('fermer'))].filter(Boolean));
     $('#commande').hidden = false;
     clearTimeout(disparait);
@@ -154,7 +155,11 @@
   };
   arrivee();
   addEventListener('hashchange', arrivee);
-  setInterval(() => { if (!document.hidden) HP.connexion.tester(); }, 15000);
+  /* Un PC qui se rallume est retrouvé vite ; relié, on regarde moins souvent. */
+  const surveiller = () => setTimeout(async () => { if (!document.hidden) await HP.connexion.tester(); surveiller(); },
+    HP.connexion.local ? 2000 : HP.connexion.etat === 'absent' ? 5000 : 15000);
+  surveiller();
+  if (HP.connexion.local) addEventListener('focus', () => HP.connexion.tester()); /* ramené devant à la demande du téléphone */
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { HP.ecoute.abandonner(); HP.ecoute.arreterVeille('Mode mains libres arrêté : il ne marche que lorsque HOME PC est affiché.'); HP.voix.taire(); } else HP.connexion.tester();
   });

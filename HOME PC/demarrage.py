@@ -21,8 +21,8 @@ class Impossible(Exception):
     """La raison est lisible par la personne."""
 
 
-def commande():
-    return f'"{sys.executable}" -E -s -B -X utf8 "{ICI / "lancer.py"}" --discret'
+def commande(accueil=False):
+    return f'"{sys.executable}" -E -s -B -X utf8 "{ICI / "lancer.py"}" --discret{" --accueil" if accueil else " --sans-accueil"}'
 
 
 def lire(cle):
@@ -43,21 +43,22 @@ def effacer(cle):
 
 def etat():
     if not winreg:
-        return {"possible": False, "actif": False}
+        return {"possible": False, "actif": False, "accueil": True}
     bloque = lire(APPROUVE)  # premier octet impair : désactivé dans le Gestionnaire des tâches
     arrete = isinstance(bloque, bytes) and bool(bloque) and bool(bloque[0] & 1)
-    return {"possible": True, "actif": lire(CLE) is not None and not arrete}
+    ligne = lire(CLE)
+    return {"possible": True, "actif": ligne is not None and not arrete, "accueil": "--sans-accueil" not in (ligne or "")}
 
 
-def regler(actif):
+def regler(actif, accueil=False):
     if not winreg:
         raise Impossible("Le démarrage automatique n'existe que sous Windows pour l'instant.")
     try:
         if actif:
-            if len(commande()) > 260:
+            if len(commande(accueil)) > 260:
                 raise Impossible("Le chemin du dossier HOME PC est trop long. Placez-le par exemple dans Documents.")
             with winreg.CreateKey(winreg.HKEY_CURRENT_USER, CLE) as k:
-                winreg.SetValueEx(k, NOM, 0, winreg.REG_SZ, commande())
+                winreg.SetValueEx(k, NOM, 0, winreg.REG_SZ, commande(accueil))
         else:
             effacer(CLE)
         effacer(APPROUVE)
@@ -67,5 +68,6 @@ def regler(actif):
 
 def suivre_dossier():
     """Après une mise à jour, le démarrage automatique doit lancer la nouvelle version, pas l'ancienne."""
-    if winreg and etat()["actif"] and lire(CLE) != commande():
-        regler(True)
+    e = etat()
+    if winreg and e["actif"] and lire(CLE) != commande(e["accueil"]):
+        regler(True, e["accueil"])

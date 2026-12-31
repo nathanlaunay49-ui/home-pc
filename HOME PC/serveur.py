@@ -22,6 +22,7 @@ import time
 import urllib.parse
 import webbrowser
 
+import accueil
 import cerveau
 import demarrage
 import ecran
@@ -32,13 +33,14 @@ import logiciels
 import medias
 import miseajour
 import oreille
+import reveil
 import video
 import voix
 
 ICI = pathlib.Path(__file__).resolve().parent
 APP = ICI / "app"
 APPAREILS = ICI / "donnees" / "appareils.json"
-VERSION = 16
+VERSION = 17
 PORT = 8080
 PORT_SUR = 8443  # le même serveur, chiffré : obligatoire pour le micro
 DUREE_CODE = 600  # un code de liaison vit dix minutes
@@ -156,6 +158,14 @@ def action_video(demande, pc):
     return {"lecteur": lecteur, "secondes": secondes}
 
 
+def action_accueil(demande, pc):
+    try:
+        pc.accueil.afficher()
+    except OSError:
+        raise Refus(409, "Windows n'a pas pu afficher l'accueil sur le PC.") from None
+    pc.accueil.retours += 1  # la page du PC revient elle-même à son premier écran
+
+
 def action_scene(demande, pc):
     """Joue une scène enregistrée sur le PC : l'appareil n'envoie que son numéro."""
     tous = {r["id"]: r for r in pc.raccourcis.courants()["liste"] or []}
@@ -190,7 +200,7 @@ def action_scene(demande, pc):
 
 ACTIONS = {"ouvrir": action_ouvrir, "rechercher": action_rechercher, "lecture": action_lecture, "volume": action_volume,
            "energie": action_energie, "lancer": action_lancer,
-           "lire": action_lire, "scene": action_scene, "video": action_video}
+           "lire": action_lire, "scene": action_scene, "video": action_video, "accueil": action_accueil}
 
 
 def executer(demande, pc):
@@ -203,10 +213,17 @@ def executer(demande, pc):
         raise Refus(501, "La veille et l'arrêt ne marchent que sous Windows pour l'instant.")
     if nom == "lancer" and not pc.logiciels:
         raise Refus(501, "Les logiciels ne s'ouvrent que sous Windows pour l'instant.")
+    if nom == "accueil" and not pc.accueil:
+        raise Refus(501, "L'accueil ne s'affiche sur le PC que sous Windows pour l'instant.")
     if nom == "video" and not pc.video:
         raise Refus(501, "La télécommande vidéo ne marche que sous Windows pour l'instant.")
     if nom == "lire" and not pc.fichiers:
         raise Refus(501, "Vos films et musiques ne s'ouvrent que sous Windows pour l'instant.")
+    if pc.accueil and nom in ("ouvrir", "rechercher", "lancer", "lire"):
+        try:
+            pc.accueil.laisser_place(nom in ("ouvrir", "rechercher"))
+        except OSError:
+            pass  # au pire, le logiciel s'ouvre derrière
     try:
         return ACTIONS[nom](demande, pc)
     except medias.Indisponible as e:
@@ -388,6 +405,7 @@ class Serveur(http.server.ThreadingHTTPServer):
     def __init__(self, port=PORT, liaison=None, son=None):
         self.son = son or (medias.Medias().demarrer() if entrees.WINDOWS else None)
         self.energie = energie.Energie(son=self.son) if entrees.WINDOWS else None
+        self.accueil = accueil.Accueil() if entrees.WINDOWS else None
         self.video = video.Video() if entrees.WINDOWS else None
         self.logiciels = logiciels.Logiciels() if entrees.WINDOWS else None
         self.liaison = liaison or Liaison()
@@ -605,7 +623,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
             "/api/etat": self.etat, "/api/pc": self.pc, "/api/pc/diagnostic": self.diagnostic,
             "/api/raccourcis": self.lire_raccourcis, "/api/direct": self.direct, "/api/ecran": self.ecran,
             "/api/medias": self.medias, "/certificat.cer": self.certificat, "/api/voix": self.lister_voix,
-            "/api/logiciels": self.lister_logiciels, "/api/miseajour": self.etat_miseajour,
+            "/api/logiciels": self.lister_logiciels, "/api/miseajour": self.etat_miseajour, "/api/reveil": self.reveil,
         }, super().do_GET)
 
     def do_POST(self):
@@ -638,7 +656,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
     def etat(self):
         relie = self.est_relie()
         return {"service": "homepc", "version": VERSION, "relie": relie, **({
-            "nom": platform.node(), "raccourcis": self.server.raccourcis.revision,
+            "nom": platform.node(), "raccourcis": self.server.raccourcis.revision, "retours": self.server.accueil.retours if self.server.accueil else 0,
             "ecoute": self.server.oreille.etat()["etat"], "conversation": self.server.cerveau.actif,
             "sur": self.adresse_sure(), "energie": self.server.energie and self.server.energie.etat(), "miseajour": self.server.miseajour.etat(),
         } if relie else {})}
@@ -852,6 +870,10 @@ class Page(http.server.SimpleHTTPRequestHandler):
         f = self.server.fichiers
         return {"possible": bool(f), "fixes": [str(d) for d in f.connus.values()] if f else [], "ajoutes": f.ajoutes if f else []}
 
+    def reveil(self):
+        self.exiger_liaison()
+        return {"carte": reveil.carte(adresse_locale()), "nom": platform.node()}
+
     def diagnostic(self):
         """Essaie chaque partie du programme et rend un texte à copier, sans nom, adresse ni titre."""
         self.exiger_pc()
@@ -887,6 +909,9 @@ class Page(http.server.SimpleHTTPRequestHandler):
             essai("Son", lambda: "oui" if s.son.etat()["volume"] is not None else "volume illisible")
             essai("Télécommande vidéo", lambda: video.reconnaitre(*video.au_premier_plan()) or "aucun lecteur connu au premier plan") if entrees.WINDOWS else None
             essai("Titre en cours", lambda: "suivi par Windows" if s.son.etat()["suivi"] else "non suivi")
+        if entrees.WINDOWS:
+            essai("Accueil", lambda: ("affiché" if any(accueil.est_accueil(f) for f in accueil.fenetres()) else "pas affiché") + (", Edge trouvé" if accueil.edge() else ", Edge absent"))
+            essai("Carte réseau", lambda: (lambda c: "inconnue" if not c else "câble" if c["filaire"] else "Wi-Fi")(reveil.carte(adresse_locale())))
         if entrees.WINDOWS or s.logiciels:
             essai("Écran", ecran_lu)
         if s.logiciels:
@@ -978,11 +1003,12 @@ class Page(http.server.SimpleHTTPRequestHandler):
 
     def regler_demarrage(self):
         self.exiger_pc()
-        actif = self.lire().get("actif")
-        if not isinstance(actif, bool):
+        d = self.lire()
+        actif, plein = d.get("actif"), d.get("accueil", False)
+        if not isinstance(actif, bool) or not isinstance(plein, bool):
             raise Refus(400, "Demande illisible.")
         try:
-            demarrage.regler(actif)
+            demarrage.regler(actif, plein)
         except demarrage.Impossible as e:
             raise Refus(409, str(e)) from None
         return demarrage.etat()

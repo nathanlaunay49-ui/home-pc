@@ -32,7 +32,7 @@
   const contenu = () => {
     const l = etat && etat.lecteur, relie = HP.connexion.etat === 'relie';
     const titre = !relie ? 'Reliez cet appareil au PC' : l ? l.titre || 'Lecture en cours' : etat && etat.suivi ? 'Aucune lecture en cours' : 'Commandes du PC';
-    const sous = !relie ? 'Touchez « Non relié » en haut de l’écran.' : l ? l.artiste || (l.joue ? 'En lecture' : 'En pause')
+    const sous = HP.connexion.horsLigne() ? 'Le PC ne répond pas.' : !relie ? 'Touchez « Non relié » en haut de l’écran.' : l ? l.artiste || (l.joue ? 'En lecture' : 'En pause')
       : etat && etat.suivi ? 'Lancez une vidéo ou une musique sur le PC.' : 'Lecture, pause et volume.';
     const b = (nom, ic, action, classe) => el('button', { type: 'button', class: classe, 'aria-label': nom, onclick: action }, icone(ic));
     const muet = Boolean(etat && etat.muet), niveau = etat ? etat.volume : null;

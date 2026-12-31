@@ -456,7 +456,7 @@ def reprendre(racine=ICI, dossiers=None):
             shutil.rmtree(passage, ignore_errors=True)
             for f in source.rglob("*"):
                 r = f.relative_to(source)
-                if r.parts[0] == "miseajour" or not f.is_file() or f.suffix in (".tmp", ".partiel") or f.name == "journal.txt":
+                if r.parts[0] in ("miseajour", "navigateur") or not f.is_file() or f.suffix in (".tmp", ".partiel") or f.name == "journal.txt":
                     continue
                 (passage / r).parent.mkdir(parents=True, exist_ok=True)
                 if f.stat().st_size > 5_000_000:  # gros modèles : même fichier sur le disque, sans place en plus

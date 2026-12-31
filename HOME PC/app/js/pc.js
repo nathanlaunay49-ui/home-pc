@@ -33,15 +33,24 @@
     if (reglageEnCours) return;
     $('#demarrage').disabled = !d.possible;
     $('#demarrage').checked = d.actif;
+    $('#plein').checked = d.accueil;
+    $('#plein').disabled = !d.possible || !d.actif;
     if (!d.possible) $('#aide-demarrage').textContent = 'Disponible seulement sous Windows pour l’instant.';
   };
-  $('#demarrage').onchange = async (e) => {
+  $('#demarrage').onchange = $('#plein').onchange = async (e) => {
     reglageEnCours = true;
     let d;
-    try { d = await ordre('api/pc/demarrage', { actif: e.target.checked }); HP.message(d.actif ? 'HOME PC se lancera avec Windows.' : 'HOME PC ne se lancera plus tout seul.'); } catch (x) { HP.message(x.message); d = { possible: true, actif: !e.target.checked }; }
+    try { d = await ordre('api/pc/demarrage', { actif: $('#demarrage').checked, accueil: $('#plein').checked }); HP.message(d.actif ? (d.accueil ? 'HOME PC s’ouvrira en plein écran avec Windows.' : 'HOME PC se lancera avec Windows, sans rien afficher.') : 'HOME PC ne se lancera plus tout seul.'); } catch (x) { HP.message(x.message); e.target.checked = !e.target.checked; d = { possible: true, actif: $('#demarrage').checked, accueil: $('#plein').checked }; }
     reglageEnCours = false;
     demarrage(d);
   };
+
+  /* ---------- Allumage à distance ---------- */
+  fetch('api/reveil', { cache: 'no-store' }).then((r) => r.json()).then(({ carte: c }) => {
+    $('#carte').replaceChildren(...(c ? [el('p', {}, 'Adresse de la carte réseau : ', el('strong', {}, c.adresse)),
+      el('p', { class: c.filaire ? 'fait' : 'note' }, c.filaire ? 'Ce PC est relié par câble : c’est ce qu’il faut.' : 'Ce PC est en Wi-Fi : l’allumage à distance marche rarement ainsi. Avec un câble vers la box, une autre adresse s’affichera ici.')]
+      : [el('p', { class: 'note' }, 'L’adresse de la carte réseau s’affiche seulement sous Windows, quand le PC est connecté.')]));
+  }).catch(() => { /* la page signale déjà un arrêt */ });
 
   /* ---------- Dossiers de films et de musiques ---------- */
   const dossiers = (d) => {

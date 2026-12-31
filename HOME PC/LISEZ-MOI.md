@@ -47,7 +47,7 @@ Dans « Plus », choisissez un délai puis « Mettre en veille », « Éteindre 
 Un bandeau montre le temps restant et permet d'annuler, comme la phrase « annule ».
 Avec une minuterie, le son descend pendant les vingt dernières secondes, puis le volume habituel est remis. Ce réglage se coupe dans « Plus ».
 Un document non enregistré peut retenir l'arrêt : Windows vous laisse alors décider.
-Le téléphone ne peut pas rallumer un PC éteint ou en veille.
+Pour rallumer le PC depuis le téléphone, voyez « Allumer le PC à distance » plus bas.
 
 ## Ouvrir les logiciels et les jeux du PC
 
@@ -86,9 +86,29 @@ Si le PC ne répond pas, ULTRON reprend la voix de l'appareil.
 ## Démarrer avec Windows
 
 Sur la page du PC, dans « Réglages de ce PC », activez « Lancer HOME PC quand j'ouvre ma session Windows ».
-HOME PC se lance alors sans fenêtre. Pour voir sa page, double-cliquez sur « Lancer HOME PC ».
+Avec « Afficher l'accueil en plein écran », le PC arrive directement sur l'accueil de HOME PC après l'ouverture de la session.
+F11 quitte le plein écran, Alt + F4 ferme l'accueil. HOME PC continue de répondre au téléphone. Pour voir la page du QR code, double-cliquez sur « Lancer HOME PC ».
+Si Windows demande un code ou un mot de passe, il faut d'abord le taper : HOME PC ne contourne pas cet écran.
 Pour l'arrêter, utilisez « Arrêter HOME PC » sur cette page.
 L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « Applications de démarrage ».
+
+## Revenir à l'accueil sur le PC
+
+Dites « ULTRON, retour à l'accueil », ou touchez « Afficher l'accueil » dans « Plus ». L'accueil de HOME PC passe devant les autres fenêtres du PC.
+La vidéo ou la musique en cours continue : dites « pause » pour l'arrêter.
+
+## Allumer le PC à distance
+
+HOME PC est arrêté en même temps que le PC, et une page web ne peut pas envoyer le signal d'allumage. Une application gratuite du téléphone s'en charge, chez vous, par la box.
+1. Reliez le PC à la box par un câble, puis suivez « Allumage à distance » sur la page du PC.
+2. Sur le téléphone, dans « Plus », touchez « Allumer à distance ». L'adresse du PC et les étapes y sont écrites.
+3. Sur iPhone et iPad, le bouton « Allumer le PC » lance ensuite un raccourci de l'app Raccourcis.
+La veille est plus sûre que l'arrêt complet : tous les PC ne savent pas s'allumer par le réseau quand ils sont éteints.
+
+## Quand le PC est éteint
+
+L'icône installée avec « Avec le micro » garde une copie de l'application : elle s'ouvre même si le PC est éteint, puis se reconnecte toute seule. L'icône simple (http) a besoin du PC pour s'ouvrir.
+Dans la box, réservez au PC son adresse actuelle (bail DHCP statique) : le téléphone le retrouvera toujours au même endroit.
 
 ## Ce qui fonctionne
 
@@ -133,7 +153,7 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 
 ## Sécurité
 
-- Les raccourcis et ULTRON n'ont que neuf actions : ouvrir une adresse http(s), lancer un logiciel de la liste dressée par le PC, lancer une recherche, commander la lecture, appuyer sur les touches vidéo d'un lecteur connu, régler le volume, lancer un film ou une musique des dossiers choisis, jouer une scène enregistrée, et mettre en veille, éteindre ou redémarrer le PC.
+- Les raccourcis et ULTRON n'ont que dix actions : ouvrir une adresse http(s), lancer un logiciel de la liste dressée par le PC, lancer une recherche, commander la lecture, appuyer sur les touches vidéo d'un lecteur connu, régler le volume, lancer un film ou une musique des dossiers choisis, jouer une scène enregistrée, afficher l'accueil de HOME PC, et mettre en veille, éteindre ou redémarrer le PC.
 - La souris et le clavier donnent à un appareil relié le même contrôle qu'une vraie souris. Retirez un appareil perdu depuis la page du PC.
 - Les appareils reliés voient seulement les noms des vidéos et des musiques des dossiers choisis. Seul le PC peut ajouter un dossier. Aucun autre fichier n'est montré ni ouvert, et une scène ne fait que ces mêmes actions.
 - L'écran n'est envoyé qu'aux appareils reliés, et seulement quand la page « Écran » est ouverte. ULTRON n'y a pas accès.
@@ -146,7 +166,7 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 
 ## Fichiers
 
-- `Lancer HOME PC.bat`, `lancer.py` : démarrage, `demarrage.py` : lancement avec Windows
+- `Lancer HOME PC.bat`, `lancer.py` : démarrage, `demarrage.py` : lancement avec Windows, `accueil.py` : accueil en plein écran, `reveil.py` : adresse de la carte réseau
 - `entrees.py` : souris et clavier de Windows
 - `logiciels.py` : liste et lancement des logiciels, `fichiers.py` : films et musiques
 - `ecran.py` : image de l'écran, `energie.py` : veille et arrêt, `video.py` : touches des lecteurs vidéo

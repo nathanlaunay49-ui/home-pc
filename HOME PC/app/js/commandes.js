@@ -75,6 +75,8 @@
       if (r.envoyee) HP.medias.actualiser(true);
       return r;
     },
+    /* Ramène l'accueil de HOME PC devant les autres fenêtres du PC. */
+    accueil: () => transmettre({ action: 'accueil' }),
     /* commande : plein_ecran, sous_titres, avancer ou reculer ; fois : nombre de sauts */
     video: (commande, fois = 1) => transmettre({ action: 'video', commande, fois }),
     /* commande : veille, eteindre, redemarrer ou annuler */
@@ -86,9 +88,15 @@
 
   /* La liaison avec le PC.
      absent : aucun serveur ne répond ; arelier : le PC répond mais ne connaît pas cet appareil ; relie : tout est prêt. */
+  /* Sur l'écran du PC, la page revient à son accueil quand un appareil le demande. */
+  const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+  let retours = Infinity;
   HP.connexion = {
+    local: LOCAL,
     etat: 'test',
     pc: '',
+    /* Un PC déjà relié à cet appareil ne répond pas : éteint, en veille ou sur un autre réseau. */
+    horsLigne: () => HP.connexion.etat === 'absent' && !!HP.stockage.lire('cle', ''),
     ecoute: '',          /* 'prete' quand le PC sait transcrire la voix */
     conversation: false, /* vrai quand un modèle de conversation est branché */
     extinction: null,    /* { commande, fin } quand un arrêt est prévu */
@@ -133,6 +141,8 @@
         HP.connexion.prevoir(r.energie);
         HP.miseajour?.recevoir(r.miseajour); /* absent de la page qui prépare le micro */
         if (r.relie) HP.raccourcis.synchroniser(r.raccourcis);
+        if (LOCAL && r.retours > retours) { HP.$('#fenetre')?.close(); HP.vues?.aller('accueil'); }
+        retours = r.retours ?? retours;
         return r.relie ? fini('relie', r.nom) : fini('arelier');
       } catch { return fini('absent'); }
     },

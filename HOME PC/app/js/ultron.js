@@ -217,6 +217,10 @@
     if (/\bcombien de temps\b.*\b(extinction|arret|veille|eteigne|s eteint)\b/.test(n)) {
       return { reponse: prevu ? `Il reste ${direDuree(Math.max(1, Math.round((prevu.fin - Date.now()) / 60000)))}.` : 'Aucun arrêt n’est prévu.' };
     }
+    if (/\b(allume[rsz]?|reveille[rsz]?|demarre[rsz]?) (le |l |mon |ce )(pc|ordinateur|ordi)\b/.test(n)) {
+      return HP.connexion.etat === 'relie' ? { reponse: 'Le PC est déjà allumé.' }
+        : { reponse: HP.allumage.pret() ? 'Je demande l’allumage du PC.' : 'Il faut d’abord préparer l’allumage. Voici comment faire.', faire: () => HP.allumage.lancer() };
+    }
     if (/^(pourquoi|comment|est ce que|quand|qui|que) /.test(n) || /\b(son|volume|musique|video)\b/.test(n)) return null;
     let commande = null;
     if (/\b(redemarre[rsz]?|relance le (pc|ordinateur))\b/.test(n)) commande = 'redemarrer';
@@ -271,7 +275,10 @@
     if (r && /\b(ouvre|ouvres|ouvrir|lance|lances|lancer|raccourci|va sur|aller sur)\b/.test(n)) return ouvrir;
     const media = comprendreMedia(n);
     if (media) return media;
-    if (/\b(accueil|tableau de bord)\b/.test(n)) return { reponse: 'Retour à l’accueil.', faire: () => HP.vues.aller('accueil') };
+    if (/\b(accueil|tableau de bord)\b/.test(n)) return { reponse: 'Retour à l’accueil.', faire: async () => {
+      HP.vues.aller('accueil');
+      return HP.connexion.etat === 'relie' ? HP.commandes.accueil() : null;
+    } };
     if (/\b(reglages?|parametres?)\b/.test(n)) return { reponse: 'J’ouvre les réglages.', faire: () => HP.editeur.reglages() };
     if (/\b(ajoute|ajouter|cree|creer)\b/.test(n)) return { reponse: 'Voici le formulaire pour créer un raccourci.', faire: () => HP.editeur.raccourci() };
 

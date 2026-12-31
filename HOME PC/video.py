@@ -43,17 +43,21 @@ def reconnaitre(programme, titre):
 
 def au_premier_plan():
     """(programme, titre) de la fenêtre active de Windows."""
+    u = ctypes.WinDLL("user32")
+    u.GetForegroundWindow.restype = ctypes.c_void_p
+    fenetre = u.GetForegroundWindow()
+    return decrire(fenetre) if fenetre else ("", "")
+
+
+def decrire(fenetre):
+    """(programme, titre) d'une fenêtre."""
     from ctypes import wintypes
     u, k = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
-    u.GetForegroundWindow.restype = wintypes.HWND
     u.GetWindowTextW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
     u.GetWindowThreadProcessId.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.DWORD))
     k.OpenProcess.argtypes, k.OpenProcess.restype = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD), wintypes.HANDLE
     k.QueryFullProcessImageNameW.argtypes = (wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD))
     k.CloseHandle.argtypes = (wintypes.HANDLE,)
-    fenetre = u.GetForegroundWindow()
-    if not fenetre:
-        return "", ""
     titre, numero = ctypes.create_unicode_buffer(500), wintypes.DWORD()
     u.GetWindowTextW(fenetre, titre, 500)
     u.GetWindowThreadProcessId(fenetre, ctypes.byref(numero))

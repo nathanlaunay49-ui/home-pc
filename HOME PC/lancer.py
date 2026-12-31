@@ -1,11 +1,12 @@
 """Démarre HOME PC et affiche le QR code dans le navigateur du PC.
 
-Avec --discret (démarrage de Windows) : ni fenêtre, ni page ouverte.
+Avec --discret (démarrage de Windows) : ni fenêtre, ni page ouverte. Avec --accueil en plus : l'accueil s'affiche en plein écran.
 """
 import ctypes
 import json
 import pathlib
 import sys
+import threading
 import time
 import urllib.request
 import webbrowser
@@ -15,6 +16,7 @@ import miseajour
 if __name__ == "__main__":
     miseajour.reparer()  # avant de charger le reste, si une mise à jour a été coupée
 
+import accueil
 import demarrage
 from serveur import PORT, VERSION, Serveur, adresse_locale
 
@@ -65,8 +67,15 @@ def fenetre_sage():
             k.SetConsoleMode(entree, (mode.value | 0x80) & ~0x40)
 
 
+def montrer_accueil(serveur):
+    try:
+        serveur.accueil.afficher()
+    except OSError as erreur:
+        print(f"L'accueil n'a pas pu s'afficher : {erreur}", flush=True)
+
+
 def main():
-    discret = "--discret" in sys.argv[1:]
+    discret, plein = "--discret" in sys.argv[1:], "--accueil" in sys.argv[1:]
     if discret:
         se_cacher()
     else:
@@ -76,6 +85,8 @@ def main():
         print("HOME PC est déjà lancé : j'ouvre sa page.")
         if not discret:
             webbrowser.open(PAGE)
+        elif plein and accueil.entrees.WINDOWS:
+            accueil.Accueil().afficher()
         return 0
     if version is not None:
         if discret:
@@ -104,6 +115,8 @@ def main():
     if not discret:
         print("\n  Pour arrêter : fermez cette fenêtre.\n", flush=True)
         webbrowser.open(PAGE)
+    elif plein and serveur.accueil:
+        threading.Thread(target=montrer_accueil, args=(serveur,), daemon=True).start()
     try:
         serveur.serve_forever()
     except KeyboardInterrupt:
