@@ -1,0 +1,133 @@
+# HOME PC
+
+## Installer sur le PC Windows
+
+1. Faites un clic droit sur le fichier zip, puis « Extraire tout ».
+2. Ouvrez le dossier « HOME PC » et double-cliquez sur « Lancer HOME PC ».
+3. Si Windows affiche « Windows a protégé votre ordinateur », touchez « Informations complémentaires », puis « Exécuter quand même ». Le programme n'a pas de signature payante.
+4. Si le pare-feu pose la question, autorisez les réseaux privés.
+
+Python est déjà dans le dossier. Il faut Windows 10 ou 11 en 64 bits (processeur Intel ou AMD).
+
+## Relier le téléphone ou la tablette
+
+Le PC affiche un QR code. Visez-le avec l'appareil photo et touchez le lien.
+Ajoutez ensuite l'icône à l'écran d'accueil. Sur iPhone, l'icône peut demander une seconde liaison :
+touchez « Relier », puis photographiez le QR code. C'est à faire une seule fois.
+
+## Parler à ULTRON
+
+1. Sur la page du PC, touchez « Installer l'écoute ». Le téléchargement fait 488 Mo, une seule fois. Il faut environ 2 Go libres pendant l'installation, puis 700 Mo.
+2. Au-dessus du QR code, choisissez « Avec le micro », puis visez le QR code avec le téléphone.
+3. Suivez les étapes affichées. Sur iPhone et iPad, il faut installer puis activer un certificat fabriqué par votre PC. Sur Android, il faut accepter un avertissement.
+4. Ajoutez la nouvelle page à l'écran d'accueil et supprimez l'ancienne icône, qui n'a pas accès au micro.
+
+Touchez le micro, parlez, puis attendez : l'écoute s'arrête au silence. Un second appui l'arrête tout de suite.
+L'écoute occupe environ 800 Mo de mémoire sur le PC ; elle les rend après quinze minutes sans demande.
+
+### Mains libres
+
+Touchez « Mains libres » près de la sphère, puis dites la phrase d'une traite : « ULTRON, ouvre YouTube ».
+Ce mode marche seulement quand HOME PC est affiché et l'écran allumé : les téléphones coupent le micro des pages en arrière-plan ou verrouillées.
+Dans ce mode, chaque phrase entendue près du micro est transcrite par votre PC, puis oubliée si elle ne contient pas « ULTRON ». Elle ne part pas sur Internet.
+Le micro reste ouvert : la batterie baisse plus vite, et une télévision forte peut gêner.
+
+La conversation libre est facultative. Elle se branche sur la page du PC : Ollama (gratuit, sur le PC) ou un service en ligne avec votre clé.
+
+## Voir et toucher l'écran du PC
+
+Ouvrez « Écran ». Un appui clique à l'endroit touché, deux appuis ouvrent, un doigt qui glisse fait défiler.
+Un appui long relâché fait un clic droit ; un appui long suivi d'un glissement déplace. Deux doigts zooment.
+« Agrandir » ou le téléphone tourné à l'horizontale montre l'image en grand. Le son reste sur le PC.
+Certains films protégés peuvent apparaître noirs, et l'écran de verrouillage de Windows ne se montre pas.
+
+## Éteindre le PC à distance
+
+Dans « Plus », choisissez un délai puis « Mettre en veille », « Éteindre » ou « Redémarrer ». Ou dites à ULTRON : « éteins dans 30 minutes ».
+Un bandeau montre le temps restant et permet d'annuler, comme la phrase « annule ».
+Un document non enregistré peut retenir l'arrêt : Windows vous laisse alors décider.
+Le téléphone ne peut pas rallumer un PC éteint ou en veille.
+
+## Ouvrir les logiciels et les jeux du PC
+
+Touchez « Ajouter », puis « Logiciel », et choisissez dans la liste : menu Démarrer, Steam et Epic Games.
+ULTRON les connaît aussi sans raccourci : « ouvre VLC ». Si un site porte le même nom, dites « ouvre l'application Spotify ».
+Les terminaux et l'éditeur du Registre sont volontairement absents de la liste.
+
+## Choisir la voix d'ULTRON
+
+Dans les réglages, « Voix » propose onze voix fabriquées par le PC. Cinq sont plus naturelles : ULTRON, ULTRON 2, Ultimatum, Souverain et Commandant (129 Mo).
+Les autres sont plus légères : Sentinelle, Abysse, Titan, Machine, Pierre et Jessica (80 Mo). Chaque famille se télécharge une seule fois.
+Les voix de votre appareil restent disponibles, avec un réglage de hauteur.
+Si le PC ne répond pas, ULTRON reprend la voix de l'appareil.
+
+## Démarrer avec Windows
+
+Sur la page du PC, dans « Voix et démarrage », activez « Lancer HOME PC quand j'ouvre ma session Windows ».
+HOME PC se lance alors sans fenêtre. Pour voir sa page, double-cliquez sur « Lancer HOME PC ».
+Pour l'arrêter, utilisez « Arrêter HOME PC » sur cette page.
+L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « Applications de démarrage ».
+
+## Ce qui fonctionne
+
+- La sphère suit ce qui se passe vraiment : votre voix pendant l'écoute, le rythme de la phrase quand ULTRON parle, une onde bleue quand une commande réussit, ambre quand elle échoue. Elle s'assombrit si le PC n'est pas relié.
+- Raccourcis et recherches ouverts dans le navigateur du PC, au doigt ou en écrivant à ULTRON.
+- Raccourcis personnalisables, gardés sur le PC et partagés entre vos appareils.
+- Souris : un doigt déplace, un appui clique, deux doigts font défiler ou un clic droit, un appui long permet de glisser.
+- Clavier AZERTY, avec Ctrl, Alt, Échap et les flèches, et un champ pour écrire ou dicter une phrase entière.
+- Audio : lecture, pause, suivant, précédent, volume et muet, avec le titre en cours quand Windows le connaît.
+- ULTRON comprend aussi « mets en pause », « monte le son », « volume à 30 » ou « coupe le son ».
+- L'écran du PC en direct, à toucher du doigt.
+- Veille, arrêt et redémarrage, avec minuterie.
+- ULTRON vous écoute au micro, répond à voix haute et exécute les demandes ci-dessus.
+- Liste des appareils reliés sur le PC, avec un bouton « Retirer ».
+
+## Pas encore fait
+
+Réveil en disant « ULTRON » quand le téléphone est verrouillé, scènes en une phrase, films et musiques rangés sur le PC. HOME PC est prévu pour Windows.
+
+## Mettre à jour
+
+HOME PC vérifie de temps en temps s'il existe une nouvelle version sur https://github.com/nathanlaunay49-ui/home-pc.
+Un bandeau apparaît alors : touchez « Mettre à jour », sur le téléphone ou sur la page du PC. Rien ne s'installe sans votre accord.
+Seuls les fichiers changés sont téléchargés. Appareils, réglages, voix et certificat restent en place : pas de QR code à refaire.
+Chaque version est signée. Un fichier abîmé ou d'une autre origine est refusé, et l'ancienne version revient si la nouvelle ne démarre pas.
+
+Dans un dossier tout neuf, HOME PC reprend lui-même les réglages d'un ancien dossier trouvé à côté, sur le Bureau, dans Documents ou dans Téléchargements.
+
+## Retirer HOME PC
+
+1. Sur la page du PC, désactivez le démarrage avec Windows.
+2. Touchez « Arrêter HOME PC ».
+3. Supprimez le dossier et le zip.
+
+Les liaisons et l'écoute sont dans son sous-dossier `donnees`.
+Sur iPhone, supprimez aussi le certificat : Réglages, Général, VPN et gestion de l'appareil, HOME PC.
+Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphone et les données du navigateur.
+
+## Sécurité
+
+- Les raccourcis et ULTRON n'ont que six actions : ouvrir une adresse http(s), lancer un logiciel de la liste dressée par le PC, lancer une recherche, commander la lecture, régler le volume, et mettre en veille, éteindre ou redémarrer le PC.
+- La souris et le clavier donnent à un appareil relié le même contrôle qu'une vraie souris. Retirez un appareil perdu depuis la page du PC.
+- L'écran n'est envoyé qu'aux appareils reliés, et seulement quand la page « Écran » est ouverte. ULTRON n'y a pas accès.
+- Windows bloque la souris et le clavier à distance dans les fenêtres ouvertes en administrateur.
+- Chaque appareil reçoit sa clé grâce à un code valable dix minutes et une seule fois.
+- L'adresse « Avec le micro » est chiffrée (https). L'adresse simple (http) ne l'est pas : utilisez-la seulement chez vous, et n'y tapez pas de mot de passe.
+- Le certificat fabriqué par le PC est limité aux adresses de réseau domestique. Sa clé secrète reste dans `donnees` : ne partagez jamais ce dossier.
+- Votre voix est transcrite sur le PC et n'est pas enregistrée. Avec un service de conversation en ligne, le texte des questions libres et des derniers échanges lui est envoyé.
+- Un modèle de conversation ne peut proposer qu'ouvrir un raccourci, rechercher, commander la lecture ou le volume, jamais l'arrêt du PC, et seulement vos raccourcis existants. Tout le reste est ignoré.
+
+## Fichiers
+
+- `Lancer HOME PC.bat`, `lancer.py` : démarrage, `demarrage.py` : lancement avec Windows
+- `entrees.py` : souris et clavier de Windows
+- `logiciels.py` : liste et lancement des logiciels
+- `ecran.py` : image de l'écran, `energie.py` : veille et arrêt
+- `medias.py` : lecture et volume de Windows
+- `oreille.py` : écoute, `voix.py` : voix du PC, `paquets.py` : téléchargements vérifiés, `cerveau.py` : conversation facultative, `certificats.py` : connexion chiffrée
+- `miseajour.py` : mises à jour signées, `version.json` : empreinte de chaque fichier
+- `serveur.py` : actions autorisées et liaison des appareils
+- `app/` : l'application (`index.html`) et la page du QR code (`pc.html`)
+- `python/` : Python officiel pour Windows (Python Software Foundation)
+
+Licences : Lucide (ISC), Simple Icons (CC0), Saira (OFL), jsQR (Apache 2.0), qrcode-generator (MIT), PyWinRT (MIT), typing_extensions (PSF), sherpa-onnx (Apache 2.0), NumPy (BSD), cryptography (Apache 2.0 ou BSD), cffi (MIT), Pillow (MIT-CMU), phonétique de Piper et eSpeak NG (GPL 3.0, sources : github.com/OHF-Voice/piper1-gpl). Voix : Supertonic 3 de Supertone (OpenRAIL-M), modèle Piper « upmc » (CC BY-SA 4.0). Modèle d'écoute : Parakeet TDT 0.6B v3 de NVIDIA (CC-BY 4.0), version sherpa-onnx. Les marques appartiennent à leurs propriétaires.

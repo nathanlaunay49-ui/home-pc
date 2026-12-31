@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>HOME PC : relier un téléphone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-pc">
+<header>
+  <div class="logo"><img src="icones/icone-192.png" width="40" height="40" alt="" style="border-radius:11px"><h1>HOME PC</h1></div>
+</header>
+<main id="pc">
+  <div>
+    <div class="segments" role="radiogroup" aria-label="Type de QR code" id="genre-qr">
+      <label><input type="radio" name="genre" value="lien" checked><span>Relier</span></label>
+      <label><input type="radio" name="genre" value="micro"><span>Avec le micro</span></label>
+    </div>
+    <div class="qr" id="qr" role="img" aria-label="QR code de liaison"></div>
+    <p class="code">Code à taper si besoin<strong id="code">…</strong></p>
+  </div>
+  <div>
+    <h2 id="titre-qr">Relier un téléphone ou une tablette</h2>
+    <ol id="aide-micro" hidden>
+      <li>Connectez l’appareil au même Wi-Fi que ce PC.</li>
+      <li>Ouvrez son appareil photo et visez le QR code.</li>
+      <li>Suivez les étapes affichées sur l’appareil. C’est à faire une seule fois.</li>
+    </ol>
+    <ol id="aide-lien">
+      <li>Connectez l’appareil au même Wi-Fi que ce PC.</li>
+      <li>Ouvrez son appareil photo et visez le QR code.</li>
+      <li>Touchez le lien qui apparaît : HOME PC s’ouvre, déjà relié.</li>
+      <li>Dans le menu Partager (iPhone) ou ⋮ (Android), choisissez l’écran d’accueil pour ajouter l’icône.</li>
+    </ol>
+    <h3>Appareils reliés</h3>
+    <ul class="liste" id="appareils"></ul>
+    <div class="ligne">
+      <a class="bouton plein" href="index.html">Ouvrir le tableau de bord ici</a>
+      <button type="button" class="bouton discret" id="arreter">Arrêter HOME PC</button>
+    </div>
+    <details>
+      <summary>La page ne s’ouvre pas sur le téléphone</summary>
+      <p>Vérifiez que le téléphone utilise le Wi-Fi de la maison, et non la 4G ou un réseau « invité ».</p>
+      <p>Sur ce PC, Windows a pu bloquer HOME PC : dans « Autoriser une application via le pare-feu Windows », cochez Python pour les réseaux privés. Vérifiez aussi que votre Wi-Fi est réglé en réseau « Privé ».</p>
+      <p>Coupez un éventuel VPN sur le PC ou le téléphone.</p>
+    </details>
+  </div>
+  <div class="parler">
+    <h2>Voix et démarrage</h2>
+    <section>
+      <h3>Mise à jour</h3>
+      <div id="bloc-maj" class="groupe"></div>
+    </section>
+    <section>
+      <h3>Écoute</h3>
+      <p class="texte">Ce PC comprend votre voix lui-même. Votre parole ne part pas sur Internet.</p>
+      <div id="ecoute"></div>
+    </section>
+    <section>
+      <h3>Démarrage</h3>
+      <label class="bascule"><span>Lancer HOME PC quand j’ouvre ma session Windows</span><input type="checkbox" role="switch" id="demarrage" disabled></label>
+      <p class="texte" id="aide-demarrage">Sans fenêtre et sans ouvrir de page. Pour revenir ici, double-cliquez sur « Lancer HOME PC ». Avant de supprimer le dossier, désactivez cette option et arrêtez HOME PC.</p>
+    </section>
+    <section>
+      <h3>Conversation libre, facultative</h3>
+      <p class="texte">Les commandes marchent sans cela. Pour poser toutes sortes de questions, ULTRON a besoin d’un modèle de conversation.</p>
+      <div class="champ"><span id="nom-choix">Modèle</span>
+        <select id="genre" aria-labelledby="nom-choix">
+          <option value="aucun">Aucun</option>
+          <option value="ollama">Ollama, gratuit, sur ce PC</option>
+          <option value="ligne">Service en ligne, avec une clé</option>
+        </select>
+      </div>
+      <div id="conversation"></div>
+    </section>
+  </div>
+</main>
+<div id="message" role="status" hidden></div>
+<script src="js/icones.js"></script>
+<script src="js/base.js"></script>
+<script src="js/lib/qrcode.js"></script>
+<script src="js/miseajour.js"></script>
+<script src="js/pc.js"></script>
+</body>
+</html>

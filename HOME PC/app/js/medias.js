@@ -1,0 +1,90 @@
+/* Écran Audio : lecteur actif et volume du PC. */
+(() => {
+  const { el, icone } = HP;
+  let etat = null, geste = 0, demande = 0;
+
+  const envoyer = async (c) => {
+    if (navigator.vibrate) navigator.vibrate(12);
+    const r = await HP.commandes.medias(c);
+    if (!r.envoyee) HP.message(r.raison);
+  };
+  const lecture = (commande) => envoyer({ action: 'lecture', commande });
+
+  const actualiser = async (bientot) => {
+    if (HP.connexion.etat !== 'relie') { if (etat) { etat = null; dessiner(); } return; }
+    if (bientot) await new Promise((r) => setTimeout(r, 350)); /* le lecteur met un instant à réagir */
+    const moi = ++demande;
+    try {
+      const recu = await HP.connexion.appeler('api/medias');
+      if (moi !== demande) return;
+      const change = JSON.stringify(recu) !== JSON.stringify(etat);
+      etat = recu;
+      if (change) dessiner();
+    } catch { /* le voyant de connexion signale déjà la coupure */ }
+  };
+
+  const contenu = () => {
+    const l = etat && etat.lecteur, relie = HP.connexion.etat === 'relie';
+    const titre = !relie ? 'Reliez cet appareil au PC' : l ? l.titre || 'Lecture en cours' : etat && etat.suivi ? 'Aucune lecture en cours' : 'Commandes du PC';
+    const sous = !relie ? 'Touchez « Non relié » en haut de l’écran.' : l ? l.artiste || (l.joue ? 'En lecture' : 'En pause')
+      : etat && etat.suivi ? 'Lancez une vidéo ou une musique sur le PC.' : 'Lecture, pause et volume.';
+    const b = (nom, ic, action, classe) => el('button', { type: 'button', class: classe, 'aria-label': nom, onclick: action }, icone(ic));
+    const muet = Boolean(etat && etat.muet), niveau = etat ? etat.volume : null;
+    const valeur = (v) => (muet ? 'Son coupé' : 'Volume : ' + v + ' %');
+    const affiche = el('p', { class: 'niveau' }, niveau == null ? 'Volume' : valeur(niveau));
+    return [
+      el('div', { class: 'titre' }, el('strong', {}, titre), el('span', {}, sous)),
+      el('div', { class: 'transport' }, b('Précédent', 'precedent', () => lecture('precedent')),
+        b(l && l.joue ? 'Pause' : 'Lecture', l && l.joue ? 'pause' : l ? 'lecture' : 'lecturepause', () => lecture(l ? (l.joue ? 'pause' : 'lecture') : 'basculer'), 'principal'),
+        b('Suivant', 'suivant', () => lecture('suivant'))),
+      el('div', { class: 'volume' },
+        el('button', { type: 'button', 'aria-label': 'Couper le son', 'aria-pressed': String(muet), onclick: () => envoyer({ action: 'volume', muet: !muet }) }, icone('muet')),
+        b('Baisser le volume', 'moins', () => envoyer({ action: 'volume', pas: -5 })),
+        niveau != null && el('input', { id: 'niveau', type: 'range', min: 0, max: 100, value: niveau, 'aria-label': 'Volume du PC',
+          oninput: (e) => { geste = Date.now(); affiche.textContent = 'Volume : ' + e.target.value + ' %'; regler(Number(e.target.value)); },
+          onchange: () => { geste = 0; } }),
+        b('Monter le volume', 'audio', () => envoyer({ action: 'volume', pas: 5 }))),
+      affiche,
+    ];
+  };
+
+  /* Pendant qu'on glisse le curseur : une demande à la fois, la dernière valeur gagne. */
+  let voulu = null, enRoute = false;
+  const regler = async (v) => {
+    voulu = v;
+    if (enRoute) return;
+    enRoute = true;
+    while (voulu != null) {
+      const x = voulu;
+      voulu = null;
+      const r = await HP.commandes.medias({ action: 'volume', niveau: x });
+      if (!r.envoyee) { HP.message(r.raison); voulu = null; }
+    }
+    enRoute = false;
+  };
+
+  /* Sur l'accueil : seulement si quelque chose est ouvert dans un lecteur. */
+  const bandeau = () => {
+    const l = etat && etat.lecteur;
+    if (!l) return null;
+    return el('div', { class: 'bandeau' },
+      el('button', { type: 'button', onclick: () => HP.vues.aller('audio') }, el('strong', {}, l.titre || 'Lecture sur le PC'), el('small', {}, l.artiste || (l.joue ? 'En lecture' : 'En pause'))),
+      el('button', { type: 'button', class: 'rond', 'aria-label': l.joue ? 'Pause' : 'Lecture', onclick: () => lecture(l.joue ? 'pause' : 'lecture') }, icone(l.joue ? 'pause' : 'lecture')));
+  };
+
+  const dessiner = () => {
+    const z = document.querySelector('.lecteur');
+    if (z && Date.now() - geste > 1500) z.replaceChildren(...contenu().filter(Boolean));
+    if (HP.vues.courante() === 'accueil') document.dispatchEvent(new Event('historique'));
+  };
+
+  const boucle = () => {
+    const vue = HP.vues.courante();
+    if (!document.hidden && (vue === 'audio' || vue === 'accueil')) actualiser();
+  };
+  setInterval(boucle, 2500);
+  document.addEventListener('vue', boucle);
+  document.addEventListener('connexion', () => { if (HP.connexion.etat === 'relie') boucle(); else { etat = null; dessiner(); } });
+
+  HP.medias = { audio: () => [el('div', { class: 'lecteur' }, contenu())], bandeau, actualiser };
+})();

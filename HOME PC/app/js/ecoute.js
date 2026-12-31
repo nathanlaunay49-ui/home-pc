@@ -1,0 +1,294 @@
+/* Le micro : enregistre une phrase, s'arrête au silence, la fait transcrire par le PC et la donne à ULTRON.
+   Sans le mode mains libres, rien n'est capté avant l'appui sur le bouton. Rien ne part sur Internet. */
+(() => {
+  const FREQUENCE = 16000, MAXIMUM = 25, SILENCE = 1.1, SANS_VOIX = 7;
+  let session = null, passage = 0;
+
+  const son16 = (blocs, origine) => {
+    /* Ramène le son à 16 kHz en faisant la moyenne des échantillons voisins. */
+    const total = blocs.reduce((n, b) => n + b.length, 0), tout = new Float32Array(total);
+    let ou = 0;
+    for (const b of blocs) { tout.set(b, ou); ou += b.length; }
+    const pas = origine / FREQUENCE, sortie = new DataView(new ArrayBuffer(Math.floor(total / pas) * 2));
+    for (let i = 0; i < sortie.byteLength / 2; i++) {
+      const a = Math.floor(i * pas), b = Math.max(a + 1, Math.min(total, Math.floor((i + 1) * pas)));
+      let s = 0;
+      for (let j = a; j < b; j++) s += tout[j];
+      sortie.setInt16(i * 2, Math.max(-1, Math.min(1, s / (b - a))) * 32767, true);
+    }
+    return sortie.buffer;
+  };
+
+  /* ---------- Corrections : les mots courts que la reconnaissance confond souvent ---------- */
+  const distance = (a, b) => {
+    let ligne = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) {
+      const suite = [i];
+      for (let j = 1; j <= b.length; j++) suite[j] = Math.min(ligne[j] + 1, suite[j - 1] + 1, ligne[j - 1] + (a[i - 1] !== b[j - 1]));
+      ligne = suite;
+    }
+    return ligne[b.length];
+  };
+  const corriger = (texte, noms) => {
+    let t = texte.trim()
+      .replace(/^(?:ok |dis |hey |hé )?(?:l['’ ]?ul?tron|lutron|h?ul?tron|outron|ultra(?=,))[\s,.!]+/i, 'ULTRON, ')
+      .replace(/\b((?:re)?monte[rz]?|augmente[rz]?|baisse[rz]?|diminue[rz]?|coupe[rz]?|remet(?:s|tre)?)( un peu)? (?:le|de|du|les) (?:sang|cent|sens|song|sons|soin)\b/gi, '$1$2 le son')
+      .replace(/\bvolume a ?(?=\d)/gi, 'volume à ')
+      .replace(/\b(?:mais|mets?|mes|mai) en (?:pose|pause|pouce|pos|plus)\b/gi, 'mets en pause')
+      .replace(/^(ULTRON, )?(?:mais|met|mes) (?=(?:le |la |du |de la |sur )?(?:volume|son|lecture|musique|suivant|muet)\b)/i, '$1mets ');
+    /* « Ouvre dissonnait plus » : cherche le raccourci dont le nom ressemble le plus. */
+    const m = t.match(/^((?:ULTRON, )?(?:peux-tu |tu peux )?(?:ouvre[sz]?|ouvrir|lance[sz]?|lancer|mets|va sur) )(.+?)((?:,? s['’ ]?il (?:te|vous) pla[iî]t)?[.!?]*)$/i);
+    if (m) {
+      const dit = HP.normaliser(m[2]);
+      const connu = noms.some((n) => (' ' + dit + ' ').includes(' ' + HP.normaliser(n) + ' '));
+      if (!connu && dit.length >= 4 && !/\b(volume|son|pause|lecture|suivant|precedent)\b/.test(dit)) {
+        const proches = noms.map((n) => { const c = HP.normaliser(n.replace(/\+/g, ' plus')).replace(/ /g, ''); return { n, e: distance(dit.replace(/ /g, ''), c) / Math.max(c.length, 1) }; }).sort((a, b) => a.e - b.e);
+        if (proches[0] && proches[0].e <= 0.4) t = m[1] + proches[0].n + m[3];
+      }
+    }
+    return t;
+  };
+
+  /* ---------- Enregistrement ---------- */
+  const liberer = (s) => {
+    if (!s || s.fini) return;
+    s.fini = true;
+    clearTimeout(s.garde);
+    s.flux?.getTracks().forEach((p) => p.stop()); /* éteint le témoin du micro et rend le haut-parleur à la voix */
+    s.contexte.close().catch(() => {});
+    if (session === s) session = null;
+    document.dispatchEvent(new Event('micro'));
+  };
+  const abandonner = (s, message) => {
+    if (!s || s.fini) return;
+    liberer(s);
+    if (document.body.dataset.ultron === 'ecoute') HP.sphere.etat('repos');
+    if (message) HP.message(message);
+  };
+
+  const terminer = async (s) => {
+    if (!s || s.fini) return;
+    const { blocs, frequence, parole } = s, moi = ++passage;
+    liberer(s);
+    if (!parole) { HP.sphere.etat('repos'); HP.message('Je n’ai rien entendu. Touchez le micro et parlez.'); return; }
+    HP.sphere.etat('reflexion');
+    try {
+      const { texte } = await HP.connexion.appeler('api/ecouter', son16(blocs, frequence), 45000);
+      if (moi !== passage) return; /* une nouvelle écoute a commencé */
+      const phrase = corriger(texte, HP.raccourcis.tous().map((r) => r.nom));
+      if (!/[a-zà-ÿ0-9]/i.test(phrase)) { HP.sphere.etat('repos'); HP.message('Je n’ai pas compris. Rapprochez-vous du micro et recommencez.'); return; }
+      await HP.ultron.demander(phrase);
+    } catch (e) {
+      if (moi === passage) { HP.sphere.etat('repos'); HP.sphere.eclat(false); HP.message(e.message); }
+    }
+  };
+
+  const REFUS = {
+    NotAllowedError: 'Le micro est refusé. Autorisez-le pour HOME PC dans les réglages du navigateur, puis réessayez.',
+    NotFoundError: 'Aucun micro trouvé sur cet appareil.',
+    NotReadableError: 'Le micro est déjà utilisé par une autre application.',
+  };
+
+  /* Ouvre le micro et envoie chaque petit bloc de son à s.capter. */
+  const brancher = async (s) => {
+    const flux = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (s.fini) { flux.getTracks().forEach((p) => p.stop()); return; }
+    s.flux = flux;
+    await s.contexte.audioWorklet.addModule('js/capteur.js');
+    if (s.fini) { flux.getTracks().forEach((p) => p.stop()); return; }
+    const capteur = new AudioWorkletNode(s.contexte, 'capteur', { numberOfOutputs: 1 });
+    capteur.port.onmessage = (e) => s.capter?.(e.data);
+    s.source = s.contexte.createMediaStreamSource(flux);
+    s.source.connect(capteur);
+    s.capteur = capteur;
+    capteur.connect(s.contexte.destination); /* le capteur ne sort aucun son : il doit seulement être branché */
+    if (s.contexte.state !== 'running') await s.contexte.resume();
+  };
+  const puissance = (bloc) => { let somme = 0; for (const x of bloc) somme += x * x; return Math.sqrt(somme / bloc.length); };
+
+  const demarrer = async () => {
+    passage++;
+    HP.ultron.interrompre();
+    HP.voix.amorcer();
+    /* Créé pendant l'appui : sinon l'iPhone le laisse en pause. */
+    const contexte = new (window.AudioContext || window.webkitAudioContext)();
+    const s = session = { contexte, blocs: [], parole: false, silence: 0, duree: 0, fond: 0.004, fini: false, frequence: contexte.sampleRate };
+    contexte.resume().catch(() => {});
+    document.dispatchEvent(new Event('micro'));
+    HP.connexion.appeler('api/ecoute/preparer', { ok: true }).catch(() => {});
+    try {
+      await brancher(s);
+    } catch (e) {
+      abandonner(s, REFUS[e.name] || 'Le micro n’a pas pu démarrer sur cet appareil.');
+      return;
+    }
+    if (s.fini) return;
+    HP.sphere.etat('ecoute');
+    /* Filet de sécurité si aucun son n'arrive (micro coupé par le téléphone). */
+    s.garde = setTimeout(() => { if (!s.duree) abandonner(s, 'Le micro ne transmet aucun son. Touchez-le à nouveau.'); }, 4000);
+    s.capter = (bloc) => {
+      if (s.fini) return;
+      const temps = bloc.length / s.frequence;
+      const force = puissance(bloc), seuil = Math.max(0.01, s.fond * 3);
+      s.duree += temps;
+      s.blocs.push(bloc);
+      HP.sphere.niveau(Math.min(1, Math.sqrt(Math.max(0, force - s.fond)) * 2.6));
+      if (force > seuil) {
+        s.haut = (s.haut || 0) + temps;
+        if (s.haut > 0.12) s.parole = true;
+        s.silence = 0;
+      } else {
+        s.haut = 0; s.silence += temps;
+        s.fond += (force - s.fond) * 0.08; /* s'habitue au bruit de la pièce */
+      }
+      if (!s.parole) {
+        const garder = Math.ceil(0.6 / temps); /* juste avant la parole, pour ne pas couper le premier mot */
+        if (s.blocs.length > garder && force <= seuil) s.blocs.splice(0, s.blocs.length - garder);
+        if (s.duree > SANS_VOIX) terminer(s);
+      } else if (s.silence > SILENCE || s.duree > MAXIMUM) terminer(s);
+    };
+  };
+
+  /* Pourquoi le micro ne peut pas servir ici, et quoi faire. */
+  const obstacle = () => {
+    if (HP.connexion.etat !== 'relie') return () => HP.editeur.liaison();
+    if (HP.connexion.ecoute !== 'prete') return () => HP.editeur.micro('ecoute');
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) return () => HP.editeur.micro('secure');
+    return null;
+  };
+
+  /* ---------- Mains libres : attend le mot « ULTRON » ----------
+     Marche seulement quand HOME PC est affiché : un téléphone coupe le micro des pages en arrière-plan.
+     Chaque phrase entendue est transcrite par le PC ; sans le mot « ULTRON », elle est oubliée. */
+  const FENETRE = 8000, LONG = 10;
+  const NOM = /(?:^|.*[^a-zà-ÿ])(?:l['’ ]?)?(?:[hp]?ul?tron|uteron)(?![a-zà-ÿ])[\s,.!?]*/i;
+  const NOM_DEBUT = /^(?:une? tronc?|u tronc?|huit troncs?|lutron|outron)(?![a-zà-ÿ])[\s,.!?]*/i;
+  const NOM_SEUL = /^(?:ultra|eutrand?|u tromp|u trump|plutron)[.!?]*$/i;
+  /* Rend null si ULTRON n'est pas appelé, sinon ce qui suit son nom. */
+  const appel = (texte) => {
+    const t = texte.trim();
+    if (NOM_SEUL.test(t)) return '';
+    const m = t.match(NOM) || t.match(NOM_DEBUT);
+    return m ? t.slice(m[0].length).trim() : null;
+  };
+
+  let veille = null;
+  const attend = (v) => v.jusqua > performance.now();
+  const couper = (v) => { v.flux?.getTracks().forEach((p) => p.stop()); v.source?.disconnect(); v.capteur?.disconnect(); v.flux = v.source = v.capteur = null; vider(v); };
+  const vider = (v) => { v.blocs = []; v.parole = false; v.silence = v.haut = v.duree = 0; };
+  const reposer = (v) => { v.jusqua = 0; if (!v.occupe && ['ecoute', 'reflexion'].includes(document.body.dataset.ultron)) HP.sphere.etat('repos'); };
+  const ecouterLaSuite = (v) => {
+    v.jusqua = performance.now() + FENETRE;
+    HP.sphere.etat('ecoute');
+    clearTimeout(v.minuteur);
+    const finir = () => { if (veille !== v || !v.jusqua) return; if (v.parole || v.envoi) { v.minuteur = setTimeout(finir, 500); return; } reposer(v); };
+    v.minuteur = setTimeout(finir, FENETRE);
+  };
+  const garderEcran = async (v) => { try { v.ecran = await navigator.wakeLock?.request('screen'); if (v.fini) v.ecran?.release(); } catch { /* l'écran pourra s'éteindre */ } };
+
+  const arreterVeille = (message) => {
+    const v = veille;
+    if (!v) return;
+    veille = null;
+    v.fini = true;
+    clearTimeout(v.minuteur); clearInterval(v.garde);
+    couper(v);
+    v.contexte.close().catch(() => {});
+    v.ecran?.release().catch(() => {});
+    reposer(v);
+    document.dispatchEvent(new Event('micro'));
+    if (message) HP.message(message);
+  };
+
+  const obeir = async (v, phrase) => {
+    /* Le micro s'éteint pendant la réponse : ULTRON ne s'entend pas parler et sa voix garde son volume. */
+    v.occupe = true;
+    v.jusqua = 0;
+    couper(v);
+    try {
+      if (phrase) await HP.ultron.demander(phrase); else await HP.voix.dire('Oui ?');
+    } finally { v.occupe = false; }
+    if (veille !== v) return;
+    try { await brancher(v); } catch (e) { arreterVeille(REFUS[e.name] || 'Le mode mains libres s’est arrêté. Touchez « Mains libres » pour le relancer.'); return; }
+    if (!phrase && veille === v) ecouterLaSuite(v);
+  };
+
+  const juger = async (v, blocs) => {
+    if (v.envoi) return; /* le PC transcrit déjà : on laisse passer */
+    v.envoi = true;
+    const suite = attend(v);
+    if (suite) HP.sphere.etat('reflexion');
+    try {
+      const { texte } = await HP.connexion.appeler('api/ecouter', son16(blocs, v.frequence), 20000);
+      v.pannes = 0;
+      if (veille !== v || v.occupe) return;
+      const apres = appel(texte), phrase = corriger(apres === null ? texte : apres, HP.raccourcis.tous().map((r) => r.nom));
+      const plein = /[a-zà-ÿ0-9]/i.test(phrase);
+      if (apres !== null) await obeir(v, plein ? phrase : '');
+      else if (suite && plein) await obeir(v, phrase);
+      else if (suite) ecouterLaSuite(v);
+    } catch (e) {
+      if (veille === v && ++v.pannes >= 3) arreterVeille('Mode mains libres arrêté. ' + e.message);
+      else if (suite) reposer(v);
+    } finally { v.envoi = false; }
+  };
+
+  const demarrerVeille = async () => {
+    HP.ultron.interrompre();
+    HP.voix.amorcer();
+    const contexte = new (window.AudioContext || window.webkitAudioContext)();
+    const v = veille = { contexte, frequence: contexte.sampleRate, fond: 0.004, jusqua: 0, pannes: 0 };
+    vider(v);
+    contexte.resume().catch(() => {});
+    HP.connexion.appeler('api/ecoute/preparer', { ok: true }).catch(() => {});
+    v.capter = (bloc) => {
+      v.vu = performance.now();
+      /* ULTRON parle ou travaille : on n'écoute pas. */
+      if (v.fini || v.occupe || ['parole', 'execution', 'reflexion'].includes(document.body.dataset.ultron)) { if (v.blocs.length) vider(v); return; }
+      const temps = bloc.length / v.frequence, force = puissance(bloc), seuil = Math.max(0.01, v.fond * 3);
+      v.blocs.push(bloc);
+      if (attend(v)) HP.sphere.niveau(Math.min(1, Math.sqrt(Math.max(0, force - v.fond)) * 2.6));
+      if (force > seuil) { v.haut += temps; v.silence = 0; if (v.haut > 0.12) v.parole = true; } else { v.haut = 0; v.silence += temps; }
+      v.fond += (force - v.fond) * (force > seuil ? 0.004 : 0.08); /* une télévision allumée finit par compter comme du bruit de fond */
+      if (!v.parole) {
+        const garder = Math.ceil(0.6 / temps);
+        if (v.blocs.length > garder) v.blocs.splice(0, v.blocs.length - garder);
+        return;
+      }
+      v.duree += temps;
+      if (v.silence > 0.8 || v.duree > LONG) { const b = v.blocs; vider(v); juger(v, b); }
+    };
+    document.dispatchEvent(new Event('micro'));
+    try { await brancher(v); } catch (e) { arreterVeille(REFUS[e.name] || 'Le micro n’a pas pu démarrer sur cet appareil.'); return; }
+    if (veille !== v) return;
+    garderEcran(v);
+    v.vu = performance.now();
+    /* Appel téléphonique, Siri… : le micro peut être coupé sans prévenir. */
+    v.garde = setInterval(() => { if (!v.occupe && v.flux && performance.now() - v.vu > 8000) arreterVeille('Le téléphone a coupé le micro. Touchez « Mains libres » pour reprendre.'); }, 3000);
+    HP.message('Dites par exemple « ULTRON, ouvre YouTube », d’une seule traite.');
+  };
+
+  HP.ecoute = {
+    corriger, son16, appel,
+    actif: () => !!session,
+    veille: () => !!veille,
+    mainsLibres() {
+      if (veille) { arreterVeille(); return; }
+      const faire = obstacle();
+      if (faire) { faire(); return; }
+      if (session) abandonner(session);
+      demarrerVeille();
+    },
+    arreterVeille,
+    async basculer() {
+      if (session) { terminer(session); return; }
+      if (veille) { /* le bouton remplace alors le mot « ULTRON » */
+        if (veille.occupe) HP.ultron.interrompre(); else if (attend(veille)) reposer(veille); else ecouterLaSuite(veille);
+        return;
+      }
+      const faire = obstacle();
+      if (faire) faire(); else await demarrer();
+    },
+    abandonner: () => abandonner(session),
+  };
+})();

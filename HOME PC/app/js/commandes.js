@@ -1,0 +1,133 @@
+/* Le seul endroit d'où partent les commandes destinées au PC.
+   Le PC vérifie chaque commande et n'accepte que les actions de sa propre liste. */
+(() => {
+  const MOTEURS = {
+    google: { nom: 'Google', url: 'https://www.google.com/search?q=' },
+    youtube: { nom: 'YouTube', url: 'https://www.youtube.com/results?search_query=' },
+  };
+  const lien = (moteur, requete) => (MOTEURS[moteur] || MOTEURS.google).url + encodeURIComponent(requete);
+
+  let historique = HP.stockage.lire('historique', []);
+  if (!Array.isArray(historique)) historique = [];
+
+  /* Envoie la commande au PC. Rend { envoyee: true } ou { envoyee: false, raison }. */
+  const transmettre = async (commande) => {
+    const r = await envoyer(commande);
+    document.dispatchEvent(new CustomEvent('resultat', { detail: r.envoyee })); /* la sphère montre ce qui s'est vraiment passé */
+    return r;
+  };
+  const envoyer = async (commande) => {
+    if (HP.connexion.etat === 'absent' || HP.connexion.etat === 'test') await HP.connexion.tester();
+    if (HP.connexion.etat === 'absent') return { envoyee: false, raison: 'Le PC ne répond pas.' };
+    if (HP.connexion.etat === 'arelier') return { envoyee: false, raison: 'Cet appareil n’est pas encore relié au PC.' };
+    try {
+      const r = await HP.connexion.appeler('api/commande', commande);
+      HP.connexion.prevoir(r.energie);
+      return { envoyee: true };
+    } catch (e) {
+      HP.connexion.tester();
+      return { envoyee: false, raison: e.message };
+    }
+  };
+
+  const lancer = async (commande) => {
+    const resultat = { ...commande, quand: Date.now() };
+    const cle = (c) => c.action + (c.raccourci || c.logiciel || c.requete + c.moteur);
+    historique = [resultat, ...historique.filter((c) => cle(c) !== cle(resultat))].slice(0, 30);
+    HP.stockage.ecrire('historique', historique);
+    document.dispatchEvent(new Event('historique'));
+    Object.assign(resultat, await transmettre(commande));
+    document.dispatchEvent(new CustomEvent('commande', { detail: resultat }));
+    return resultat;
+  };
+
+  HP.commandes = {
+    MOTEURS,
+    historique: () => historique,
+    effacer() {
+      historique = [];
+      HP.stockage.ecrire('historique', historique);
+      document.dispatchEvent(new Event('historique'));
+    },
+    ouvrir: (r) => (r.type === 'logiciel' ? HP.commandes.logiciel({ id: r.logiciel, nom: r.nom }, r.id) : lancer({
+      action: 'ouvrir', raccourci: r.id, titre: r.nom,
+      lien: r.type === 'recherche' ? lien(r.moteur, r.requete) : r.url,
+    })),
+    /* Un logiciel de la liste dressée par le PC. */
+    logiciel: (l, raccourci) => lancer({ action: 'lancer', logiciel: l.id, raccourci, titre: l.nom }),
+    /* Lecture et volume : pas d'historique ni de carte, seulement un message si cela échoue. */
+    async medias(commande) {
+      const r = await transmettre(commande);
+      if (r.envoyee) HP.medias.actualiser(true);
+      return r;
+    },
+    /* commande : veille, eteindre, redemarrer ou annuler */
+    energie: (commande, minutes = 0) => transmettre({ action: 'energie', commande, minutes }),
+    rechercher: (requete, moteur = HP.reglages.moteur) => lancer({
+      action: 'rechercher', requete, moteur, titre: requete, lien: lien(moteur, requete),
+    }),
+  };
+
+  /* La liaison avec le PC.
+     absent : aucun serveur ne répond ; arelier : le PC répond mais ne connaît pas cet appareil ; relie : tout est prêt. */
+  HP.connexion = {
+    etat: 'test',
+    pc: '',
+    ecoute: '',          /* 'prete' quand le PC sait transcrire la voix */
+    conversation: false, /* vrai quand un modèle de conversation est branché */
+    extinction: null,    /* { commande, fin } quand un arrêt est prévu */
+    prevoir(e) {
+      HP.connexion.extinction = e ? { commande: e.commande, fin: Date.now() + e.reste * 1000 } : null;
+      document.dispatchEvent(new Event('extinction'));
+    },
+    /* Logiciels du PC. La première lecture peut prendre quelques secondes. */
+    logiciels: [],
+    async lireLogiciels() {
+      const r = await HP.connexion.appeler('api/logiciels', null, 45000);
+      HP.connexion.logiciels = r.liste;
+      return r.liste;
+    },
+    sur: null,           /* adresse chiffrée du PC, nécessaire au micro */
+    /* Appel au serveur, avec la clé reçue lors de la liaison. */
+    async appeler(chemin, corps, attente = 6000, binaire = false) {
+      const brut = corps instanceof ArrayBuffer; /* un enregistrement du micro */
+      const cle = HP.stockage.lire('cle', '');
+      const reponse = await fetch(chemin, {
+        method: corps ? 'POST' : 'GET', cache: 'no-store', signal: AbortSignal.timeout(attente),
+        headers: { ...(corps && { 'Content-Type': brut ? 'application/octet-stream' : 'application/json' }), ...(cle && { Authorization: 'Bearer ' + cle }) },
+        body: brut ? corps : corps && JSON.stringify(corps),
+      }).catch(() => { throw new Error('Le PC ne répond pas.'); });
+      if (binaire && reponse.ok) return reponse.arrayBuffer().catch(() => { throw new Error('Le PC ne répond pas.'); });
+      const json = await reponse.json().catch(() => ({}));
+      if (!reponse.ok) throw new Error(json.erreur || 'Le PC a refusé la demande.');
+      return json;
+    },
+    async tester() {
+      const fini = (etat, pc = '') => {
+        const change = etat !== HP.connexion.etat || pc !== HP.connexion.pc;
+        Object.assign(HP.connexion, { etat, pc });
+        if (change) document.dispatchEvent(new Event('connexion'));
+        if (change && etat === 'relie') HP.connexion.lireLogiciels().catch(() => {}); /* pour qu'ULTRON connaisse leurs noms */
+        return etat;
+      };
+      try {
+        const r = await HP.connexion.appeler('api/etat');
+        if (r.service !== 'homepc') return fini('absent');
+        Object.assign(HP.connexion, { ecoute: r.ecoute, conversation: !!r.conversation, sur: r.sur });
+        HP.connexion.prevoir(r.energie);
+        HP.miseajour.recevoir(r.miseajour);
+        if (r.relie) HP.raccourcis.synchroniser(r.raccourcis);
+        return r.relie ? fini('relie', r.nom) : fini('arelier');
+      } catch { return fini('absent'); }
+    },
+    async relier(code) {
+      const ua = navigator.userAgent;
+      const nom = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad'
+        : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Téléphone Android' : 'Tablette Android') : 'Ordinateur';
+      const r = await HP.connexion.appeler('api/lier', { code, nom });
+      if (!HP.stockage.ecrire('cle', r.cle)) throw new Error('Ce navigateur refuse de garder la liaison. Quittez la navigation privée.');
+      await HP.connexion.tester();
+      return r.nom;
+    },
+  };
+})();
