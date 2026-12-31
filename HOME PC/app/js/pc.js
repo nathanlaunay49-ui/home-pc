@@ -43,6 +43,34 @@
     demarrage(d);
   };
 
+  /* ---------- Dossiers de films et de musiques ---------- */
+  const dossiers = (d) => {
+    const z = $('#dossiers');
+    if (!d.possible) return changer(z, 'non', el('p', { class: 'note' }, 'Disponible seulement sous Windows pour l’instant.'));
+    const agir = (corps) => ordre('api/pc/dossiers', corps).then(dossiers, (x) => HP.message(x.message));
+    const chemin = el('input', { id: 'd-chemin', autocomplete: 'off', spellcheck: 'false', placeholder: 'Exemple : D:\\Films', 'aria-label': 'Adresse du dossier' });
+    changer(z, JSON.stringify(d), el('ul', { class: 'liste' },
+      d.fixes.map((f) => el('li', {}, el('div', { class: 'infos' }, el('strong', {}, f)))),
+      d.ajoutes.map((f) => el('li', {}, el('div', { class: 'infos' }, el('strong', {}, f)), el('button', { type: 'button', class: 'bouton discret', onclick: () => agir({ enlever: f }) }, 'Retirer')))),
+    el('form', { class: 'saisie', onsubmit: (e) => { e.preventDefault(); if (chemin.value.trim()) agir({ ajouter: chemin.value }); } }, chemin, el('button', { type: 'submit', 'aria-label': 'Ajouter ce dossier' }, icone('ajouter'))),
+    el('p', { class: 'note' }, 'Dans l’Explorateur de fichiers, ouvrez le dossier, cliquez dans la barre d’adresse en haut, copiez, puis collez ici.'));
+  };
+
+  /* ---------- Diagnostic ---------- */
+  $('#diagnostic button').onclick = async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true; b.textContent = 'Vérification…';
+    try {
+      const r = await fetch('api/pc/diagnostic', { cache: 'no-store' }), { texte } = await r.json();
+      const zone = el('textarea', { readonly: true, rows: 14, 'aria-label': 'Résumé du diagnostic' });
+      zone.value = texte;
+      $('#diagnostic').replaceChildren(zone, el('div', {}, el('button', { type: 'button', class: 'bouton plein', onclick: async () => {
+        zone.select();
+        try { await navigator.clipboard.writeText(texte); HP.message('Résumé copié.'); } catch { HP.message('Faites Ctrl + C pour copier.'); }
+      } }, 'Copier')));
+    } catch { b.disabled = false; b.textContent = 'Vérifier ce PC'; HP.message('Le diagnostic n’a pas pu se terminer.'); }
+  };
+
   /* ---------- Conversation ---------- */
   let choisi = null, dernier;
   const choisir = async (corps, bouton) => {
@@ -91,7 +119,7 @@
   };
 
   const dessiner = (d) => {
-    HP.miseajour.recevoir(d.miseajour); ecoute(d.ecoute); demarrage(d.demarrage); conversation(d.conversation);
+    HP.miseajour.recevoir(d.miseajour); ecoute(d.ecoute); demarrage(d.demarrage); dossiers(d.dossiers); conversation(d.conversation);
     const voulu = genreQr === 'micro' ? d.micro : d.lien;
     if (voulu !== lien) {
       lien = voulu;

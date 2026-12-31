@@ -53,6 +53,8 @@
 
   HP.raccourcis = {
     tous: () => liste,
+    /* Attend que le PC ait reçu la dernière modification : il joue les scènes lui-même. */
+    async partager() { for (let i = 0; i < 20 && enAttente; i++) { await synchroniser(); if (enAttente) await new Promise((r) => setTimeout(r, 200)); } },
     synchroniser,
     trouver: (id) => liste.find((r) => r.id === id),
     /* Ajoute le raccourci, ou remplace celui qui a le même identifiant. */

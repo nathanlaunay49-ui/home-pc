@@ -33,15 +33,28 @@
     img.src = url;
   });
 
-  const raccourci = (existant, apres) => {
-    const b = { type: 'site', icone: 'globe', couleur: '#1478ff', moteur: 'google', nom: '', url: '', requete: '', ...existant };
+  /* Scènes toutes prêtes. Les raccourcis absents de la liste sont simplement ignorés. */
+  const SCENES = {
+    'Soirée film': { icone: 'films', ouvrir: ['netflix'], volume: 60, pause: true, fin: null },
+    'Ambiance musique': { icone: 'musique', ouvrir: ['spotify'], volume: 35, pause: false, fin: null },
+    'Bonne nuit': { icone: 'lune', ouvrir: [], volume: null, pause: true, fin: { commande: 'eteindre', minutes: 15 } },
+  };
+  const modeleScene = (nom) => ({ type: 'scene', nom, ...SCENES[nom], couleur: HP.bibliotheque[SCENES[nom].icone].couleur, ouvrir: SCENES[nom].ouvrir.filter(HP.raccourcis.trouver) });
+  const dansCombien = (m) => (m < 60 ? `dans ${m} min` : `dans ${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) : ''}`);
+  const resumeScene = (r) => [...r.ouvrir.map((i) => HP.raccourcis.trouver(i)?.nom).filter(Boolean), r.pause && 'pause', r.volume != null && `volume ${r.volume} %`,
+    r.fin && `${r.fin.commande === 'veille' ? 'veille' : 'arrêt'} ${dansCombien(r.fin.minutes)}`].filter(Boolean).join(', ');
+
+  /* Avec un identifiant : modification. Sans : nouveau raccourci, éventuellement prérempli. */
+  const raccourci = (depart, apres) => {
+    const existant = depart?.id ? depart : null;
+    const b = { type: 'site', icone: 'globe', couleur: '#1478ff', moteur: 'google', nom: '', url: '', requete: '', ouvrir: [], volume: null, pause: false, fin: null, ...(depart?.type === 'scene' && { icone: 'scene', couleur: HP.bibliotheque.scene.couleur }), ...depart };
     const nom = el('input', { id: 'r-nom', maxlength: 24, value: b.nom, placeholder: 'Exemple : Arte', autocomplete: 'off' });
     const url = el('input', { id: 'r-url', value: b.url || '', placeholder: 'www.arte.tv', inputmode: 'url', autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false' });
     const requete = el('input', { id: 'r-requete', value: b.requete || '', placeholder: 'Exemple : documentaires sur l’espace', autocomplete: 'off' });
     const couleur = el('input', { id: 'r-couleur', type: 'color', value: b.couleur, 'aria-label': 'Couleur de fond', oninput: () => { b.couleur = couleur.value; apercu(); } });
     const erreur = el('p', { class: 'erreur', role: 'alert' });
     const zoneApercu = el('div', { class: 'apercu' });
-    const apercu = () => zoneApercu.replaceChildren(HP.raccourcis.pastille(b), el('strong', {}, nom.value || 'Nouveau raccourci'));
+    const apercu = () => zoneApercu.replaceChildren(HP.raccourcis.pastille(b), el('strong', {}, nom.value || (b.type === 'scene' ? 'Nouvelle scène' : 'Nouveau raccourci')));
     nom.addEventListener('input', apercu);
 
     const grille = el('div', { class: 'grille-icones' });
@@ -85,13 +98,42 @@
       if (!HP.connexion.logiciels.length) lignes.replaceChildren(el('p', { class: 'note' }, 'Le PC prépare la liste…'));
       try { await HP.connexion.lireLogiciels(); dessinerLogiciels(); } catch (e) { lignes.replaceChildren(el('p', { class: 'erreur' }, e.message)); }
     };
-    const afficherType = () => { siLogiciel.hidden = b.type !== 'logiciel'; if (b.type === 'logiciel') chargerLogiciels(); siSite.hidden = b.type !== 'site'; siRecherche.hidden = b.type !== 'recherche'; };
+    /* Scène : des cases à cocher, rien à écrire. */
+    const zoneScene = el('div', { class: 'groupe' });
+    const dessinerScene = () => {
+      const cibles = HP.raccourcis.tous().filter((r) => r.type !== 'scene');
+      const cocher = (texte, coche, change) => el('label', { class: 'bascule' }, el('span', {}, texte), el('input', { type: 'checkbox', role: 'switch', checked: coche, onchange: (e) => change(e.target.checked) }));
+      const niveau = el('output', {}, (b.volume ?? 50) + ' %');
+      const fins = { '': 'Laisser le PC allumé', veille: 'Mettre en veille', eteindre: 'Éteindre' }, durees = [...new Set([1, 15, 30, 60, 90, 120, 180, ...(b.fin ? [b.fin.minutes] : [])])].sort((x, y) => x - y);
+      zoneScene.replaceChildren(...[
+        !existant && el('div', { class: 'etats' }, Object.keys(SCENES).map((m) => el('button', { type: 'button', 'aria-pressed': String(nom.value === m), onclick: () => {
+          delete b.image; Object.assign(b, modeleScene(m)); nom.value = m; couleur.value = b.couleur; dessinerScene(); dessinerGrille(); apercu();
+        } }, m))),
+        el('div', { class: 'champ' }, el('span', {}, 'Ouvrir, dans cet ordre'), el('div', { class: 'etats' }, cibles.map((r) => {
+          const rang = b.ouvrir.indexOf(r.id);
+          return el('button', { type: 'button', 'aria-pressed': String(rang >= 0), onclick: () => {
+            if (rang >= 0) b.ouvrir = b.ouvrir.filter((i) => i !== r.id); else if (b.ouvrir.length < 5) b.ouvrir = [...b.ouvrir, r.id]; else { erreur.textContent = 'Cinq ouvertures au maximum.'; return; }
+            dessinerScene();
+          } }, rang >= 0 && b.ouvrir.length > 1 ? `${rang + 1}. ${r.nom}` : r.nom);
+        }))),
+        cocher('Mettre en pause ce qui joue', b.pause, (v) => { b.pause = v; }),
+        cocher('Régler le volume du PC', b.volume != null, (v) => { b.volume = v ? 50 : null; dessinerScene(); }),
+        b.volume != null && el('div', { class: 'curseur' }, el('input', { id: 's-volume', type: 'range', min: 0, max: 100, step: 5, value: b.volume, 'aria-label': 'Volume du PC', oninput: (e) => { b.volume = Number(e.target.value); niveau.textContent = b.volume + ' %'; } }), niveau),
+        el('div', { class: 'champ' }, el('span', {}, 'À la fin'), choix('s-fin', fins, b.fin?.commande || '', (v) => { b.fin = v ? { commande: v, minutes: b.fin?.minutes || 120 } : null; dessinerScene(); })),
+        b.fin && el('select', { id: 's-minutes', 'aria-label': 'Délai', onchange: (e) => { b.fin.minutes = Number(e.target.value); } }, durees.map((m) => el('option', { value: m, selected: m === b.fin.minutes }, dansCombien(m)))),
+      ].filter(Boolean));
+    };
+    const afficherType = () => {
+      zoneScene.hidden = b.type !== 'scene';
+      if (b.type === 'scene') { if (b.icone === 'globe') { b.icone = 'scene'; b.couleur = couleur.value = HP.bibliotheque.scene.couleur; dessinerGrille(); apercu(); } dessinerScene(); }
+      nom.placeholder = b.type === 'scene' ? 'Exemple : Soirée film' : 'Exemple : Arte';
+      siLogiciel.hidden = b.type !== 'logiciel'; if (b.type === 'logiciel') chargerLogiciels(); siSite.hidden = b.type !== 'site'; siRecherche.hidden = b.type !== 'recherche'; };
 
     const formulaire = el('form', { novalidate: true, oninput: () => { erreur.textContent = ''; }, onsubmit: (e) => {
       e.preventDefault();
       const r = { id: b.id || 'r' + Date.now().toString(36), nom: nom.value.trim(), icone: b.icone, couleur: b.couleur, type: b.type };
       if (b.image) r.image = b.image;
-      if (!r.nom) { erreur.textContent = 'Donnez un nom au raccourci.'; nom.focus(); return; }
+      if (!r.nom) { erreur.textContent = b.type === 'scene' ? 'Donnez un nom à la scène.' : 'Donnez un nom au raccourci.'; nom.focus(); return; }
       const double = HP.raccourcis.tous().some((x) => x.id !== r.id && HP.normaliser(x.nom) === HP.normaliser(r.nom));
       if (double) { erreur.textContent = 'Ce nom existe déjà. ULTRON a besoin d’un nom différent pour chaque raccourci.'; nom.focus(); return; }
       if (b.type === 'site') {
@@ -100,18 +142,21 @@
       } else if (b.type === 'logiciel') {
         r.logiciel = b.logiciel;
         if (!r.logiciel) { erreur.textContent = 'Choisissez un logiciel dans la liste.'; return; }
+      } else if (b.type === 'scene') {
+        Object.assign(r, { ouvrir: b.ouvrir.filter(HP.raccourcis.trouver), volume: b.volume, pause: b.pause, fin: b.fin });
+        if (!r.ouvrir.length && r.volume == null && !r.pause && !r.fin) { erreur.textContent = 'Choisissez au moins une chose à faire.'; return; }
       } else {
         r.requete = requete.value.trim(); r.moteur = b.moteur;
         if (!r.requete) { erreur.textContent = 'Écrivez les mots à rechercher.'; requete.focus(); return; }
       }
       if (!HP.raccourcis.sauver(r)) return;
       if (apres) apres(); else fenetre().close();
-      HP.message(existant ? `${r.nom} est modifié.` : `${r.nom} est ajouté.`);
+      HP.message(r.type === 'scene' ? `Scène enregistrée. Dites « ULTRON, ${r.nom.toLowerCase()} ».` : existant ? `${r.nom} est modifié.` : `${r.nom} est ajouté.`);
     } },
     zoneApercu,
     champ('Nom', nom),
-    el('div', { class: 'champ' }, el('span', {}, 'Action'), choix('r-type', { site: 'Site', logiciel: 'Logiciel', recherche: 'Recherche' }, b.type, (v) => { b.type = v; afficherType(); })),
-    siSite, siLogiciel, siRecherche,
+    el('div', { class: 'champ' }, el('span', {}, 'Action'), choix('r-type', { site: 'Site', logiciel: 'Logiciel', recherche: 'Recherche', scene: 'Scène' }, b.type, (v) => { b.type = v; afficherType(); })),
+    siSite, siLogiciel, siRecherche, zoneScene,
     el('div', { class: 'champ' }, el('span', {}, 'Icône'), grille),
     el('div', { class: 'ligne' }, el('label', { class: 'bouton discret', for: 'r-photo' }, icone('ajouter'), 'Mon image'), photo,
       el('label', { class: 'couleur' }, couleur, 'Couleur de fond')),
@@ -120,15 +165,15 @@
       existant && el('button', { type: 'button', class: 'bouton danger', onclick: () => { if (apres) apres(); else fenetre().close(); HP.raccourcis.supprimer(b.id); } }, icone('supprimer'), 'Supprimer'),
       el('button', { type: 'submit', class: 'bouton plein' }, 'Enregistrer')));
 
-    ouvrir(existant ? 'Modifier le raccourci' : 'Nouveau raccourci', formulaire);
+    ouvrir(existant ? (b.type === 'scene' ? 'Modifier la scène' : 'Modifier le raccourci') : b.type === 'scene' ? 'Nouvelle scène' : 'Nouveau raccourci', formulaire);
     dessinerGrille(); afficherType(); apercu();
-    if (!existant) nom.focus();
+    if (!existant && !(b.type === 'scene')) nom.focus();
   };
 
   /* ---------- Réglages ---------- */
   const listeRaccourcis = () => el('ul', { class: 'liste', id: 'liste-raccourcis' }, HP.raccourcis.tous().map((r, i, t) => el('li', {},
     HP.raccourcis.pastille(r),
-    el('div', { class: 'infos' }, el('strong', {}, r.nom), el('small', {}, r.type === 'recherche' ? 'Recherche : ' + r.requete : r.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))),
+    el('div', { class: 'infos' }, el('strong', {}, r.nom), el('small', {}, r.type === 'recherche' ? 'Recherche : ' + r.requete : r.type === 'logiciel' ? 'Logiciel du PC' : r.type === 'scene' ? 'Scène : ' + resumeScene(r) : r.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))),
     el('button', { type: 'button', class: 'rond', 'aria-label': 'Monter ' + r.nom, disabled: i === 0, onclick: () => HP.raccourcis.deplacer(r.id, -1) }, icone('monter')),
     el('button', { type: 'button', class: 'rond', 'aria-label': 'Descendre ' + r.nom, disabled: i === t.length - 1, onclick: () => HP.raccourcis.deplacer(r.id, 1) }, icone('descendre')),
     el('button', { type: 'button', class: 'rond', 'aria-label': 'Modifier ' + r.nom, onclick: () => raccourci(r, reglages) }, icone('modifier')),
@@ -184,17 +229,22 @@
   };
   if (window.speechSynthesis) speechSynthesis.addEventListener?.('voiceschanged', () => HP.$('#choix-voix')?.replaceWith(choixVoix()));
 
+  /* Sections repliées : on ne voit d'abord que l'essentiel. Celle qu'on a ouverte le reste jusqu'à la fermeture de l'application. */
+  const ouvertes = new Set(['PC', 'Mise à jour']);
+  const section = (titre, ...contenu) => el('details', { class: 'section', open: ouvertes.has(titre), ontoggle: (e) => { if (e.target === e.currentTarget) ouvertes[e.currentTarget.open ? 'add' : 'delete'](titre); } },
+    el('summary', {}, el('h3', {}, titre), icone('suite')), el('div', {}, ...contenu));
   const reglages = () => { ouvrir('Réglages',
-    el('section', {}, el('h3', {}, 'PC'), blocServeur()),
-    el('section', {}, el('h3', {}, 'Mise à jour'), HP.miseajour.bloc()),
-    el('section', {}, el('h3', {}, 'Raccourcis'), listeRaccourcis(),
+    section('PC', blocServeur()),
+    section('Mise à jour', HP.miseajour.bloc()),
+    section('Raccourcis et scènes', listeRaccourcis(),
       el('div', { class: 'ligne' },
         el('button', { type: 'button', class: 'bouton plein', onclick: () => raccourci(null, reglages) }, icone('ajouter'), 'Ajouter'),
+        el('button', { type: 'button', class: 'bouton discret', onclick: () => raccourci({ type: 'scene' }, reglages) }, icone('ajouter'), 'Créer une scène'),
         el('button', { type: 'button', class: 'bouton discret', onclick: HP.raccourcis.reinitialiser }, icone('defaut'), 'Raccourcis d’origine'))),
-    el('section', {}, el('h3', {}, 'Souris'), curseur('Vitesse', 'souris', 0.4, 3, (v) => '× ' + v.toFixed(2).replace('.', ','))),
-    el('section', {}, el('h3', {}, 'Recherche'),
+    section('Souris', curseur('Vitesse', 'souris', 0.4, 3, (v) => '× ' + v.toFixed(2).replace('.', ','))),
+    section('Recherche',
       el('div', { class: 'champ' }, el('span', {}, 'Moteur habituel'), choix('reg-moteur', { google: 'Google', youtube: 'YouTube' }, HP.reglages.moteur, (v) => { HP.changerReglage('moteur', v); document.dispatchEvent(new Event('moteur')); }))),
-    el('section', {}, el('h3', {}, 'Voix d’ULTRON'),
+    section('Voix d’ULTRON',
       el('label', { class: 'bascule' }, el('span', {}, 'Répondre à voix haute'), el('input', { id: 'reg-parle', type: 'checkbox', role: 'switch', checked: HP.reglages.parle, onchange: (e) => { HP.changerReglage('parle', e.target.checked); if (!e.target.checked) HP.voix.taire(); } })),
       el('div', { class: 'champ' }, el('span', {}, 'Voix'), choixVoix()),
       etatVoix(),
@@ -204,7 +254,7 @@
       el('div', { class: 'ligne' }, el('button', { type: 'button', class: 'bouton discret', onclick: () => {
         if (!HP.reglages.parle) HP.message('Activez d’abord « Répondre à voix haute ».'); else HP.ultron.montrer('parole');
       } }, icone('audio'), 'Essayer la voix'))),
-    el('section', {}, el('h3', {}, 'Historique'),
+    section('Historique',
       el('div', { class: 'ligne' }, el('button', { type: 'button', class: 'bouton discret', onclick: () => { HP.commandes.effacer(); HP.message('Historique effacé.'); } }, icone('supprimer'), 'Effacer l’historique')))); suivreVoix(); };
 
   /* ---------- Relier au PC ---------- */
@@ -279,5 +329,5 @@
         !navigator.standalone && location.protocol === 'http:' && el('div', { class: 'ligne' }, el('a', { class: 'bouton plein', href: page }, 'Préparer cet appareil'))));
   };
 
-  HP.editeur = { raccourci, reglages, liaison, micro };
+  HP.editeur = { SCENES, scene: (nom) => raccourci(modeleScene(nom)), raccourci, reglages, liaison, micro };
 })();

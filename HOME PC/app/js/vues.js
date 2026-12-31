@@ -12,7 +12,7 @@
   };
   const accueil = () => {
     const h = HP.commandes.historique();
-    const recents = h.filter((c) => (c.action === 'ouvrir' || c.action === 'lancer') && HP.raccourcis.trouver(c.raccourci)).slice(0, 4);
+    const recents = h.filter((c) => ['ouvrir', 'lancer', 'scene'].includes(c.action) && HP.raccourcis.trouver(c.raccourci)).slice(0, 4);
     const recherches = h.filter((c) => c.action === 'rechercher').slice(0, 4);
     return [
       el('div', { class: 'horloge' }, horloge()),
@@ -59,7 +59,9 @@
 
   /* ---------- Souris et clavier : manette.js. Audio : medias.js. Écran : ecran.js ---------- */
   const { souris, clavier } = HP.manette;
-  const { audio } = HP.medias;
+  const mesFichiers = () => el('button', { type: 'button', class: 'bouton discret grand', onclick: () => HP.vues.aller('fichiers') }, icone('dossier'), 'Mes films et musiques');
+  const audio = () => [...HP.medias.audio(), mesFichiers()];
+  const fichiers = () => HP.fichiers.vue();
   const ecran = () => HP.ecran.vue();
 
   /* ---------- Veille et arrêt ---------- */
@@ -74,11 +76,14 @@
     el('h2', {}, 'Alimentation du PC'),
     alimentation(),
     el('p', { class: 'note' }, 'Vous aurez toujours quelques secondes pour annuler. Le téléphone ne peut pas rallumer un PC éteint.'),
+    el('h2', {}, 'Sur le PC'),
+    el('div', { class: 'etats' }, el('button', { type: 'button', onclick: () => HP.vues.aller('fichiers') }, icone('dossier'), 'Mes films et musiques')),
     el('h2', {}, 'États d’ULTRON'),
     el('div', { class: 'etats' }, Object.entries(HP.sphere.ETATS).map(([cle, e]) => el('button', { type: 'button', 'data-etat': cle, onclick: () => HP.ultron.montrer(cle) }, e.nom))),
     el('h2', {}, 'Application'),
     el('div', { class: 'etats' },
       el('button', { type: 'button', onclick: () => HP.editeur.raccourci() }, icone('ajouter'), 'Ajouter un raccourci'),
+      el('button', { type: 'button', onclick: () => HP.editeur.raccourci({ type: 'scene' }) }, icone('ajouter'), 'Créer une scène'),
       el('button', { type: 'button', onclick: () => HP.editeur.reglages() }, icone('reglages'), 'Réglages'),
       document.fullscreenEnabled && el('button', { type: 'button', onclick: () => {
         const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
@@ -86,7 +91,7 @@
       } }, icone('ecran'), 'Plein écran')),
   ];
 
-  const VUES = { accueil, conversation, souris, clavier, audio, ecran, plus };
+  const VUES = { accueil, conversation, souris, clavier, audio, ecran, plus, fichiers };
   const dessiner = () => zone().replaceChildren(...VUES[courante]().filter(Boolean));
 
   HP.vues = {

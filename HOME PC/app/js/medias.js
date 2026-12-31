@@ -78,11 +78,15 @@
     if (HP.vues.courante() === 'accueil') document.dispatchEvent(new Event('historique'));
   };
 
-  const boucle = () => {
+  let pas = 0;
+  const boucle = (regulier) => {
     const vue = HP.vues.courante();
-    if (!document.hidden && (vue === 'audio' || vue === 'accueil')) actualiser();
+    if (document.hidden || (vue !== 'audio' && vue !== 'accueil')) return;
+    /* Sur l'accueil, sans lecture en cours, une demande sur quatre suffit : le Wi-Fi du téléphone se repose. */
+    if (regulier === true && vue === 'accueil' && !etat?.lecteur && ++pas % 4) return;
+    actualiser();
   };
-  setInterval(boucle, 2500);
+  setInterval(() => boucle(true), 2500);
   document.addEventListener('vue', boucle);
   document.addEventListener('connexion', () => { if (HP.connexion.etat === 'relie') boucle(); else { etat = null; dessiner(); } });
 

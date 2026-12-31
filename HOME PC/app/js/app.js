@@ -24,7 +24,7 @@
   $('#barre').append(...Object.entries(ONGLETS).map(([cle, nom]) =>
     el('button', { type: 'button', 'data-vue': cle, onclick: () => HP.vues.aller(cle) }, icone(cle), el('span', {}, nom))));
   document.addEventListener('vue', () => {
-    for (const b of $('#barre').children) b.toggleAttribute('aria-current', b.dataset.vue === HP.vues.courante());
+    for (const b of $('#barre').children) b.toggleAttribute('aria-current', b.dataset.vue === (HP.vues.courante() === 'fichiers' ? 'audio' : HP.vues.courante()));
     fermerCommande();
   });
 
@@ -99,8 +99,8 @@
       eclat = setTimeout(() => { if (document.body.dataset.ultron === 'execution') HP.sphere.etat('repos'); }, 1100);
     }
     $('#commande').replaceChildren(...[
-      el('div', {}, el('strong', {}, c.action === 'lancer' ? 'Lancer ' + c.titre : c.action === 'ouvrir' ? 'Ouvrir ' + c.titre : `Rechercher «\u00a0${c.titre}\u00a0»`),
-        el('p', {}, c.envoyee ? 'Ouvert sur ' + HP.connexion.pc + '.' : c.raison)),
+      el('div', {}, el('strong', {}, { lancer: 'Lancer ' + c.titre, ouvrir: 'Ouvrir ' + c.titre, lire: c.titre, scene: c.titre }[c.action] || `Rechercher «\u00a0${c.titre}\u00a0»`),
+        el('p', {}, c.envoyee ? (c.action === 'scene' ? 'Scène lancée sur ' : 'Ouvert sur ') + HP.connexion.pc + '.' : c.raison)),
       !c.envoyee && c.lien && el('a', { class: 'bouton discret', href: c.lien, target: '_blank', rel: 'noopener', onclick: () => setTimeout(fermerCommande, 300) }, 'Ouvrir ici', icone('externe')),
       !c.envoyee && HP.connexion.etat !== 'relie' && el('button', { type: 'button', class: 'bouton plein', onclick: () => { fermerCommande(); HP.editeur.liaison(); } }, 'Relier'),
       el('button', { type: 'button', class: 'rond', 'aria-label': 'Fermer', onclick: fermerCommande }, icone('fermer'))].filter(Boolean));

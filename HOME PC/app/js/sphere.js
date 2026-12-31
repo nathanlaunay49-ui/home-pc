@@ -181,11 +181,14 @@ void main(){
     return true;
   };
 
+  let touche = 0;
+  addEventListener('pointerdown', () => { touche = performance.now(); }, { capture: true, passive: true });
+
   const image = (t) => {
     requestAnimationFrame(image);
-    /* Au repos, 30 images par seconde suffisent et ménagent la batterie. */
+    /* Au repos, 30 images par seconde suffisent. Sans toucher l'écran pendant une minute, 15 : le mouvement est lent et la batterie dure plus longtemps. */
     const ecart = t - avant;
-    if (document.hidden || !toile.clientWidth || ecart < (nom === 'repos' ? 30 : 12)) return;
+    if (document.hidden || ecart < (nom !== 'repos' ? 12 : t - touche > 60000 ? 62 : 30) || (nom === 'repos' && document.querySelector('dialog[open]')) || !toile.clientWidth) return;
     avant = t;
     const dt = Math.min(ecart / 1000, 0.1), doux = 1 - Math.exp(-dt * 5);
     for (const k of ['lumiere', 'coeur', 'rotation', 'pulsation', 'recherche']) reel[k] += (cible[k] - reel[k]) * doux;

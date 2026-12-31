@@ -9,6 +9,7 @@ import hashlib
 import http.server
 import ipaddress
 import json
+import os
 import pathlib
 import platform
 import re
@@ -25,16 +26,17 @@ import demarrage
 import ecran
 import energie
 import entrees
+import fichiers
+import logiciels
 import medias
 import miseajour
-import logiciels
 import oreille
 import voix
 
 ICI = pathlib.Path(__file__).resolve().parent
 APP = ICI / "app"
 APPAREILS = ICI / "donnees" / "appareils.json"
-VERSION = 14
+VERSION = 15
 PORT = 8080
 PORT_SUR = 8443  # le même serveur, chiffré : obligatoire pour le micro
 DUREE_CODE = 600  # un code de liaison vit dix minutes
@@ -129,8 +131,53 @@ def action_lancer(demande, pc):
         raise Refus(409, str(e)) from None
 
 
+def action_lire(demande, pc):
+    try:
+        if "chemin" in demande:
+            return {"titre": pc.fichiers.lire(demande["chemin"])}
+        genre = demande.get("genre")
+        if genre not in (None, "video", "son"):
+            raise Refus(400, "Genre inconnu.")
+        return {"titre": pc.fichiers.lire_demande(texte(demande.get("recherche"), 200), genre)}
+    except fichiers.Introuvable as e:
+        raise Refus(409, str(e)) from None
+
+
+def action_scene(demande, pc):
+    """Joue une scène enregistrée sur le PC : l'appareil n'envoie que son numéro."""
+    tous = {r["id"]: r for r in pc.raccourcis.courants()["liste"] or []}
+    numero = demande.get("raccourci")
+    scene = tous.get(numero) if isinstance(numero, str) else None
+    if not scene or scene["type"] != "scene":
+        raise Refus(409, "Cette scène n'est plus sur le PC.")
+    etapes = [{"action": "lecture", "commande": "pause"}] if scene["pause"] else []
+    if scene["volume"] is not None:
+        etapes += [{"action": "volume", "muet": False}, {"action": "volume", "niveau": scene["volume"]}]
+    absents = 0
+    for r in (tous.get(i) for i in scene["ouvrir"]):
+        if not r or r["type"] == "scene":
+            absents += 1
+        else:
+            etapes.append({"action": "ouvrir", "lien": r["url"]} if r["type"] == "site" else {"action": "lancer", "logiciel": r["logiciel"]}
+                          if r["type"] == "logiciel" else {"action": "rechercher", "requete": r["requete"], "moteur": r["moteur"]})
+    if scene["fin"]:
+        etapes.append({"action": "energie", **scene["fin"]})
+    soucis = ["Un raccourci de cette scène a été supprimé."] if absents else []
+    for i, etape in enumerate(etapes):  # une étape ratée n'empêche pas les suivantes
+        try:
+            executer(etape, pc)
+        except Refus as e:
+            if etape.get("commande") != "pause":  # rien à mettre en pause : ce n'est pas un souci
+                soucis.append(e.raison)
+        if etape["action"] in ("ouvrir", "lancer", "rechercher") and i + 1 < len(etapes):
+            time.sleep(0.8)
+    if soucis:
+        raise Refus(409, " ".join(dict.fromkeys(soucis)))
+
+
 ACTIONS = {"ouvrir": action_ouvrir, "rechercher": action_rechercher, "lecture": action_lecture, "volume": action_volume,
-           "energie": action_energie, "lancer": action_lancer}
+           "energie": action_energie, "lancer": action_lancer,
+           "lire": action_lire, "scene": action_scene}
 
 
 def executer(demande, pc):
@@ -143,8 +190,10 @@ def executer(demande, pc):
         raise Refus(501, "La veille et l'arrêt ne marchent que sous Windows pour l'instant.")
     if nom == "lancer" and not pc.logiciels:
         raise Refus(501, "Les logiciels ne s'ouvrent que sous Windows pour l'instant.")
+    if nom == "lire" and not pc.fichiers:
+        raise Refus(501, "Vos films et musiques ne s'ouvrent que sous Windows pour l'instant.")
     try:
-        ACTIONS[nom](demande, pc)
+        return ACTIONS[nom](demande, pc)
     except medias.Indisponible as e:
         raise Refus(409, str(e)) from None
 
@@ -160,7 +209,7 @@ def ecrire_fichier(fichier, donnees):
 
 
 def raccourci_valide(r):
-    if not isinstance(r, dict) or r.get("type") not in ("site", "recherche", "logiciel"):
+    if not isinstance(r, dict) or r.get("type") not in ("site", "recherche", "logiciel", "scene"):
         raise Refus(400, "Raccourci invalide.")
     propre = {
         "id": texte(r.get("id"), 40), "nom": texte(r.get("nom"), 24), "type": r["type"],
@@ -174,6 +223,16 @@ def raccourci_valide(r):
         propre["logiciel"] = texte(r.get("logiciel"), 16)
         if not re.fullmatch(r"[0-9a-f]{16}", propre["logiciel"]):
             raise Refus(400, "Logiciel inconnu.")
+    elif r["type"] == "scene":
+        cibles, volume, pause, fin = r.get("ouvrir"), r.get("volume"), r.get("pause"), r.get("fin")
+        if not isinstance(cibles, list) or len(cibles) > 5 or any(not isinstance(c, str) or not re.fullmatch(r"[\w-]{1,40}", c) for c in cibles) \
+                or not (volume is None or type(volume) is int and 0 <= volume <= 100) or not isinstance(pause, bool):
+            raise Refus(400, "Scène invalide.")
+        if fin is not None:
+            if not isinstance(fin, dict) or fin.get("commande") not in ("veille", "eteindre") or type(fin.get("minutes")) is not int or not 1 <= fin["minutes"] <= energie.MAXIMUM:
+                raise Refus(400, "Scène invalide.")
+            fin = {"commande": fin["commande"], "minutes": fin["minutes"]}
+        propre.update(ouvrir=cibles, volume=volume, pause=pause, fin=fin)
     else:
         propre["requete"] = texte(r.get("requete"), 300)
         if r.get("moteur") not in MOTEURS:
@@ -313,6 +372,7 @@ class Serveur(http.server.ThreadingHTTPServer):
         self.energie = energie.Energie() if entrees.WINDOWS else None
         self.logiciels = logiciels.Logiciels() if entrees.WINDOWS else None
         self.liaison = liaison or Liaison()
+        self.fichiers = fichiers.Fichiers(self.liaison.fichier.with_name("dossiers.json"), ecrire_fichier) if entrees.WINDOWS else None
         self.raccourcis = Raccourcis(self.liaison.fichier.with_name("raccourcis.json"))
         dossier = self.liaison.fichier.parent
         self.oreille = oreille.Oreille(dossier)
@@ -481,7 +541,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         self.traiter({
-            "/api/etat": self.etat, "/api/pc": self.pc,
+            "/api/etat": self.etat, "/api/pc": self.pc, "/api/pc/diagnostic": self.diagnostic,
             "/api/raccourcis": self.lire_raccourcis, "/api/direct": self.direct, "/api/ecran": self.ecran,
             "/api/medias": self.medias, "/certificat.cer": self.certificat, "/api/voix": self.lister_voix,
             "/api/logiciels": self.lister_logiciels, "/api/miseajour": self.etat_miseajour,
@@ -491,7 +551,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
         self.traiter({
             "/api/lier": self.lier, "/api/commande": self.commande, "/api/raccourcis": self.ecrire_raccourcis,
             "/api/passage": self.passage, "/api/ecoute/preparer": self.preparer_ecoute, "/api/ecouter": self.ecouter,
-            "/api/converser": self.converser, "/api/parler": self.parler, "/api/miseajour": self.mettre_a_jour, "/api/logiciels/icone": self.icone, "/api/voix/installer": self.installer_voix, "/api/pc/ecoute": self.installer_ecoute, "/api/pc/conversation": self.choisir_conversation,
+            "/api/converser": self.converser, "/api/parler": self.parler, "/api/fichiers": self.parcourir, "/api/pc/dossiers": self.choisir_dossier, "/api/miseajour": self.mettre_a_jour, "/api/logiciels/icone": self.icone, "/api/voix/installer": self.installer_voix, "/api/pc/ecoute": self.installer_ecoute, "/api/pc/conversation": self.choisir_conversation,
             "/api/pc/demarrage": self.regler_demarrage,
             "/api/pc/retirer": self.retirer, "/api/pc/arreter": self.arreter,
         })
@@ -648,8 +708,8 @@ class Page(http.server.SimpleHTTPRequestHandler):
 
     def commande(self):
         self.exiger_liaison()
-        executer(self.lire(), self.server)
-        return {"fait": True, "energie": self.server.energie and self.server.energie.etat()}
+        suite = executer(self.lire(), self.server) or {}
+        return {"fait": True, **suite, "energie": self.server.energie and self.server.energie.etat()}
 
     # ----- Micro et conversation -----
 
@@ -699,6 +759,85 @@ class Page(http.server.SimpleHTTPRequestHandler):
             return {"texte": self.server.oreille.transcrire(son)}
         except oreille.Muette as e:
             raise Refus(409, str(e)) from None
+
+    def parcourir(self):
+        self.exiger_liaison()
+        d = self.lire()
+        if not self.server.fichiers:
+            raise Refus(501, "Vos films et musiques ne s'ouvrent que sous Windows pour l'instant.")
+        try:
+            if "recherche" in d:
+                return {"elements": self.server.fichiers.chercher(texte(d["recherche"], 200))}
+            return self.server.fichiers.ouvrir_dossier(d.get("chemin", ""))
+        except fichiers.Introuvable as e:
+            raise Refus(409, str(e)) from None
+
+    def choisir_dossier(self):
+        """Seul le PC peut décider quels dossiers sont visibles."""
+        self.exiger_pc()
+        d = self.lire()
+        if not self.server.fichiers:
+            raise Refus(501, "Disponible seulement sous Windows pour l'instant.")
+        try:
+            if "ajouter" in d:
+                self.server.fichiers.ajouter(d["ajouter"])
+            else:
+                self.server.fichiers.enlever(d.get("enlever"))
+        except fichiers.Introuvable as e:
+            raise Refus(409, str(e)) from None
+        return self.dossiers()
+
+    def dossiers(self):
+        f = self.server.fichiers
+        return {"possible": bool(f), "fixes": [str(d) for d in f.connus.values()] if f else [], "ajoutes": f.ajoutes if f else []}
+
+    def diagnostic(self):
+        """Essaie chaque partie du programme et rend un texte à copier, sans nom, adresse ni titre."""
+        self.exiger_pc()
+        s, lignes = self.server, []
+
+        def essai(nom, travail):
+            debut = time.monotonic()
+            try:
+                r = travail()
+            except Exception as e:  # le but est justement de montrer ce qui ne marche pas
+                r = f"NON ({type(e).__name__}{', ' + str(e.winerror) if getattr(e, 'winerror', None) else ''})"
+            lignes.append(f"{nom} : {r} [{time.monotonic() - debut:.1f} s]")
+
+        def ecran_lu():
+            vue = (s.vue or ecran.Vue)()
+            try:
+                image, _, combien = vue.suivante(0, 640, 50)
+            finally:
+                vue.fermer()
+            return f"oui, {combien} écran(s), {len(image) // 1024} Ko"
+
+        def logiciels_lus():
+            sources = [x["source"] for x in s.logiciels.lister()]
+            return ", ".join(f"{n} {sources.count(n)}" for n in sorted(set(sources))) or "aucun"
+
+        def icone_lue():
+            liste = s.logiciels.lister()[:12]
+            return f"{sum(bool(s.logiciels.icone(x['id'])) for x in liste)} sur {len(liste)}"
+
+        lignes.append(f"HOME PC {VERSION}, Python {platform.python_version()}, {platform.system()} {platform.version()}, {platform.machine()}, {os.cpu_count()} processeurs")
+        lignes.append(f"Appareils reliés : {len(s.liaison.appareils)}, connexion sécurisée : {'oui' if s.sur else 'non'}")
+        if s.son:
+            essai("Son", lambda: "oui" if s.son.etat()["volume"] is not None else "volume illisible")
+            essai("Titre en cours", lambda: "suivi par Windows" if s.son.etat()["suivi"] else "non suivi")
+        if entrees.WINDOWS or s.logiciels:
+            essai("Écran", ecran_lu)
+        if s.logiciels:
+            essai("Logiciels", logiciels_lus)
+            essai("Icônes", icone_lue)
+        if s.fichiers:
+            essai("Dossiers", lambda: f"{len(s.fichiers.racines())} lisibles, {len(s.fichiers.chercher_tout())} films et musiques")
+        essai("Écoute", lambda: s.oreille.etat()["etat"])
+        essai("Voix", lambda: ", ".join(f"{n} {f.etat()['etat']}" for n, f in s.parole.familles.items()))
+        if s.parole.famille("ultron5").installee:
+            essai("Voix ULTRON", lambda: f"oui, {len(s.parole.dire('Bonjour.', 'ultron5')) // 1024} Ko")
+        essai("Mise à jour", lambda: (lambda m: m["erreur"] or ("nouvelle version prête" if m["nouvelle"] else "à jour" if m["vu"] else "pas encore vérifiée"))(s.miseajour.etat()))
+        return {"texte": "\n".join(lignes)}
 
     def etat_miseajour(self):
         self.exiger_liaison()
@@ -763,7 +902,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
     def converser(self):
         self.exiger_liaison()
         d = self.lire_corps(40_000)
-        noms = [r["nom"] for r in self.server.raccourcis.courants()["liste"] or []]
+        noms = [r["nom"] for r in self.server.raccourcis.courants()["liste"] or [] if not r.get("fin")]  # jamais une scène qui éteint le PC
         try:
             return self.server.cerveau.converser(d.get("tours"), noms)
         except cerveau.Absent as e:
@@ -813,7 +952,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
             appareils = [{"id": i, "nom": a["nom"], "depuis": a["depuis"]} for i, a in liaison.appareils.items()]
         return {"nom": platform.node(), "adresse": base, "lien": base and f"{base}#lier={secret}", "code": code, "appareils": appareils,
                 "micro": base and self.server.sur and f"{base}micro.html#lier={secret}",
-                "ecoute": self.server.oreille.etat(), "miseajour": self.server.miseajour.etat(), "demarrage": demarrage.etat(),
+                "ecoute": self.server.oreille.etat(), "miseajour": self.server.miseajour.etat(), "dossiers": self.dossiers(), "demarrage": demarrage.etat(),
                 "conversation": {**self.server.cerveau.etat(), "ollama": self.server.cerveau.ollama_vu()}}
 
     def retirer(self):

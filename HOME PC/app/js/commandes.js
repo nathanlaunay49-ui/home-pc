@@ -21,9 +21,9 @@
     if (HP.connexion.etat === 'absent') return { envoyee: false, raison: 'Le PC ne répond pas.' };
     if (HP.connexion.etat === 'arelier') return { envoyee: false, raison: 'Cet appareil n’est pas encore relié au PC.' };
     try {
-      const r = await HP.connexion.appeler('api/commande', commande);
+      const r = await HP.connexion.appeler('api/commande', commande, ['scene', 'lire'].includes(commande.action) ? 45000 : 6000);
       HP.connexion.prevoir(r.energie);
-      return { envoyee: true };
+      return { envoyee: true, ...(r.titre && { titre: r.titre }) };
     } catch (e) {
       HP.connexion.tester();
       return { envoyee: false, raison: e.message };
@@ -49,12 +49,25 @@
       HP.stockage.ecrire('historique', historique);
       document.dispatchEvent(new Event('historique'));
     },
-    ouvrir: (r) => (r.type === 'logiciel' ? HP.commandes.logiciel({ id: r.logiciel, nom: r.nom }, r.id) : lancer({
+    ouvrir: (r) => (r.type === 'scene' ? HP.commandes.scene(r) : r.type === 'logiciel' ? HP.commandes.logiciel({ id: r.logiciel, nom: r.nom }, r.id) : lancer({
       action: 'ouvrir', raccourci: r.id, titre: r.nom,
       lien: r.type === 'recherche' ? lien(r.moteur, r.requete) : r.url,
     })),
     /* Un logiciel de la liste dressée par le PC. */
     logiciel: (l, raccourci) => lancer({ action: 'lancer', logiciel: l.id, raccourci, titre: l.nom }),
+    /* Une scène : le PC lit ses étapes dans sa propre copie et les joue une par une. */
+    async scene(r) {
+      if (HP.connexion.etat === 'relie') await HP.raccourcis.partager();
+      return lancer({ action: 'scene', raccourci: r.id, titre: r.nom });
+    },
+    /* Un film ou une musique du PC : { chemin, nom } depuis la liste, ou { recherche, genre } à la voix. */
+    async lire(f) {
+      const c = f.chemin ? { action: 'lire', chemin: f.chemin } : { action: 'lire', recherche: f.recherche, ...(f.genre && { genre: f.genre }) };
+      const r = await transmettre(c);
+      document.dispatchEvent(new CustomEvent('commande', { detail: { ...c, titre: f.nom || f.recherche, ...r } }));
+      if (r.envoyee) HP.medias.actualiser(true);
+      return r;
+    },
     /* Lecture et volume : pas d'historique ni de carte, seulement un message si cela échoue. */
     async medias(commande) {
       const r = await transmettre(commande);
@@ -115,7 +128,7 @@
         if (r.service !== 'homepc') return fini('absent');
         Object.assign(HP.connexion, { ecoute: r.ecoute, conversation: !!r.conversation, sur: r.sur });
         HP.connexion.prevoir(r.energie);
-        HP.miseajour.recevoir(r.miseajour);
+        HP.miseajour?.recevoir(r.miseajour); /* absent de la page qui prépare le micro */
         if (r.relie) HP.raccourcis.synchroniser(r.raccourcis);
         return r.relie ? fini('relie', r.nom) : fini('arelier');
       } catch { return fini('absent'); }

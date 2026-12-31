@@ -102,7 +102,7 @@
   /* ---------- Compréhension ---------- */
   const trouverRaccourci = (phrase) => {
     const mots = ' ' + phrase + ' ';
-    return [...HP.raccourcis.tous()].sort((a, b) => b.nom.length - a.nom.length).find((r) => {
+    return HP.raccourcis.tous().filter((r) => r.type !== 'scene').sort((a, b) => b.nom.length - a.nom.length).find((r) => {
       const n = HP.normaliser(r.nom);
       return n && (mots.includes(' ' + n + ' ') || mots.includes(' ' + n.replace(/\+/g, '').trim() + ' ')
         || mots.includes(' ' + n.replace(/\+/g, ' plus').trim() + ' '));
@@ -149,6 +149,36 @@
     if (/\b(pause|stop|stoppe|arrete|arreter)\b/.test(n)) return lire('Je mets en pause.', 'pause');
     if (parleSon) return { reponse: 'Dites par exemple « monte le son », « volume à 30 » ou « coupe le son ».', vague: true };
     return null;
+  };
+
+  /* ---------- Scènes : « soirée film », « lance la soirée film », « mode soirée film » ---------- */
+  const POLI = '(?:s il te plait|s il vous plait|stp|svp|merci|maintenant)';
+  const sansPolitesse = (n) => n.replace(new RegExp(`^(?:${POLI}|peux tu|tu peux) `), '').replace(new RegExp(`( ${POLI})+$`), '');
+  const comprendreScene = (phrase) => {
+    const n = sansPolitesse(phrase);
+    const nu = n.replace(/^(?:lances?|lancer|actives?|activer|mets?|mettre|demarres?|demarrer|ouvres?|fais|passe en|execute|prepare) (?:nous |moi )?/, '').replace(/^(?:le|la|l|les|ma|mon|une?) /, '').replace(/^(?:mode|scene|ambiance) /, '');
+    const scenes = HP.raccourcis.tous().filter((r) => r.type === 'scene').map((r) => ({ r, nom: HP.normaliser(r.nom) }));
+    const s = scenes.find((x) => x.nom === n) || scenes.find((x) => x.nom === nu || x.nom.replace(/^(?:mode|scene|ambiance) /, '') === nu);
+    if (s) {
+      const f = s.r.fin;
+      return { reponse: `${s.r.nom}, c’est parti.${f ? ` Le PC ${f.commande === 'veille' ? 'se mettra en veille' : 's’éteindra'} dans ${direDuree(f.minutes)}.` : ''}`, faire: () => HP.commandes.scene(s.r) };
+    }
+    const modele = Object.keys(HP.editeur.SCENES).find((m) => [n, nu].includes(HP.normaliser(m)));
+    if (modele) return { reponse: `La scène « ${modele} » n’existe pas encore. Je vous l’ai préparée : vérifiez et touchez Enregistrer.`, faire: () => HP.editeur.scene(modele) };
+    return null;
+  };
+
+  /* ---------- Films et musiques du PC ---------- */
+  const comprendreFichier = (phrase) => {
+    const n = sansPolitesse(phrase);
+    if (/^(?:montre|affiche|ouvre|voir)?(?: moi)? ?(?:mes|les) (?:films?|videos?|musiques?|fichiers?|series?)(?: et (?:mes )?(?:musiques?|films?|series?))?(?: du pc| de l ordinateur)?$/.test(n) || /^(?:mets?|lance|joue) (?:moi |nous )?un film$/.test(n)) {
+      return { reponse: 'Voici vos films et musiques.', faire: () => HP.vues.aller('fichiers') };
+    }
+    if (/^(?:mets?|lance|joue)(?: moi| nous)? (?:de )?la musique$/.test(n)) return { reponse: 'Je lance la lecture.', faire: () => HP.commandes.medias({ action: 'lecture', commande: 'lecture' }) };
+    const m = n.match(/^(?:mets?|mettre|lances?|lancer|joues?|jouer|lis|lire|ouvre|regarder?) (?:moi |nous )?(?:(?:le|la|l|un|une|mon|ma) )?(film|video|episode|serie|dessin anime|musique|chanson|morceau|titre|album) (?:(?:qui s )?appelee? )?(.+)$/);
+    if (!m || /\b(?:pause|lecture|suivante?|precedente?|fort|forte|muet|volume|google|youtube|spotify|netflix|deezer|disney|twitch|plein ecran)\b/.test(m[2])) return null;
+    const son = ['musique', 'chanson', 'morceau', 'titre', 'album'].includes(m[1]), recherche = m[2].replace(/ (?:du pc|sur le pc|sur l ordinateur|sur la tele)$/, '').replace(son ? /^(?:de |d |du )/ : /^$/, '');
+    return { reponse: `Je lance ${recherche}.`, faire: async () => { const r = await HP.commandes.lire({ recherche, genre: son ? 'son' : 'video' }); return r.envoyee ? { ...r, reponse: `Je lance ${r.titre}.` } : { ...r, reponse: `J’ai cherché « ${recherche} » sur le PC.` }; } };
   };
 
   /* ---------- Veille, arrêt, minuterie ---------- */
@@ -199,6 +229,8 @@
 
     if (!n) return { reponse: 'Je suis là. Que voulez-vous ouvrir ou rechercher ?' };
 
+    const scene = comprendreScene(n);
+    if (scene) return scene;
     const cherche = brut.match(VERBE_CHERCHER);
     if (cherche) {
       let sujet = cherche[2].replace(/[.!?\s]+$/, ''), moteur = HP.reglages.moteur;
@@ -209,6 +241,8 @@
       sujet = sujet.replace(/^(?:sur\s+)?(?:(?:des|de la|du|de)\s+|de l[’']\s*|d[’'])?/i, '').trim();
       if (sujet) return { reponse: `Compris : rechercher « ${sujet} » sur ${HP.commandes.MOTEURS[moteur].nom}.`, faire: () => HP.commandes.rechercher(sujet, moteur) };
     }
+    const fichier = comprendreFichier(n);
+    if (fichier) return fichier;
     const energie = comprendreEnergie(n);
     if (energie) return energie;
     /* Une vraie question ne doit pas être prise pour une commande parce qu'elle contient « son » ou « suivant ». */
@@ -236,7 +270,7 @@
     if (/\b(bonjour|bonsoir|salut|coucou)\b/.test(n)) return { reponse: 'Bonjour. Tous les systèmes de l’interface sont prêts.' };
     if (/\b(merci)\b/.test(n)) return { reponse: 'Avec plaisir.' };
     if (/\b(qui es tu|ton nom|tu es qui)\b/.test(n)) return { reponse: 'Je suis ULTRON, l’assistant de HOME PC. Je commande le PC, je lance vos recherches et je réponds à vos questions simples.' };
-    if (/\b(aide|que sais tu|peux tu faire|sais faire)\b/.test(n)) return { reponse: 'Demandez-moi d’ouvrir un raccourci ou un logiciel du PC, de lancer une recherche, de mettre en pause, de régler le volume, d’éteindre le PC, de revenir à l’accueil ou de donner l’heure.' };
+    if (/\b(aide|que sais tu|peux tu faire|sais faire)\b/.test(n)) return { reponse: 'Demandez-moi d’ouvrir un raccourci ou un logiciel du PC, de lancer une recherche, de mettre en pause, de régler le volume, de lancer un film ou une musique du PC, de jouer une scène comme « soirée film », d’éteindre le PC, de revenir à l’accueil ou de donner l’heure.' };
     return { reponse: 'Je ne sais pas encore répondre à cela. Essayez « ouvre YouTube » ou « recherche des films de science-fiction ». Pour une vraie conversation, branchez un modèle depuis la page du PC.', vague: true };
   };
 
@@ -276,12 +310,14 @@
         try { compris = await converser(); } catch (e) { compris = { reponse: e.message }; if (actuel()) HP.sphere.eclat(false); }
         if (!actuel()) return;
       }
-      const { reponse, faire } = compris;
+      const { faire } = compris;
+      let { reponse } = compris;
       let resultat;
       if (faire) {
         HP.sphere.etat('execution');
         [resultat] = await Promise.all([faire(), pause(500)]);
         if (!actuel()) return;
+        reponse = resultat?.reponse || reponse; /* le vrai titre trouvé par le PC */
       }
       const suite = resultat && resultat.envoyee === false
         ? ` Mais cela n’a pas marché. ${resultat.raison}` : '';

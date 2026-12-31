@@ -54,6 +54,19 @@ Touchez « Ajouter », puis « Logiciel », et choisissez dans la liste : menu D
 ULTRON les connaît aussi sans raccourci : « ouvre VLC ». Si un site porte le même nom, dites « ouvre l'application Spotify ».
 Les terminaux et l'éditeur du Registre sont volontairement absents de la liste.
 
+## Jouer une scène
+
+Une scène fait plusieurs choses d'un coup : ouvrir jusqu'à cinq raccourcis, mettre en pause, régler le volume, puis éteindre ou mettre le PC en veille plus tard.
+Dans « Plus », touchez « Créer une scène », choisissez un modèle comme « Soirée film », puis « Enregistrer ».
+Touchez-la sur l'accueil, ou dites : « ULTRON, soirée film ». Un arrêt prévu par une scène s'annule comme les autres.
+
+## Lancer ses films et ses musiques
+
+Dans « Audio », touchez « Mes films et musiques ». On y voit les dossiers Vidéos, Musique et Téléchargements du PC. Un appui lance le fichier sur le PC, dans votre lecteur habituel.
+ULTRON comprend « mets le film Interstellar » ou « mets la chanson One More Time ». Il cherche dans les noms des fichiers.
+Pour un autre dossier ou un disque, collez son adresse sur la page du PC, dans « Films et musiques ».
+Si Windows ne sait pas lire un fichier, installez VLC, gratuit.
+
 ## Choisir la voix d'ULTRON
 
 Dans les réglages, « Voix » propose onze voix fabriquées par le PC. Cinq sont plus naturelles : ULTRON, ULTRON 2, Ultimatum, Souverain et Commandant (129 Mo).
@@ -63,7 +76,7 @@ Si le PC ne répond pas, ULTRON reprend la voix de l'appareil.
 
 ## Démarrer avec Windows
 
-Sur la page du PC, dans « Voix et démarrage », activez « Lancer HOME PC quand j'ouvre ma session Windows ».
+Sur la page du PC, dans « Réglages de ce PC », activez « Lancer HOME PC quand j'ouvre ma session Windows ».
 HOME PC se lance alors sans fenêtre. Pour voir sa page, double-cliquez sur « Lancer HOME PC ».
 Pour l'arrêter, utilisez « Arrêter HOME PC » sur cette page.
 L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « Applications de démarrage ».
@@ -84,7 +97,7 @@ L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « App
 
 ## Pas encore fait
 
-Réveil en disant « ULTRON » quand le téléphone est verrouillé, scènes en une phrase, films et musiques rangés sur le PC. HOME PC est prévu pour Windows.
+Réveil en disant « ULTRON » quand le téléphone est verrouillé. HOME PC est prévu pour Windows.
 
 ## Mettre à jour
 
@@ -94,6 +107,10 @@ Seuls les fichiers changés sont téléchargés. Appareils, réglages, voix et c
 Chaque version est signée. Un fichier abîmé ou d'une autre origine est refusé, et l'ancienne version revient si la nouvelle ne démarre pas.
 
 Dans un dossier tout neuf, HOME PC reprend lui-même les réglages d'un ancien dossier trouvé à côté, sur le Bureau, dans Documents ou dans Téléchargements.
+
+## Si quelque chose ne marche pas
+
+Sur la page du PC, touchez « Vérifier ce PC » dans « Diagnostic ». Le résumé dit ce qui marche ou non, sans nom, adresse ni titre de fichier.
 
 ## Retirer HOME PC
 
@@ -107,8 +124,9 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 
 ## Sécurité
 
-- Les raccourcis et ULTRON n'ont que six actions : ouvrir une adresse http(s), lancer un logiciel de la liste dressée par le PC, lancer une recherche, commander la lecture, régler le volume, et mettre en veille, éteindre ou redémarrer le PC.
+- Les raccourcis et ULTRON n'ont que huit actions : ouvrir une adresse http(s), lancer un logiciel de la liste dressée par le PC, lancer une recherche, commander la lecture, régler le volume, lancer un film ou une musique des dossiers choisis, jouer une scène enregistrée, et mettre en veille, éteindre ou redémarrer le PC.
 - La souris et le clavier donnent à un appareil relié le même contrôle qu'une vraie souris. Retirez un appareil perdu depuis la page du PC.
+- Les appareils reliés voient seulement les noms des vidéos et des musiques des dossiers choisis. Seul le PC peut ajouter un dossier. Aucun autre fichier n'est montré ni ouvert, et une scène ne fait que ces mêmes actions.
 - L'écran n'est envoyé qu'aux appareils reliés, et seulement quand la page « Écran » est ouverte. ULTRON n'y a pas accès.
 - Windows bloque la souris et le clavier à distance dans les fenêtres ouvertes en administrateur.
 - Chaque appareil reçoit sa clé grâce à un code valable dix minutes et une seule fois.
@@ -121,7 +139,7 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 
 - `Lancer HOME PC.bat`, `lancer.py` : démarrage, `demarrage.py` : lancement avec Windows
 - `entrees.py` : souris et clavier de Windows
-- `logiciels.py` : liste et lancement des logiciels
+- `logiciels.py` : liste et lancement des logiciels, `fichiers.py` : films et musiques
 - `ecran.py` : image de l'écran, `energie.py` : veille et arrêt
 - `medias.py` : lecture et volume de Windows
 - `oreille.py` : écoute, `voix.py` : voix du PC, `paquets.py` : téléchargements vérifiés, `cerveau.py` : conversation facultative, `certificats.py` : connexion chiffrée
