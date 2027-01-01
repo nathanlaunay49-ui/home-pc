@@ -21,6 +21,7 @@
     if (HP.connexion.etat === 'absent') return { envoyee: false, raison: 'Le PC ne répond pas.' };
     if (HP.connexion.etat === 'arelier') return { envoyee: false, raison: 'Cet appareil n’est pas encore relié au PC.' };
     try {
+      if (['ouvrir', 'rechercher', 'lire', 'scene'].includes(commande.action)) commande = { ...commande, plein: HP.reglages.plein };
       const r = await HP.connexion.appeler('api/commande', commande, ['scene', 'lire'].includes(commande.action) ? 45000 : 6000);
       HP.connexion.prevoir(r.energie);
       return { ...r, envoyee: true };

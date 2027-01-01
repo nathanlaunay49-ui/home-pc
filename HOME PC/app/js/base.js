@@ -62,7 +62,7 @@ HP.normaliser = (texte) => texte.toLowerCase().normalize('NFD').replace(/[\u0300
   .replace(/œ/g, 'oe').replace(/[’'`-]/g, ' ').replace(/[^a-z0-9+ ]/g, ' ').replace(/\s+/g, ' ').trim();
 
 HP.reglages = Object.assign(
-  { moteur: 'google', parle: true, voix: '', volume: 1, debit: 0.95, hauteur: 0.85, souris: 1.3, doux: true, allumage: '', veille: true, veilleuse: true },
+  { moteur: 'google', parle: true, voix: '', volume: 1, debit: 0.95, hauteur: 0.85, souris: 1.3, doux: true, allumage: '', veille: true, veilleuse: true, plein: true },
   HP.stockage.lire('reglages', {}),
 );
 HP.changerReglage = (cle, valeur) => {

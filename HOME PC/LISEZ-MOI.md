@@ -101,6 +101,7 @@ Si le PC ne répond pas, SEVEN reprend la voix de l'appareil.
 
 Sur la page du PC, dans « Réglages de ce PC », activez « Lancer HOME PC quand j'ouvre ma session Windows ».
 Avec « Afficher l'écran de la télé en plein écran », le PC arrive directement sur l'heure et la sphère après l'ouverture de la session.
+Quand un appareil est déjà relié, « Lancer HOME PC » ouvre aussi cet écran. Un second double-clic montre la page du QR code et des réglages.
 F11 quitte le plein écran, Alt + F4 ferme cet écran. HOME PC continue de répondre au téléphone. Pour voir la page du QR code, double-cliquez sur « Lancer HOME PC ».
 Si Windows demande un code ou un mot de passe, il faut d'abord le taper : HOME PC ne contourne pas cet écran.
 Pour l'arrêter, utilisez « Arrêter HOME PC » sur cette page.
@@ -109,6 +110,7 @@ L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « App
 ## L'écran de la télé
 
 Sur le PC, HOME PC montre seulement l'heure, la date et la sphère animée. Il n'y a rien à toucher et SEVEN n'y parle pas : les raccourcis, la voix et les réglages sont sur le téléphone.
+Les sites, recherches et films lancés depuis HOME PC s'ouvrent en plein écran, comme avec F11. Cela se coupe sur le téléphone, dans les réglages, partie « Plein écran ».
 À l'ouverture, la sphère s'assemble en quatre secondes. De 20 h 30 à 23 h 30, l'image baisse doucement ; elle retrouve son éclat entre 6 h et 7 h 30.
 
 Dites « SEVEN, retour à l'accueil », ou touchez « Afficher l'accueil » dans « Plus ». L'heure et la sphère passent devant les autres fenêtres du PC.

@@ -11,6 +11,7 @@ import threading
 import time
 import webbrowser
 
+import ecran
 import entrees
 import video
 
@@ -97,6 +98,85 @@ def ouvrir():
     PROFIL.mkdir(parents=True, exist_ok=True)
     subprocess.Popen([programme, f"--app={PAGE}", "--start-fullscreen", f"--user-data-dir={PROFIL}", "--no-first-run", "--no-default-browser-check", "--hide-crash-restore-bubble"],
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+
+
+def devant():
+    """(numéro, programme, titre) de la fenêtre active, ou None."""
+    f = _user32().GetForegroundWindow()
+    return (f, *video.decrire(f)) if f else None
+
+
+def est_plein(numero):
+    """La fenêtre couvre-t-elle exactement tout son écran ? Une fenêtre seulement agrandie dépasse un peu, ou laisse la barre des tâches."""
+    from ctypes import wintypes
+    u, r, i = _user32(), wintypes.RECT(), ecran._Infos(taille=ctypes.sizeof(ecran._Infos))
+    u.MonitorFromWindow.argtypes, u.MonitorFromWindow.restype = (wintypes.HWND, wintypes.DWORD), wintypes.HMONITOR
+    u.GetWindowRect.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.RECT))
+    u.GetMonitorInfoW.argtypes = (wintypes.HMONITOR, ctypes.POINTER(ecran._Infos))
+    if not u.GetWindowRect(numero, ctypes.byref(r)) or not u.GetMonitorInfoW(u.MonitorFromWindow(numero, 2), ctypes.byref(i)):
+        raise OSError("fenêtre fermée")
+    return all(getattr(r, c) == getattr(i.ecran, c) for c in ("left", "top", "right", "bottom"))
+
+
+def cible_site(f):
+    return (video.F11,) if f[1].lower() in video.NAVIGATEURS and not est_accueil(f) else None
+
+
+def cible_accueil(f):
+    return (video.F11,) if est_accueil(f) else None
+
+
+def cible_film(f):
+    lecteur = video.reconnaitre(f[1], f[2])
+    return video.LECTEURS[lecteur]["plein_ecran"][0] if lecteur in ("VLC", "Lecteur multimédia") else None
+
+
+class PleinEcran:
+    """Met en plein écran ce que HOME PC vient d'ouvrir, avec la touche F11 du navigateur.
+
+    F11 fait aussi l'inverse : on ne l'envoie qu'à la bonne fenêtre, active, installée, et qui n'est pas déjà en plein écran."""
+
+    def __init__(self, devant=devant, est_plein=est_plein, envoyer=entrees._envoyer, pas=0.3):
+        self.devant, self.est_plein, self.envoyer, self.pas = devant, est_plein, envoyer, pas
+        self.tour = 0
+
+    def demander(self, cible, essais=2):
+        self.tour += 1  # une ouverture plus récente remplace la précédente
+        threading.Thread(target=self._suivre, args=(self.tour, cible, essais), daemon=True).start()
+
+    def _suivre(self, moi, cible, essais):
+        try:
+            self._attendre(moi, cible, essais)
+        except OSError:
+            pass  # fenêtre fermée entre-temps
+
+    def _attendre(self, moi, cible, essais):
+        numero, vue = None, 0  # fenêtre observée, et depuis combien de tours
+        for passe in range(60):  # environ 18 secondes
+            time.sleep(self.pas)
+            if self.tour != moi:
+                return
+            f = self.devant()
+            touches = f and cible(f)
+            if not touches:
+                numero = None
+                continue
+            numero, vue = f[0], vue + 1 if f[0] == numero else 1
+            if vue < 5:
+                continue
+            if self.est_plein(f[0]):
+                if passe >= 10:  # une vidéo en plein écran peut encore en sortir pendant que le nouvel onglet s'ouvre
+                    return
+                continue
+            self.envoyer([("k", t, 0, 0) for t in touches] + [("k", t, 0, 2) for t in reversed(touches)])
+            essais -= 1
+            for _ in range(9):
+                time.sleep(self.pas)
+                f = self.devant()
+                if f and self.est_plein(f[0]):
+                    return
+            if not essais:
+                return
 
 
 class Accueil:
