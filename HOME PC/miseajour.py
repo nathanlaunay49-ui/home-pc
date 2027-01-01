@@ -426,6 +426,17 @@ def reparer(racine=ICI):
         finir(atelier, True, plan)
 
 
+def dossier_au_demarrage():
+    """Le dossier HOME PC que Windows lance à l'ouverture de la session, où qu'il soit rangé."""
+    import demarrage
+    ligne = demarrage.lire(demarrage.CLE) if demarrage.winreg else None
+    trouve = re.search(r'"([^"]+)[\\/]lancer\.py"', ligne or "")
+    try:
+        return pathlib.Path(trouve[1]).resolve() if trouve else None
+    except OSError:
+        return None
+
+
 def anciens_dossiers(racine):
     """Les autres dossiers HOME PC de cette personne, aux endroits habituels."""
     maison = pathlib.Path.home()
@@ -433,13 +444,16 @@ def anciens_dossiers(racine):
     for base in (maison, maison / "OneDrive"):
         lieux += [base / n for n in ("Downloads", "Desktop", "Documents", "Bureau")]
     trouves = {}
+    demarre = dossier_au_demarrage()
+    if demarre and demarre != racine and (demarre / "donnees" / "appareils.json").is_file() and (demarre / "serveur.py").is_file():
+        trouves[demarre] = float("inf")  # celui que Windows lance est celui qui sert vraiment
     for lieu in lieux:
         for motif in ("*/donnees/appareils.json", "*/*/donnees/appareils.json"):
             try:
                 for f in lieu.glob(motif):
                     dossier = f.parent.parent.resolve()
                     if dossier != racine and (dossier / "lancer.py").is_file() and (dossier / "serveur.py").is_file():
-                        trouves[dossier] = f.stat().st_mtime
+                        trouves.setdefault(dossier, f.stat().st_mtime)
             except OSError:
                 continue
     return sorted(trouves, key=trouves.get, reverse=True)

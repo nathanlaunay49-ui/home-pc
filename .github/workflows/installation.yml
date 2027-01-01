@@ -1,0 +1,35 @@
+name: Installation Windows
+on:
+  push:
+    paths: ['installation/**', '.github/workflows/installation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fabriquer:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fabriquer le programme d'installation
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Host }
+          $v = python installation/fiche_locale.py
+          & $iscc "/DVersion=$v" /Qp installation\home-pc.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Get-Item installation\sortie\*.exe | Format-Table Name, Length
+          (Get-FileHash installation\sortie\HOME-PC-Installation.exe).Hash
+      - name: L'essayer
+        env: { PYTHONUTF8: '1' }
+        run: |
+          pip install -q pillow numpy
+          python installation/essai.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: HOME-PC-Installation
+          path: |
+            installation/sortie/*.exe
+            installation/captures/

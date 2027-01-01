@@ -41,7 +41,7 @@ import voix
 ICI = pathlib.Path(__file__).resolve().parent
 APP = ICI / "app"
 APPAREILS = ICI / "donnees" / "appareils.json"
-VERSION = 23
+VERSION = 24
 PORT = 8080
 PORT_SUR = 8443  # le même serveur, chiffré : obligatoire pour le micro
 DUREE_CODE = 600  # un code de liaison vit dix minutes
@@ -1116,7 +1116,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
             appareils = [{"id": i, "nom": a["nom"], "depuis": a["depuis"]} for i, a in liaison.appareils.items()]
         return {"nom": platform.node(), "adresse": base, "lien": base and f"{base}#lier={secret}", "code": code, "appareils": appareils,
                 "micro": base and self.server.sur and f"{base}micro.html#lier={secret}",
-                "ecoute": self.server.oreille.etat(), "miseajour": self.server.miseajour.etat(), "dossiers": self.dossiers(), "demarrage": demarrage.etat(),
+                "ecoute": self.server.oreille.etat(), "miseajour": self.server.miseajour.etat(), "dossiers": self.dossiers(), "demarrage": demarrage.etat(), "installe": (ICI / "unins000.exe").is_file(),
                 "conversation": {**self.server.cerveau.etat(), "ollama": self.server.cerveau.ollama_vu()}}
 
     def retirer(self):

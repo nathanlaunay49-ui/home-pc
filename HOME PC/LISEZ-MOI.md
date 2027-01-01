@@ -2,12 +2,16 @@
 
 ## Installer sur le PC Windows
 
-1. Faites un clic droit sur le fichier zip, puis « Extraire tout ».
-2. Ouvrez le dossier « HOME PC » et double-cliquez sur « Lancer HOME PC ».
-3. Si Windows affiche « Windows a protégé votre ordinateur », touchez « Informations complémentaires », puis « Exécuter quand même ». Le programme n'a pas de signature payante.
-4. Si le pare-feu pose la question, autorisez les réseaux privés.
+1. Ouvrez « HOME-PC-Installation.exe ».
+2. Si Windows affiche « Windows a protégé votre ordinateur », touchez « Informations complémentaires », puis « Exécuter quand même ». Le programme n'a pas de signature payante.
+3. Touchez « Installer ». Windows demande une fois l'autorisation d'ouvrir le PC au téléphone : répondez « Oui ».
+4. HOME PC s'ouvre et vous guide : relier le téléphone, installer l'écoute, choisir le démarrage avec Windows.
 
-Python est déjà dans le dossier. Il faut Windows 10 ou 11 en 64 bits (processeur Intel ou AMD).
+Rien d'autre n'est à installer. Il faut Windows 10 ou 11 en 64 bits (processeur Intel ou AMD).
+HOME PC se range dans votre session, sans droits d'administrateur. L'autorisation sert seulement au pare-feu : elle ne vaut que pour les appareils du même réseau, et le réseau actuel est réglé en « Privé ». Décochez la case si vous n'êtes pas chez vous.
+Chaque PC a ses propres réglages, ses propres appareils et sa propre clé : installer HOME PC chez quelqu'un d'autre ne change rien au vôtre.
+
+Si un ancien dossier HOME PC existe déjà, ses réglages, ses appareils et ses voix sont repris. Vous pouvez ensuite supprimer ce dossier et son zip.
 
 ## Relier le téléphone ou la tablette
 
@@ -112,8 +116,8 @@ Si le PC ne répond pas, SEVEN reprend la voix de l'appareil.
 
 Sur la page du PC, dans « Réglages de ce PC », activez « Lancer HOME PC quand j'ouvre ma session Windows ».
 Avec « Afficher l'écran de la télé en plein écran », le PC arrive directement sur l'heure et la sphère après l'ouverture de la session.
-Quand un appareil est déjà relié, « Lancer HOME PC » ouvre aussi cet écran. Un second double-clic montre la page du QR code et des réglages.
-F11 quitte le plein écran, Alt + F4 ferme cet écran. HOME PC continue de répondre au téléphone. Pour voir la page du QR code, double-cliquez sur « Lancer HOME PC ».
+Quand un appareil est déjà relié, HOME PC ouvre aussi cet écran. Un second double-clic sur son icône montre la page du QR code et des réglages.
+F11 quitte le plein écran, Alt + F4 ferme cet écran. HOME PC continue de répondre au téléphone. Pour voir la page du QR code, rouvrez HOME PC, ou « Réglages de HOME PC » dans le menu Démarrer.
 Si Windows demande un code ou un mot de passe, il faut d'abord le taper : HOME PC ne contourne pas cet écran.
 Pour l'arrêter, utilisez « Arrêter HOME PC » sur cette page.
 L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « Applications de démarrage ».
@@ -173,13 +177,11 @@ Sur la page du PC, touchez « Vérifier ce PC » dans « Diagnostic ». Le résu
 
 ## Retirer HOME PC
 
-1. Sur la page du PC, désactivez le démarrage avec Windows.
-2. Touchez « Arrêter HOME PC ».
-3. Supprimez le dossier et le zip.
+Dans les Paramètres de Windows, ouvrez « Applications », puis « HOME PC » et « Désinstaller ». Windows demande s'il faut garder vos réglages.
+Avec l'ancien dossier zip : sur la page du PC, désactivez le démarrage avec Windows, touchez « Arrêter HOME PC », puis supprimez le dossier. Les liaisons et l'écoute sont dans `donnees`.
 
-Les liaisons et l'écoute sont dans son sous-dossier `donnees`.
 Sur iPhone, supprimez aussi le certificat : Réglages, Général, VPN et gestion de l'appareil, HOME PC.
-Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphone et les données du navigateur.
+Il peut rester l'icône du téléphone et les données du navigateur.
 
 ## Sécurité
 
@@ -196,7 +198,7 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 
 ## Fichiers
 
-- `Lancer HOME PC.bat`, `lancer.py` : démarrage, `demarrage.py` : lancement avec Windows, `accueil.py` : accueil en plein écran, `reveil.py` : adresse de la carte réseau
+- `lancer.py` : démarrage (`Lancer HOME PC.bat` pour l'ancien dossier zip), `app/debut.html` : premiers réglages, `demarrage.py` : lancement avec Windows, `accueil.py` : accueil en plein écran, `reveil.py` : adresse de la carte réseau
 - `entrees.py` : souris et clavier de Windows
 - `logiciels.py` : liste et lancement des logiciels, `fichiers.py` : films et musiques
 - `ecran.py` : image de l'écran, `energie.py` : veille et arrêt, `video.py` : touches des lecteurs vidéo

@@ -65,7 +65,7 @@
     suivi = setTimeout(async () => {
       suivi = null;
       try { recevoir(await HP.miseajour.appeler('api/miseajour')); } catch {
-        if (attendue && Date.now() - depuis > 240000) { attendue = null; etat = { ...etat, progres: null, erreur: 'Le PC ne répond plus. Double-cliquez sur « Lancer HOME PC » : la bonne version sera remise.' }; dessiner(); } else if (enCours()) suivre();
+        if (attendue && Date.now() - depuis > 240000) { attendue = null; etat = { ...etat, progres: null, erreur: 'Le PC ne répond plus. Rouvrez HOME PC sur le PC : la bonne version sera remise.' }; dessiner(); } else if (enCours()) suivre();
       }
     }, 1000);
   };

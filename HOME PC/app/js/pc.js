@@ -129,6 +129,7 @@
 
   const dessiner = (d) => {
     HP.miseajour.recevoir(d.miseajour); ecoute(d.ecoute); demarrage(d.demarrage); dossiers(d.dossiers); conversation(d.conversation);
+    if (d.installe) $('#aide-retirer').textContent = 'Pour retirer HOME PC : Paramètres de Windows, Applications, HOME PC, Désinstaller.';
     const voulu = genreQr === 'micro' ? d.micro : d.lien;
     if (voulu !== lien) {
       lien = voulu;
@@ -137,7 +138,7 @@
         q.addData(lien);
         q.make();
         $('#qr').innerHTML = q.createSvgTag({ scalable: true, margin: 0 });
-      } else $('#qr').textContent = d.lien ? 'La connexion sécurisée n’a pas démarré. Le détail est dans la fenêtre noire du PC.' : 'Aucun réseau trouvé. Connectez ce PC au Wi-Fi ou à la box.';
+      } else $('#qr').textContent = d.lien ? 'La connexion sécurisée n’a pas démarré. Arrêtez HOME PC, puis rouvrez-le.' : 'Aucun réseau trouvé. Connectez ce PC au Wi-Fi ou à la box.';
       $('#code').textContent = d.code.replace(/(...)(...)/, '$1 $2');
     }
     const nouveau = connus && d.appareils.find((a) => !connus.includes(a.id));
