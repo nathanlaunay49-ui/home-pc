@@ -24,7 +24,7 @@
   const ONGLETS = {
     accueil: { nom: 'Accueil', pages: { accueil: 'Accueil' } },
     controle: { nom: 'Contrôle', pages: { souris: 'Souris', clavier: 'Clavier', ecran: 'Écran' } },
-    lecteur: { nom: 'Lecteur', pages: { audio: 'En cours', fichiers: 'Mes fichiers' } },
+    lecteur: { nom: 'Lecteur', pages: { audio: 'En cours', film: 'Film', fichiers: 'Mes fichiers' } },
     plus: { nom: 'Plus', pages: { plus: 'Plus' } },
   };
   const dernieres = HP.stockage.lire('pages', {}) || {};

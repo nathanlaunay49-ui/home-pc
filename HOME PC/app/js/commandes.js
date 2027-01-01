@@ -21,6 +21,7 @@
     if (HP.connexion.etat === 'absent') return { envoyee: false, raison: 'Le PC ne répond pas.' };
     if (HP.connexion.etat === 'arelier') return { envoyee: false, raison: 'Cet appareil n’est pas encore relié au PC.' };
     try {
+      if (['ouvrir', 'rechercher', 'lire', 'scene'].includes(commande.action)) commande = { ...commande, plein: HP.reglages.plein };
       const r = await HP.connexion.appeler('api/commande', commande, ['scene', 'lire'].includes(commande.action) ? 45000 : 6000);
       HP.connexion.prevoir(r.energie);
       return { ...r, envoyee: true };
@@ -90,7 +91,7 @@
      absent : aucun serveur ne répond ; arelier : le PC répond mais ne connaît pas cet appareil ; relie : tout est prêt. */
   /* Sur l'écran du PC, la page revient à son accueil quand un appareil le demande. */
   const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
-  let retours = Infinity;
+  let retours = Infinity, numero = 0, dernierBon = 0;
   HP.connexion = {
     local: LOCAL,
     etat: 'test',
@@ -134,8 +135,17 @@
         if (change && etat === 'relie') HP.connexion.lireLogiciels().catch(() => {}); /* pour que SEVEN connaisse leurs noms */
         return etat;
       };
+      const moi = ++numero;
       try {
-        const r = await HP.connexion.appeler('api/etat');
+        let r;
+        try { r = await HP.connexion.appeler('api/etat'); } catch (e) {
+          /* Une petite coupure du Wi-Fi ne doit pas couper le micro ni afficher « Hors ligne » : on redemande une fois. */
+          if (HP.connexion.etat !== 'relie') throw e;
+          await new Promise((f) => setTimeout(f, 700));
+          r = await HP.connexion.appeler('api/etat', null, 4000);
+        }
+        if (moi < dernierBon) return HP.connexion.etat;
+        dernierBon = moi;
         if (r.service !== 'homepc') return fini('absent');
         Object.assign(HP.connexion, { ecoute: r.ecoute, conversation: !!r.conversation, sur: r.sur });
         HP.connexion.prevoir(r.energie);
@@ -144,7 +154,7 @@
         if (LOCAL && r.retours > retours) { HP.$('#fenetre')?.close(); HP.vues?.aller('accueil'); }
         retours = r.retours ?? retours;
         return r.relie ? fini('relie', r.nom) : fini('arelier');
-      } catch { return fini('absent'); }
+      } catch { return moi < dernierBon ? HP.connexion.etat : fini('absent'); } /* une réponse plus récente l'emporte */
     },
     async relier(code) {
       const ua = navigator.userAgent;

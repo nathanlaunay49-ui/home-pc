@@ -9,6 +9,7 @@ Tout se passe dans un seul fil d'exécution, comme Windows le demande.
 import asyncio
 import concurrent.futures
 import ctypes
+import datetime
 import threading
 import uuid
 
@@ -102,7 +103,23 @@ class Lecteur:
         except Exception:
             pass  # certains lecteurs ne donnent pas de titre
         etat = s.get_playback_info().playback_status
-        return {"titre": titre[:200], "artiste": artiste[:200], "joue": etat == JOUE}
+        return {"titre": titre[:200], "artiste": artiste[:200], "joue": etat == JOUE, **self._temps(s, etat == JOUE)}
+
+    @staticmethod
+    def _temps(s, joue):
+        """Où en est la vidéo, en secondes. Vide si le lecteur ne le dit pas."""
+        try:
+            t = s.get_timeline_properties()
+            debut, duree = t.start_time.total_seconds(), (t.end_time - t.start_time).total_seconds()
+            if not 1 < duree < 360000:
+                return {}
+            position = t.position.total_seconds() - debut
+            if joue:  # Windows donne la position au dernier changement : on ajoute le temps passé depuis
+                ecart = (datetime.datetime.now(datetime.timezone.utc) - t.last_updated_time).total_seconds()
+                position += ecart if 0 < ecart < duree else 0
+            return {"position": round(max(0, min(duree, position))), "duree": round(duree)}
+        except Exception:
+            return {}
 
     async def commander(self, nom):
         s = await self._session()

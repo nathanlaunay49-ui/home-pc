@@ -40,7 +40,7 @@ import voix
 ICI = pathlib.Path(__file__).resolve().parent
 APP = ICI / "app"
 APPAREILS = ICI / "donnees" / "appareils.json"
-VERSION = 20
+VERSION = 21
 PORT = 8080
 PORT_SUR = 8443  # le même serveur, chiffré : obligatoire pour le micro
 DUREE_CODE = 600  # un code de liaison vit dix minutes
@@ -89,8 +89,15 @@ def ouvrir(adresse):
         raise Refus(500, "Le navigateur du PC ne s'est pas ouvert.")
 
 
+def agrandir(demande, pc, cible, essais=2):
+    """Plein écran pour ce qui vient de s'ouvrir, sauf si l'appareil a coupé ce réglage."""
+    if pc.plein and demande.get("plein") is not False:
+        pc.plein.demander(cible, essais)
+
+
 def action_ouvrir(demande, pc):
     ouvrir(adresse_web(demande.get("lien")))
+    agrandir(demande, pc, accueil.cible_site)
 
 
 def action_rechercher(demande, pc):
@@ -98,6 +105,7 @@ def action_rechercher(demande, pc):
     if moteur not in MOTEURS:
         raise Refus(400, "Moteur de recherche inconnu.")
     ouvrir(MOTEURS[moteur] + urllib.parse.quote(texte(demande.get("requete"), 300), safe=""))
+    agrandir(demande, pc, accueil.cible_site)
 
 
 def action_lecture(demande, pc):
@@ -135,14 +143,20 @@ def action_lancer(demande, pc):
         raise Refus(409, str(e)) from None
 
 
+def film_lance(r, demande, pc):
+    if r["genre"] == "video":
+        agrandir(demande, pc, accueil.cible_film, 1)
+    return r
+
+
 def action_lire(demande, pc):
     try:
         if "chemin" in demande:
-            return pc.fichiers.lire(demande["chemin"])
+            return film_lance(pc.fichiers.lire(demande["chemin"]), demande, pc)
         genre = demande.get("genre")
         if genre not in (None, "video", "son"):
             raise Refus(400, "Genre inconnu.")
-        return pc.fichiers.lire_demande(texte(demande.get("recherche"), 200), genre)
+        return film_lance(pc.fichiers.lire_demande(texte(demande.get("recherche"), 200), genre), demande, pc)
     except fichiers.Introuvable as e:
         raise Refus(409, str(e)) from None
 
@@ -163,6 +177,8 @@ def action_accueil(demande, pc):
         pc.accueil.afficher()
     except OSError:
         raise Refus(409, "Windows n'a pas pu afficher l'accueil sur le PC.") from None
+    if pc.plein:
+        pc.plein.demander(accueil.cible_accueil)
     pc.accueil.retours += 1  # la page du PC revient elle-même à son premier écran
 
 
@@ -176,7 +192,7 @@ def action_scene(demande, pc):
     etapes = [{"action": "lecture", "commande": "pause"}] if scene["pause"] else []
     if scene["volume"] is not None:
         etapes += [{"action": "volume", "muet": False}, {"action": "volume", "niveau": scene["volume"]}]
-    absents = 0
+    absents, plein = 0, demande.get("plein") is not False
     for r in (tous.get(i) for i in scene["ouvrir"]):
         if not r or r["type"] == "scene":
             absents += 1
@@ -188,7 +204,7 @@ def action_scene(demande, pc):
     soucis = ["Un raccourci de cette scène a été supprimé."] if absents else []
     for i, etape in enumerate(etapes):  # une étape ratée n'empêche pas les suivantes
         try:
-            executer(etape, pc)
+            executer({**etape, "plein": plein}, pc)
         except Refus as e:
             if etape.get("commande") != "pause":  # rien à mettre en pause : ce n'est pas un souci
                 soucis.append(e.raison)
@@ -393,10 +409,28 @@ def adresse_locale():
             return None
 
 
+class Appels:
+    """Téléphone et tablette entendent le même « SEVEN » : un seul doit obéir, sinon la vidéo saute deux fois ou s'ouvre en double."""
+    ECART = 2.5  # secondes
+
+    def __init__(self):
+        self.dernier = None  # (appareil, moment où l'appel a été entendu)
+
+    def prendre(self, appareil, age, force=False):
+        """age : secondes écoulées depuis la phrase. Le calcul de la voix peut finir bien plus tard sur le second appareil."""
+        entendu = time.monotonic() - age
+        with VERROU:
+            if not force and self.dernier and self.dernier[0] != appareil and abs(entendu - self.dernier[1]) < self.ECART:
+                return False
+            self.dernier = (appareil, entendu)
+            return True
+
+
 # ---------- Pages et API ----------
 
 class Serveur(http.server.ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 64  # avec les 5 places habituelles, Windows refuse des connexions quand le PC est chargé
     manette = None  # remplacées pendant les essais
     vue = None
     regards = threading.BoundedSemaphore(3)  # trois appareils au plus regardent l'écran
@@ -406,6 +440,7 @@ class Serveur(http.server.ThreadingHTTPServer):
         self.son = son or (medias.Medias().demarrer() if entrees.WINDOWS else None)
         self.energie = energie.Energie(son=self.son) if entrees.WINDOWS else None
         self.accueil = accueil.Accueil() if entrees.WINDOWS else None
+        self.plein = accueil.PleinEcran() if entrees.WINDOWS else None
         self.video = video.Video() if entrees.WINDOWS else None
         self.logiciels = logiciels.Logiciels() if entrees.WINDOWS else None
         self.liaison = liaison or Liaison()
@@ -413,6 +448,7 @@ class Serveur(http.server.ThreadingHTTPServer):
         self.raccourcis = Raccourcis(self.liaison.fichier.with_name("raccourcis.json"))
         dossier = self.liaison.fichier.parent
         self.oreille = oreille.Oreille(dossier)
+        self.appels = Appels()
         self.parole = voix.Parole(dossier)
         self.cerveau = cerveau.Cerveau(dossier / "conversation.json", ecrire_fichier)
         self.miseajour = miseajour.MiseAJour(VERSION, dossier, self.shutdown)
@@ -462,6 +498,7 @@ class Serveur(http.server.ThreadingHTTPServer):
 class ServeurSur(http.server.ThreadingHTTPServer):
     """La même application, à travers une connexion chiffrée."""
     daemon_threads = True
+    request_queue_size = Serveur.request_queue_size
     allow_reuse_address = Serveur.allow_reuse_address
 
     def __init__(self, principal, contexte, port):
@@ -635,7 +672,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
         self.traiter({
             "/api/lier": self.lier, "/api/commande": self.commande, "/api/raccourcis": self.ecrire_raccourcis,
-            "/api/passage": self.passage, "/api/ecoute/preparer": self.preparer_ecoute, "/api/ecouter": self.ecouter,
+            "/api/passage": self.passage, "/api/ecoute/preparer": self.preparer_ecoute, "/api/ecouter": self.ecouter, "/api/ecoute/appel": self.appel,
             "/api/converser": self.converser, "/api/parler": self.parler, "/api/fichiers": self.parcourir, "/api/pc/dossiers": self.choisir_dossier, "/api/miseajour": self.mettre_a_jour, "/api/logiciels/icone": self.icone, "/api/voix/installer": self.installer_voix, "/api/pc/ecoute": self.installer_ecoute, "/api/pc/conversation": self.choisir_conversation,
             "/api/pc/demarrage": self.regler_demarrage,
             "/api/pc/retirer": self.retirer, "/api/pc/arreter": self.arreter,
@@ -825,6 +862,16 @@ class Page(http.server.SimpleHTTPRequestHandler):
         self.lire()
         self.server.oreille.preparer()
         return {"fait": True}
+
+    def appel(self):
+        """Un appareil a entendu « SEVEN » : est-ce à lui de répondre ?"""
+        self.exiger_liaison()
+        d = self.lire()
+        age, force = d.get("age"), d.get("force", False)
+        if type(age) not in (int, float) or not 0 <= age <= 60 or not isinstance(force, bool):
+            raise Refus(400, "Demande illisible.")
+        appareil = self.server.liaison.empreinte(self.headers.get("Authorization", "") or self.client_address[0])
+        return {"repondre": self.server.appels.prendre(appareil, age, force)}
 
     def ecouter(self):
         self.exiger_liaison()

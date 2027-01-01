@@ -212,7 +212,10 @@ class Supertonic(Famille):
 
 
 class Parole:
+    GARDEES = 40  # phrases courtes déjà dites, environ 8 Mo : « Oui ? » ou « Je mets en pause. » partent sans attendre
+
     def __init__(self, donnees):
+        self.dites, self.verrou = {}, threading.Lock()
         self.familles = {"piper": Piper(donnees), "supertonic": Supertonic(donnees)}
 
     def famille(self, voix):
@@ -226,6 +229,20 @@ class Parole:
         famille = self.famille(voix)
         if not famille.installee:
             raise Muette("Cette voix n'est pas encore installée sur le PC.")
+        cle = (texte, voix, debit)
+        with self.verrou:
+            if cle in self.dites:
+                self.dites[cle] = self.dites.pop(cle)  # la plus récente à la fin
+                return self.dites[cle]
+        son = self._fabriquer(famille, texte, voix, debit)
+        if len(texte) <= 60:
+            with self.verrou:
+                self.dites[cle] = son
+                while len(self.dites) > self.GARDEES:
+                    del self.dites[next(iter(self.dites))]
+        return son
+
+    def _fabriquer(self, famille, texte, voix, debit):
         import numpy as np
         _, _, _, locuteur, hauteur, effet = VOIX[voix]
         propre = re.sub(r"[«»\"“”()]", " ", texte)

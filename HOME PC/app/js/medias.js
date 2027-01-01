@@ -1,7 +1,7 @@
 /* Page Lecteur et commande rapide au-dessus de la barre : lecture et volume du PC. */
 (() => {
   const { el, icone } = HP;
-  let etat = null, geste = 0, demande = 0;
+  let etat = null, recuA = 0, geste = 0, demande = 0;
 
   const envoyer = async (c) => {
     if (navigator.vibrate) navigator.vibrate(12);
@@ -17,9 +17,11 @@
     try {
       const recu = await HP.connexion.appeler('api/medias');
       if (moi !== demande) return;
-      const change = JSON.stringify(recu) !== JSON.stringify(etat);
-      etat = recu;
+      const utile = (e) => JSON.stringify(e, (cle, v) => (cle === 'position' ? undefined : v)); /* la position avance tout le temps */
+      const change = utile(recu) !== utile(etat);
+      etat = recu; recuA = Date.now();
       if (change) dessiner();
+      document.dispatchEvent(new Event('medias'));
     } catch { /* le voyant de connexion signale déjà la coupure */ }
   };
 
@@ -99,14 +101,18 @@
   let pas = 0;
   const boucle = (regulier) => {
     const vue = HP.vues.courante();
-    if (document.hidden || (vue !== 'audio' && !AVEC_RAPIDE.includes(vue))) return;
+    if (document.hidden || (!['audio', 'film'].includes(vue) && !AVEC_RAPIDE.includes(vue))) return;
     /* Hors de la page Lecteur, sans lecture en cours, une demande sur quatre suffit : le Wi-Fi du téléphone se repose. */
-    if (regulier === true && vue !== 'audio' && !etat?.lecteur && ++pas % 4) return;
+    if (regulier === true && !['audio', 'film'].includes(vue) && !etat?.lecteur && ++pas % 4) return;
     actualiser();
   };
   setInterval(() => boucle(true), 2500);
   document.addEventListener('vue', () => { rapide(); boucle(); });
-  document.addEventListener('connexion', () => { if (HP.connexion.etat === 'relie') boucle(); else { etat = null; dessiner(); } });
+  document.addEventListener('connexion', () => { if (HP.connexion.etat === 'relie') boucle(); else { etat = null; dessiner(); document.dispatchEvent(new Event('medias')); } });
 
-  HP.medias = { audio: () => [el('div', { class: 'lecteur' }, contenu())], actualiser };
+  HP.medias = { audio: () => [el('div', { class: 'lecteur' }, contenu())], actualiser, regler, etat: () => etat,
+    /* Sans attendre la réponse du PC : deux appuis rapprochés font bien pause, puis lecture. */
+    supposer(joue) { const p = HP.medias.position(); if (!etat?.lecteur) return; etat = { ...etat, lecteur: { ...etat.lecteur, joue, ...(p != null && { position: p }) } }; recuA = Date.now(); document.dispatchEvent(new Event('medias')); },
+    /* Secondes écoulées dans la vidéo, ou null si le lecteur ne les donne pas. */
+    position() { const l = etat?.lecteur; return l?.duree ? Math.min(l.duree, l.position + (l.joue ? (Date.now() - recuA) / 1000 : 0)) : null; } };
 })();

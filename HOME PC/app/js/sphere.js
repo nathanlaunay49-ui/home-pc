@@ -24,7 +24,7 @@ float bruit(vec3 x){
 }`;
   const COMMUN = `#version 300 es
 precision highp float;
-uniform float temps, angle, lumiere, coeur, pulsation, voix, recherche, eclat;
+uniform float temps, angle, lumiere, coeur, pulsation, voix, recherche, eclat, assemble;
 uniform float bandes[32]; // force du son, de la plus récente (en haut) à la plus ancienne (en bas)
 vec3 tourner(vec3 v, float a){ float c = cos(a), s = sin(a); v = vec3(c*v.x+s*v.z, v.y, c*v.z-s*v.x); c = .940; s = .342; return vec3(v.x, c*v.y-s*v.z, s*v.y+c*v.z); }
 vec4 projeter(vec3 p){ float w = 1. - p.z*.24; return vec4(p.xy*.70, -p.z*.3*w, w); }
@@ -62,7 +62,7 @@ void main(){
   float veines = pow(1. - abs(bruit(dir*7. + couche.z + bruit(dir*3.)*2.)*2. - 1.), 16.);
   float stries = pow(.5 + .5*sin(atan(dir.z, dir.x)*150. + bruit(dir*5.)*9.), 5.) * smoothstep(.55, .75, bruit(dir*2.9 - couche.z));
   float v = .030 + pow(tranche, 2.2)*.20 + pow(tranche, 7.)*.95 + ourlet*(.16 + .5*tranche) + veines*.11 + stries*.13*(.3+tranche);
-  v *= (pos.z < 0. ? .50 : 1.) * lumiere * (1. + voix*.5) + onde(length(pos))*2.;
+  v *= (pos.z < 0. ? .50 : 1.) * lumiere * smoothstep(.5, 1., assemble) * (1. + voix*.5) + onde(length(pos))*2.;
   vec3 c = mix(vec3(.01,.17,.44), vec3(.08,.68,.82), smoothstep(.02, .38, v));
   c = mix(c, vec3(.72,.97,1.), smoothstep(.40, 1.15, v));
   sortie = vec4(c*v, 1.);
@@ -74,6 +74,10 @@ in vec2 a; in vec3 debut, fin; in vec4 genre; // épaisseur, force, graine, dist
 uniform float largeur; out vec2 uv; out float force, chaud;
 vec3 bouger(vec3 p){
   float l = length(p);
+  if (genre.w < 0.) { // au réveil, les éclats arrivent de loin en tournant
+    float la = smoothstep(genre.z*.45, .55 + genre.z*.45, assemble);
+    if (la < 1.) p = tourner(p*(1. + (1.-la)*(.45 + genre.z*.75)), (1.-la)*(2. + genre.z*3.));
+  } else p *= .02 + .98*smoothstep(.35, .95, assemble);
   if (genre.w < 0.) { // éclats : dérive lente, resserrés pendant la réflexion
     p *= 1. + .018*sin(temps*.7 + genre.z*40.) - recherche*.16*(.5+.5*sin(temps*2.6 + genre.z*6.3)) + voix*.06;
     return tourner(p, angle*.55);
@@ -121,16 +125,17 @@ void main(){
   sortie = vec4(c, 1.);
 }`;
   const FINAL_F = COMMUN + `
-in vec2 uv; out vec4 sortie; uniform sampler2D image, lueur, large; uniform float alerte;
+in vec2 uv; out vec4 sortie; uniform sampler2D image, lueur, large; uniform float alerte, nuit;
 void main(){
   vec2 p = uv*2. - 1.; float d = length(p);
   vec3 c = texture(image, uv).rgb + texture(lueur, uv).rgb*.75 + texture(large, uv).rgb*.85;
-  float bat = 1. + pulsation*.3*sin(temps*4.6) + voix*.6, k = coeur*bat;
+  float bat = 1. + pulsation*.3*sin(temps*4.6) + voix*.6, k = coeur*bat*smoothstep(0., .5, assemble);
   c += vec3(.90,.98,1.)*exp(-d*d*900.)*1.5*k + vec3(.50,.90,1.)*exp(-d*d*130.)*.62*k + vec3(.05,.45,.85)*exp(-d*d*16.)*.34*k;
   c += vec3(.01,.13,.40)*exp(-d*d*3.2)*.55*lumiere;
   float a = atan(p.y, p.x); // rayons très fins autour du cœur
   c += vec3(.55,.92,1.)*pow(.5+.5*sin(a*13.+sin(a*5.+temps*.3)*3.), 9.)*exp(-d*11.)*.38*k;
   c = mix(c, vec3(1.35,.52,.07)*dot(c, vec3(.25,.4,.35))*1.3, smoothstep(0., .55, alerte));
+  c = mix(c, c*vec3(.07,.13,.36), nuit); // la nuit : une braise bleue
   c *= smoothstep(1., .86, d);
   c = 1. - exp(-c*1.45);
   sortie = vec4(c, clamp(max(max(c.r, c.g), c.b)*.85, 0., 1.));
@@ -139,8 +144,10 @@ void main(){
   const cible = { ...ETATS.repos }, reel = { ...ETATS.repos };
   let nom = 'repos', angle = 0.8, temps = 3, voix = 0, avant = 0, toile, gl;
   let eclat = 1, alerte = 0, presence = 1, qualite = 1, lentes = 0;
+  let changeA = 0, montee = false, patience = 60000; /* quand retenter une image plus fine, et combien attendre */
   const bandes = new Float32Array(32);
   let pasBande = 0;
+  let reveil = 1, auReveil = null, nuit = 0, nuitVoulue = 0;
 
   /* Rythme de la phrase prononcée. La voix de l'appareil ne donne pas son signal : on suit donc les syllabes du texte,
      recalées à chaque mot que le navigateur annonce. */
@@ -317,6 +324,8 @@ void main(){
     }
     voix *= Math.exp(-dt * 7);
     eclat = Math.min(1, eclat + dt / 0.9);
+    nuit += (nuitVoulue - nuit) * doux;
+    if (reveil < 1 && (reveil = Math.min(1, reveil + dt / 4)) === 1) { eclat = 0; auReveil?.(); }
     alerte *= Math.exp(-dt * 1.6);
     /* Sans liaison avec le PC, la sphère s'assombrit. */
     presence += ((['absent', 'arelier'].includes(HP.connexion.etat) && nom === 'repos' ? 0.5 : 1) - presence) * doux;
@@ -326,21 +335,31 @@ void main(){
 
     /* Appareil trop lent : on dessine moins de points plutôt que de saccader. */
     if (nom !== 'repos' || TELE) {
-      lentes = Math.max(0, lentes + (ecart > (TELE ? 55 : 34) ? 1 : -1));
-      if (lentes > 25 && qualite > 0.45) { qualite *= 0.8; lentes = 0; }
+      lentes = Math.max(0, lentes + (ecart > (TELE ? 55 : 42) ? 1 : -1)); /* 42 : un iPhone en économie d'énergie plafonne à 30 images par seconde, ce n'est pas de la lenteur */
+      if (lentes > 25 && qualite > 0.45) {
+        qualite *= 0.8; lentes = 0;
+        if (montee && t - changeA < 20000) patience = Math.min(patience * 3, 3600000); /* le dernier essai était de trop */
+        changeA = t; montee = false;
+      } else if (qualite < 1 && t - changeA > patience) { qualite = Math.min(1, qualite * 1.25); lentes = 0; changeA = t; montee = true; } /* le PC ramait seulement au démarrage : la sphère redevient nette */
     }
 
     const cote = Math.min(TELE ? 1080 : 720, (toile.clientWidth * Math.min(devicePixelRatio || 1, 2)) * qualite | 0);
     if (toile.width !== cote) { toile.width = toile.height = cote; }
     const vif = calme.matches ? 0.3 : 1;
     peindre(cote, {
-      temps, angle, lumiere: reel.lumiere * presence, coeur: reel.coeur * presence, pulsation: reel.pulsation * vif, voix: voix * vif,
+      assemble: reveil, nuit, temps, angle, lumiere: reel.lumiere * presence, coeur: reel.coeur * presence, pulsation: reel.pulsation * vif, voix: voix * vif,
       recherche: reel.recherche * vif, eclat: calme.matches ? 1 : eclat, alerte: Math.min(1, alerte), bandes: calme.matches ? bandes.map((v) => v * 0.3) : bandes,
     });
   };
 
   HP.sphere = {
     ETATS,
+    /* La sphère s'assemble à partir de ses éclats, en quatre secondes, puis appelle « fini ». */
+    reveiller(fini) { if (calme.matches) { fini?.(); return; } reveil = 0; auReveil = fini; },
+    /* 0 : pleine lumière, 1 : braise bleue pour une pièce sombre. */
+    nuit(v) { nuitVoulue = v; },
+    /* Une seule sphère par page : elle se pose là où on la montre. */
+    placer(zone) { if (toile && zone && toile.parentElement !== zone) zone.append(toile); },
     demarrer(canvas) {
       toile = canvas;
       if (!preparer()) { toile.parentElement.classList.add('sans-webgl'); return; }

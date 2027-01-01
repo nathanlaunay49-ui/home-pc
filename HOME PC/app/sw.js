@@ -3,7 +3,7 @@
 const RESERVE = 'homepc';
 const FICHIERS = ['index.html', 'manifest.webmanifest', 'css/style.css', 'polices/saira.woff2', 'icones/icone-180.png', 'icones/icone-192.png',
   'js/icones.js', 'js/base.js', 'js/raccourcis.js', 'js/miseajour.js', 'js/commandes.js', 'js/allumage.js', 'js/fichiers.js', 'js/sphere.js', 'js/ultron.js',
-  'js/ecoute.js', 'js/capteur.js', 'js/editeur.js', 'js/manette.js', 'js/medias.js', 'js/ecran.js', 'js/vues.js', 'js/app.js'];
+  'js/ecoute.js', 'js/capteur.js', 'js/editeur.js', 'js/manette.js', 'js/medias.js', 'js/ecran.js', 'js/film.js', 'js/vues.js', 'js/veilleuse.js', 'js/app.js'];
 const base = new URL('./', self.location).href;
 const connus = new Set(FICHIERS.map((f) => base + f));
 let muetJusqua = 0; /* après un échec, on n'attend plus le PC pour chaque fichier */

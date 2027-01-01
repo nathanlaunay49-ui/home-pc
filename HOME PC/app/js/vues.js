@@ -61,6 +61,7 @@
   const audio = () => HP.medias.audio();
   const fichiers = () => HP.fichiers.vue();
   const ecran = () => HP.ecran.vue();
+  const film = () => HP.film.vue();
 
   /* ---------- Plus ---------- */
   const alimentation = () => {
@@ -98,7 +99,7 @@
     } }, e.nom))),
   ];
 
-  const VUES = { accueil, conversation, souris, clavier, audio, ecran, plus, fichiers };
+  const VUES = { accueil, conversation, souris, clavier, audio, film, ecran, plus, fichiers };
   const dessiner = () => zone().replaceChildren(...VUES[courante]().filter(Boolean));
 
   HP.vues = {

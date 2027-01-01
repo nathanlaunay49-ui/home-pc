@@ -70,6 +70,7 @@ def fenetre_sage():
 def montrer_accueil(serveur):
     try:
         serveur.accueil.afficher()
+        serveur.plein.demander(accueil.cible_accueil)
     except OSError as erreur:
         print(f"L'accueil n'a pas pu s'afficher : {erreur}", flush=True)
 
@@ -114,7 +115,11 @@ def main():
     print(f"  Téléphone          : {f'http://{ip}:{PORT}' if ip else 'aucun réseau trouvé, vérifiez le Wi-Fi'}")
     if not discret:
         print("\n  Pour arrêter : fermez cette fenêtre.\n", flush=True)
-        webbrowser.open(PAGE)
+        if serveur.accueil and serveur.liaison.appareils:  # déjà relié : pas besoin du QR code, l'écran de la télé s'ouvre en plein écran
+            print("  Pour revoir le QR code et les réglages de ce PC : double-cliquez encore sur « Lancer HOME PC ».\n", flush=True)
+            threading.Thread(target=montrer_accueil, args=(serveur,), daemon=True).start()
+        else:
+            webbrowser.open(PAGE)
     elif plein and serveur.accueil:
         threading.Thread(target=montrer_accueil, args=(serveur,), daemon=True).start()
     try:
