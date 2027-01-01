@@ -8,13 +8,16 @@ import { join } from 'node:path';
 const [apk, sortie] = process.argv.slice(2), ici = import.meta.dirname, NOM = 'fr.homepc.app';
 const adb = (...a) => execFileSync('adb', a, { maxBuffer: 5e7 });
 const dormir = (ms) => new Promise((f) => setTimeout(f, ms));
-const attendre = async (quoi, faire, secondes = 60) => {
+const attendre = async (quoi, faire, secondes = 30) => {
   let dernier;
   for (const fin = Date.now() + secondes * 1000; Date.now() < fin; await dormir(500)) {
     try { dernier = await faire(); if (dernier) { console.log('ok :', quoi); return dernier; } } catch (e) { dernier = e.message; }
   }
   photo('echec');
-  console.log(String(adb('logcat', '-d', '-b', 'crash,main,system', '-t', '4000')).split('\n').filter((l) => /AndroidRuntime|FATAL|DEBUG  |homepc|ActivityManager: (?:Process|Kill)|lowmemorykiller|chromium/.test(l)).slice(-80).join('\n'));
+  for (const c of ['pidof fr.homepc.app', 'dumpsys activity exit-info fr.homepc.app | head -60', "dumpsys activity activities | grep -E 'ResumedActivity|homepc' | head", "logcat -d -b all -t 15000 | grep -iE 'homepc|AndroidRuntime|F DEBUG|chromium|am_(kill|proc|crash)|Zygote.*exit' | tail -90"]) {
+    try { console.log('\n$ ' + c + '\n' + adb('shell', c)); } catch (e) { console.log('$ ' + c + ' : ' + e.message); }
+  }
+  try { console.log('page : ' + await dans("location.href + ' | ' + document.body.innerText.slice(0, 300) + ' | ' + (window.HP?.connexion?.etat) + ' | ' + window.greffee")); } catch (e) { console.log('page : ' + e.message); }
   throw new Error(`Échec : ${quoi} (${dernier})`);
 };
 const photo = (nom) => writeFileSync(join(sortie, nom + '.png'), adb('exec-out', 'screencap', '-p'));

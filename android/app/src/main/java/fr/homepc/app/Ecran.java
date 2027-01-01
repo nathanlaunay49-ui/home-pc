@@ -103,6 +103,9 @@ public class Ecran extends Activity {
         return !ip().isEmpty() && "https".equals(u.getScheme()) && ip().equals(u.getHost()) && u.getPort() == Reseau.PORT_SUR;
     }
 
+    /** Ouvre la page intégrée. Le numéro oblige à la recharger, même si elle est déjà affichée avec la même demande. */
+    private void accueil(String vue) { page.loadUrl(ACCUEIL + "?" + System.nanoTime() + "#" + vue); }
+
     private void dehors(Uri u) {
         if (!"https".equals(u.getScheme()) && !"http".equals(u.getScheme())) return;
         try {
@@ -143,7 +146,7 @@ public class Ecran extends Activity {
             });
         }
 
-        @JavascriptInterface public void reliaison() { runOnUiThread(() -> page.loadUrl(ACCUEIL + "#relier")); }
+        @JavascriptInterface public void reliaison() { runOnUiThread(() -> accueil("relier")); }
         @JavascriptInterface public void retenirCarte(String carte) { if (Reseau.signal(carte) != null) memoire.edit().putString("carte", carte).apply(); }
         @JavascriptInterface public void allumer() {
             reseau.execute(() -> dire("signalParti", Reseau.allumer(memoire.getString("carte", ""), Ecran.this.ip()) ? "oui" : "non"));
@@ -179,11 +182,11 @@ public class Ecran extends Activity {
             byte[] a = Base64.decode(memoire.getString("autorite", ""), Base64.NO_WRAP);
             if (c != null && Reseau.fiable(c, a, ip())) { suite.proceed(); return; }
             suite.cancel();
-            page.loadUrl(ACCUEIL + "#inconnu");
+            accueil("inconnu");
         }
 
         @Override public void onReceivedError(WebView v, WebResourceRequest d, WebResourceError e) {
-            if (d.isForMainFrame() && duPC(d.getUrl()) && e.getErrorCode() != ERROR_FAILED_SSL_HANDSHAKE) v.loadUrl(ACCUEIL + "#absent");
+            if (d.isForMainFrame() && duPC(d.getUrl()) && e.getErrorCode() != ERROR_FAILED_SSL_HANDSHAKE) accueil("absent");
         }
 
         /** Android peut arrêter le moteur d'affichage pour libérer de la mémoire : on repart d'une fenêtre neuve. */
@@ -272,7 +275,7 @@ public class Ecran extends Activity {
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
         String u = page.getUrl();
-        if (u != null && u.equals(ACCUEIL + "#relier") && !ip().isEmpty()) page.loadUrl(ACCUEIL); else moveTaskToBack(true);
+        if (u != null && u.startsWith(ACCUEIL) && u.endsWith("#relier") && !ip().isEmpty()) page.loadUrl(ACCUEIL); else moveTaskToBack(true);
     }
 
     @Override protected void onDestroy() {
