@@ -253,8 +253,19 @@ progress { height: 12px; accent-color: var(--bleu); } .fait { color: var(--vert)
 #hors-ligne { order: 9; flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 20px; background: #0c2f66; } #hors-ligne[hidden] { display: none; }
 #hors-ligne p { margin: 0; color: var(--doux); font-size: 14px; line-height: 1.35; } #hors-ligne strong { display: block; color: #fff; font-weight: 500; font-size: 16px; } #hors-ligne .bouton { flex: none; } .pc-absent header { flex-wrap: wrap; }
 
-/* Écran de la télé : l'heure et la sphère, rien d'autre */
-.tele { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); cursor: none; user-select: none; background: radial-gradient(70vw 90vh at 50% 42%, #0a2a66 0, #061431 45%, transparent 78%), var(--nuit); }
-.tele main { display: grid; grid-template: auto auto / auto; place-content: center; justify-items: center; gap: 1vh; padding: 0; transition: translate 3s ease-in-out; }
-.tele #sphere { width: min(66vh, 80vw); }
-.tele #heure { font-size: min(17vh, 24vw); font-weight: 300; line-height: 1; letter-spacing: .02em; font-variant-numeric: tabular-nums; text-shadow: 0 0 4vh #1c8dff80; }
+/* Écran de la télé : l'heure, la date et la sphère, rien d'autre */
+.tele {
+  display: block; cursor: none; user-select: none;
+  background: radial-gradient(64vw 88vh at 71% 50%, #0b2c68 0, #082150 22%, #051535 46%, #030b1d 70%, #02060f 100%);
+}
+.tele main { height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2vw; padding: 0 5vw 0 9vw; transition: translate 3s ease-in-out; }
+.tele #moment { display: grid; gap: 3.4vh; white-space: nowrap; }
+.tele #heure { display: flex; margin-left: -.05em; font-size: min(25vh, 14vw); font-weight: 200; line-height: .8; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: #f3f9ff; }
+.tele #heure b { font-weight: inherit; }
+.tele #heure i { font-style: normal; font-weight: 200; color: var(--cyan); margin: -.06em .03em 0; }
+.tele #date { font-size: min(5.4vh, 3vw); font-weight: 300; line-height: 1.2; letter-spacing: .015em; color: #a9c6ea; }
+.tele #sphere { width: min(84vh, 44vw); }
+@media (orientation: portrait) {
+  .tele main { grid-template: auto auto / auto; place-content: center; justify-items: center; gap: 4vh; padding: 0; }
+  .tele #sphere { order: -1; width: min(80vw, 50vh); } .tele #moment { justify-items: center; } .tele #heure { font-size: 26vw; } .tele #date { font-size: 5.4vw; }
+}

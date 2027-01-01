@@ -94,7 +94,7 @@ L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « App
 
 ## L'écran de la télé
 
-Sur le PC, HOME PC montre seulement l'heure et la sphère animée. Il n'y a rien à toucher et ULTRON n'y parle pas : les raccourcis, la voix et les réglages sont sur le téléphone.
+Sur le PC, HOME PC montre seulement l'heure, la date et la sphère animée. Il n'y a rien à toucher et ULTRON n'y parle pas : les raccourcis, la voix et les réglages sont sur le téléphone.
 
 Dites « ULTRON, retour à l'accueil », ou touchez « Afficher l'accueil » dans « Plus ». L'heure et la sphère passent devant les autres fenêtres du PC.
 La vidéo ou la musique en cours continue : dites « pause » pour l'arrêter.

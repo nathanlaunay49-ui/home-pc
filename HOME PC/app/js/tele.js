@@ -1,13 +1,19 @@
-/* L'écran de la télé : l'heure et la sphère. Rien à toucher, aucun son : tout se commande depuis le téléphone. */
+/* L'écran de la télé : l'heure, la date et la sphère. Rien à toucher, aucun son : tout se commande depuis le téléphone. */
 (() => {
   const $ = (s) => document.querySelector(s);
   let version = null;
 
   /* Chaque seconde : juste aussi après une veille. */
   const horloge = () => {
-    const d = new Date(), h = $('#heure'), texte = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    if (h.textContent === texte) return;
-    h.textContent = h.dateTime = texte;
+    const d = new Date(), deux = (n) => String(n).padStart(2, '0'), heures = deux(d.getHours()), minutes = deux(d.getMinutes());
+    const jour = d.toLocaleDateString('fr-FR', { weekday: 'long' }), mois = d.toLocaleDateString('fr-FR', { month: 'long' });
+    const instant = `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}T${heures}:${minutes}`;
+    if ($('#moment').dateTime === instant) return;
+    $('#moment').dateTime = instant;
+    const [h, m] = document.querySelectorAll('#heure b');
+    h.textContent = heures;
+    m.textContent = minutes;
+    $('#date').textContent = `${jour[0].toUpperCase()}${jour.slice(1)} ${d.getDate() === 1 ? '1er' : d.getDate()} ${mois}`;
     /* L'image se décale un peu chaque minute : une télé OLED garde la marque d'un dessin immobile. */
     const t = d.getHours() * 60 + d.getMinutes();
     $('main').style.translate = `${(Math.sin(t / 7) * 1.5).toFixed(2)}vw ${(Math.cos(t / 11) * 1.5).toFixed(2)}vh`;
