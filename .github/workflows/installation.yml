@@ -8,7 +8,7 @@ permissions:
 jobs:
   fabriquer:
     runs-on: windows-2025
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Fabriquer le programme d'installation
@@ -21,15 +21,43 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           Get-Item installation\sortie\*.exe | Format-Table Name, Length
           (Get-FileHash installation\sortie\HOME-PC-Installation.exe).Hash
-      - name: L'essayer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: programme
+          path: installation/sortie/*.exe
+  essayer:
+    needs: fabriquer
+    runs-on: windows-2025
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        partie: [parcours_normal, reprise_du_zip, nom_accentue]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: programme, path: installation/sortie }
+      - name: Essayer
         env: { PYTHONUTF8: '1' }
         run: |
           pip install -q pillow numpy
-          python installation/essai.py
+          python installation/essai.py ${{ matrix.partie }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: HOME-PC-Installation
-          path: |
-            installation/sortie/*.exe
-            installation/captures/
+          name: captures-${{ matrix.partie }}
+          path: installation/captures/
+  # Un brouillon, visible du propriétaire seulement : il contient le programme et les captures à relire.
+  deposer:
+    needs: essayer
+    if: always() && needs.essayer.result != 'skipped'
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: recu }
+      - run: |
+          cd recu && zip -qr ../captures.zip captures-* ; cd ..
+          gh release delete installation-essai --yes || true
+          gh release create installation-essai --draft --title "Essai de l'installation Windows" --notes "Brouillon automatique." --target "$GITHUB_SHA" recu/programme/HOME-PC-Installation.exe captures.zip

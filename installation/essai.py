@@ -192,6 +192,8 @@ def nom_accentue():
 
 
 for partie in (parcours_normal, reprise_du_zip, nom_accentue):
+    if partie.__name__ not in sys.argv[1:]:
+        continue
     try:
         partie()
     except Exception as e:

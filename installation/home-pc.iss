@@ -131,13 +131,14 @@ end;
 { Ferme les fenêtres de HOME PC (Edge, avec son profil rangé dans ce dossier) et ce qui tourne encore depuis ce dossier. }
 procedure FermerProgrammes();
 var
-  Service, Liste, P: Variant;
+  Localisateur, Service, Liste, P: Variant;
   I: Integer;
   Dossier, Ligne: String;
 begin
   Dossier := Lowercase(ExpandConstant('{app}\'));
   try
-    Service := CreateOleObject('WbemScripting.SWbemLocator').ConnectServer('.', 'root\cimv2');
+    Localisateur := CreateOleObject('WbemScripting.SWbemLocator');
+    Service := Localisateur.ConnectServer('.', 'root\cimv2');
     Liste := Service.ExecQuery('SELECT * FROM Win32_Process WHERE Name = ''msedge.exe'' OR Name = ''pythonw.exe'' OR Name = ''python.exe''');
     for I := 0 to Liste.Count - 1 do
       try
