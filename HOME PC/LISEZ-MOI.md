@@ -15,6 +15,15 @@ Le PC affiche un QR code. Visez-le avec l'appareil photo et touchez le lien.
 Ajoutez ensuite l'icône à l'écran d'accueil. Sur iPhone, l'icône peut demander une seconde liaison :
 touchez « Relier », puis photographiez le QR code. C'est à faire une seule fois.
 
+## Se repérer dans l'application
+
+- « Accueil » : la recherche, SEVEN et vos applications. Un appui long sur une application permet de la modifier.
+- « Contrôle » : la souris, le clavier et l'écran du PC. L'onglet rouvre la dernière page utilisée.
+- Le rond bleu du milieu : parler à SEVEN. Pour lui écrire, touchez « Écrire » ou la sphère.
+- « Lecteur » : la vidéo ou la musique en cours, et vos fichiers.
+- « Plus » : éteindre le PC, l'allumage à distance, les scènes et les réglages.
+- Au-dessus de la barre, pause et volume restent toujours à portée du pouce quand le PC est relié.
+
 ## Parler à SEVEN
 
 1. Sur la page du PC, touchez « Installer l'écoute ». Le téléchargement fait 488 Mo, une seule fois. Il faut environ 2 Go libres pendant l'installation, puis 700 Mo.
@@ -22,7 +31,7 @@ touchez « Relier », puis photographiez le QR code. C'est à faire une seule fo
 3. Suivez les étapes affichées. Sur iPhone et iPad, il faut installer puis activer un certificat fabriqué par votre PC. Sur Android, il faut accepter un avertissement.
 4. Ajoutez la nouvelle page à l'écran d'accueil et supprimez l'ancienne icône, qui n'a pas accès au micro.
 
-Touchez le micro, parlez, puis attendez : l'écoute s'arrête au silence. Un second appui l'arrête tout de suite.
+Touchez le micro, au milieu de la barre du bas (en haut si le téléphone est couché), parlez, puis attendez : l'écoute s'arrête au silence. Un second appui l'arrête tout de suite.
 L'écoute occupe environ 800 Mo de mémoire sur le PC ; elle les rend après quinze minutes sans demande.
 
 ### Mains libres
@@ -36,14 +45,14 @@ La conversation libre est facultative. Elle se branche sur la page du PC : Ollam
 
 ## Voir et toucher l'écran du PC
 
-Ouvrez « Écran ». Un appui clique à l'endroit touché, deux appuis ouvrent, un doigt qui glisse fait défiler.
+Ouvrez « Contrôle », puis « Écran ». Un appui clique à l'endroit touché, deux appuis ouvrent, un doigt qui glisse fait défiler.
 Un appui long relâché fait un clic droit ; un appui long suivi d'un glissement déplace. Deux doigts zooment.
 « Agrandir » ou le téléphone tourné à l'horizontale montre l'image en grand. Le son reste sur le PC.
 Certains films protégés peuvent apparaître noirs, et l'écran de verrouillage de Windows ne se montre pas.
 
 ## Éteindre le PC à distance
 
-Dans « Plus », choisissez un délai puis « Mettre en veille », « Éteindre » ou « Redémarrer ». Ou dites à SEVEN : « éteins dans 30 minutes ».
+Dans « Plus », choisissez un délai puis « Veille », « Éteindre » ou « Redémarrer ». Ou dites à SEVEN : « éteins dans 30 minutes ».
 Un bandeau montre le temps restant et permet d'annuler, comme la phrase « annule ».
 Avec une minuterie, le son descend pendant les vingt dernières secondes, puis le volume habituel est remis. Ce réglage se coupe dans « Plus ».
 Un document non enregistré peut retenir l'arrêt : Windows vous laisse alors décider.
@@ -63,7 +72,7 @@ Touchez-la sur l'accueil, ou dites : « SEVEN, soirée film ». Un arrêt prévu
 
 ## Lancer ses films et ses musiques
 
-Dans « Audio », touchez « Mes films et musiques ». On y voit les dossiers Vidéos, Musique et Téléchargements du PC. Un appui lance le fichier sur le PC, dans votre lecteur habituel.
+Dans « Lecteur », touchez « Mes fichiers ». On y voit les dossiers Vidéos, Musique et Téléchargements du PC. Un appui lance le fichier sur le PC, dans votre lecteur habituel.
 SEVEN comprend « mets le film Interstellar » ou « mets la chanson One More Time ». Il cherche dans les noms des fichiers.
 Pour un autre dossier ou un disque, collez son adresse sur la page du PC, dans « Films et musiques ».
 « Derniers lancés » garde sur le téléphone les six derniers titres ; « Effacer l'historique », dans les réglages, les oublie.
@@ -71,7 +80,7 @@ Si Windows ne sait pas lire un fichier, installez VLC, gratuit.
 
 ## Télécommande vidéo
 
-Dans « Audio », les boutons « Reculer », « Avancer », « Sous-titres » et « Plein écran » agissent sur la vidéo au premier plan du PC.
+Dans « Lecteur », les boutons « Reculer », « Avancer », « Sous-titres » et « Plein écran » agissent sur la vidéo au premier plan du PC.
 Ils connaissent YouTube, Netflix, Disney+ et Prime Video dans le navigateur, ainsi que VLC et le Lecteur multimédia de Windows. Ailleurs, HOME PC refuse au lieu d'appuyer au hasard.
 Netflix, Disney+ et le Lecteur multimédia n'ont pas de touche pour les sous-titres : choisissez-les avec la page « Écran ».
 SEVEN comprend « plein écran », « mets les sous-titres », « avance de 30 secondes » et « recule ».
@@ -119,7 +128,7 @@ Dans la box, réservez au PC son adresse actuelle (bail DHCP statique) : le tél
 - Raccourcis personnalisables, gardés sur le PC et partagés entre vos appareils.
 - Souris : un doigt déplace, un appui clique, deux doigts font défiler ou un clic droit, un appui long permet de glisser.
 - Clavier AZERTY, avec Ctrl, Alt, Échap et les flèches, et un champ pour écrire ou dicter une phrase entière.
-- Audio : lecture, pause, suivant, précédent, volume et muet, avec le titre en cours quand Windows le connaît.
+- Lecteur : lecture, pause, suivant, précédent, volume et muet, avec le titre en cours quand Windows le connaît.
 - SEVEN comprend aussi « mets en pause », « monte le son », « volume à 30 » ou « coupe le son ».
 - L'écran du PC en direct, à toucher du doigt.
 - Veille, arrêt et redémarrage, avec minuterie.
