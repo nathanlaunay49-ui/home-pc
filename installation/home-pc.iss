@@ -131,7 +131,7 @@ end;
 { Ferme les fenêtres de HOME PC (Edge, avec son profil rangé dans ce dossier) et ce qui tourne encore depuis ce dossier. }
 procedure FermerProgrammes();
 var
-  Localisateur, Service, Liste, P: Variant;
+  Localisateur, Service, Liste, P, V: Variant;
   I: Integer;
   Dossier, Ligne: String;
 begin
@@ -143,8 +143,10 @@ begin
     for I := 0 to Liste.Count - 1 do
       try
         P := Liste.ItemIndex(I);
-        if not VarIsNull(P.CommandLine) then begin
-          Ligne := Lowercase(P.CommandLine);
+        V := P.CommandLine;
+        if not VarIsNull(V) then begin
+          Ligne := V;
+          Ligne := Lowercase(Ligne);
           if (Pos(Dossier + 'donnees\navigateur', Ligne) > 0) or (Pos(Dossier + 'python\', Ligne) > 0) then P.Terminate();
         end;
       except
