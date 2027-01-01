@@ -39,3 +39,20 @@ jobs:
             captures/
             android/app/build/outputs/apk/
             android/app/build/reports/lint-results-release.txt
+
+  # Un brouillon n'est pas public : il sert à récupérer l'application avant de la signer.
+  deposer:
+    needs: compiler-et-essayer
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: homepc-android, path: depot }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd depot && zip -qr ../homepc-android.zip . && cd ..
+          gh release create "android-essai-${{ github.run_id }}" --draft --target "${{ github.sha }}" --title "Essai Android ${{ github.run_id }}" --notes "Brouillon automatique" homepc-android.zip

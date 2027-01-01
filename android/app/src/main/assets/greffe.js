@@ -15,9 +15,19 @@
 
   window.signalParti = (r) => HP.message?.(r === 'oui' ? 'Signal d’allumage envoyé. HOME PC se reconnectera quand Windows sera ouvert.' : 'Le signal n’est pas parti. Vérifiez le Wi-Fi.');
   if (allumage) {
-    const expliquer = allumage.regler;
+    const origine = allumage.regler;
+    /* Ici, aucune autre application n'est nécessaire : seul le réglage du PC reste à faire. */
+    const expliquer = () => {
+      if (!HOMEPC.peutAllumer() || !HP.el || !editeur?.ouvrir) { origine?.(); return; }
+      const { el } = HP;
+      editeur.ouvrir('Allumer le PC', el('div', { class: 'groupe' },
+        el('p', { class: 'texte' }, 'Cette application envoie elle-même le signal d’allumage.'),
+        el('p', { class: 'note' }, 'Il faut d’abord l’autoriser dans le PC, une seule fois : les réglages sont sur la page du PC, dans « Allumage à distance ». Le PC doit être relié à la box par un câble.'),
+        el('button', { type: 'button', class: 'bouton plein', onclick: () => HOMEPC.allumer() }, 'Envoyer le signal')));
+    };
+    allumage.regler = expliquer;
     allumage.pret = () => HOMEPC.peutAllumer();
-    allumage.lancer = () => { if (HOMEPC.peutAllumer()) HOMEPC.allumer(); else expliquer?.(); };
+    allumage.lancer = () => { if (HOMEPC.peutAllumer()) HOMEPC.allumer(); else expliquer(); };
   }
   if (editeur) editeur.liaison = () => HOMEPC.reliaison();
   document.addEventListener('micro', () => HOMEPC.garderEcran(!!ecoute?.veille?.()));

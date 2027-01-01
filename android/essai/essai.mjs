@@ -70,6 +70,8 @@ try {
   await attendre('micro autorisé', () => dans("isSecureContext && !!window.AudioWorkletNode && navigator.mediaDevices.getUserMedia({audio:true}).then((f)=>{f.getTracks().forEach((p)=>p.stop());return true})"));
   await dormir(2500); photo('3-relie');
 
+  await attendre('aide d’allumage propre à l’application', () => dans("HP.allumage.regler(); document.getElementById('fenetre').open && /elle-même/.test(document.getElementById('fenetre').textContent)"));
+
   ouvrir();
   await attendre('toujours relié après fermeture', () => relie(ip));
   await dans('HP.editeur.liaison()');
