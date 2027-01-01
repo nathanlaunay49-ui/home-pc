@@ -99,7 +99,7 @@
       if (moi !== passage) return; /* une nouvelle écoute a commencé */
       const phrase = corriger(texte, HP.raccourcis.tous().map((r) => r.nom));
       if (!/[a-zà-ÿ0-9]/i.test(phrase)) { HP.sphere.etat('repos'); HP.message('Je n’ai pas compris. Rapprochez-vous du micro et recommencez.'); return; }
-      await HP.ultron.demander(phrase);
+      await HP.ultron.demander(phrase, true);
     } catch (e) {
       if (moi === passage) { HP.sphere.etat('repos'); HP.sphere.eclat(false); HP.message(e.message); }
     }
@@ -220,17 +220,22 @@
     /* Avant le tout premier appui, l'iPhone ne laisse jouer un son que si le micro est ouvert : on le garde, sans l'écouter. */
     if (HP.voix.touche) couper(v);
     try {
-      if (phrase) await HP.ultron.demander(phrase); else await HP.voix.dire('Oui ?');
+      if (phrase) await HP.ultron.demander(phrase, true); else await HP.voix.dire('Oui ?');
     } finally { v.occupe = false; }
     if (veille !== v) return;
     if (!v.flux) { try { await brancher(v); } catch (e) { echec(e); return; } }
     if (!phrase && veille === v) ecouterLaSuite(v);
   };
 
+  /* Le téléphone et la tablette entendent le même appel : le PC désigne celui qui répond. « force » : on vient de toucher cet appareil ou de l'appeler. */
+  const estPourMoi = async (entendu, force) => {
+    try { return (await HP.connexion.appeler('api/ecoute/appel', { age: Math.min(60, (performance.now() - entendu) / 1000), force }, 3000)).repondre !== false; } catch { return true; }
+  };
+
   const juger = async (v, blocs) => {
     if (v.envoi) return; /* le PC transcrit déjà : on laisse passer */
     v.envoi = true;
-    const suite = attend(v);
+    const suite = attend(v), entendu = performance.now();
     if (suite) HP.sphere.etat('reflexion');
     try {
       const { texte } = await HP.connexion.appeler('api/ecouter', son16(blocs, v.frequence), 20000);
@@ -238,6 +243,8 @@
       if (veille !== v || v.occupe) return;
       const apres = appel(texte), phrase = corriger(apres === null ? texte : apres, HP.raccourcis.tous().map((r) => r.nom));
       const plein = /[a-zà-ÿ0-9]/i.test(phrase);
+      if (apres !== null && !await estPourMoi(entendu, suite)) return;
+      if (veille !== v || v.occupe) return;
       if (apres !== null) await obeir(v, plein ? phrase : '');
       else if (suite && plein) await obeir(v, phrase);
       else if (suite) ecouterLaSuite(v);

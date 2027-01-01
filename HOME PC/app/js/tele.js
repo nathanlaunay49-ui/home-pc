@@ -1,7 +1,7 @@
 /* L'écran de la télé : l'heure, la date et la sphère. Rien à toucher, aucun son : tout se commande depuis le téléphone. */
 (() => {
   const $ = (s) => document.querySelector(s);
-  let version = null;
+  let version = null, rates = 0;
 
   /* Chaque seconde : juste aussi après une veille. */
   const horloge = () => {
@@ -26,8 +26,9 @@
       if (version !== null && r.version !== version) { location.reload(); return; }
       version = r.version;
       HP.connexion.etat = 'relie';
-    } catch { HP.connexion.etat = 'absent'; }
-    setTimeout(surveiller, 15000);
+      rates = 0;
+    } catch { if (++rates > 1) HP.connexion.etat = 'absent'; } /* un seul raté : le PC est peut-être juste occupé */
+    setTimeout(surveiller, rates ? 4000 : 15000);
   };
 
   HP.connexion = { etat: 'test', horsLigne: () => false };

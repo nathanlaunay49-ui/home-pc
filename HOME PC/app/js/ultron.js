@@ -323,12 +323,13 @@
   let tour = 0;
   HP.ultron = {
     fil, comprendre,
-    async demander(texte) {
+    /* parle : la demande vient du micro, les anneaux ont déjà tourné pendant la transcription. */
+    async demander(texte, parle = false) {
       const moi = ++tour, actuel = () => moi === tour;
       HP.voix.amorcer();
       ajouter('vous', texte);
       HP.sphere.etat('reflexion');
-      await pause(700); /* le temps de voir tourner les anneaux */
+      if (!parle) await pause(350); /* le temps de voir tourner les anneaux */
       if (!actuel()) return;
       let compris = comprendre(texte);
       if (compris.vague && HP.connexion.conversation) {
@@ -340,7 +341,7 @@
       let resultat;
       if (faire) {
         HP.sphere.etat('execution');
-        [resultat] = await Promise.all([faire(), pause(500)]);
+        [resultat] = await Promise.all([faire(), pause(parle ? 250 : 500)]);
         if (!actuel()) return;
         reponse = resultat?.reponse || reponse; /* le vrai titre trouvé par le PC */
       }

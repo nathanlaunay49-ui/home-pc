@@ -139,6 +139,7 @@ void main(){
   const cible = { ...ETATS.repos }, reel = { ...ETATS.repos };
   let nom = 'repos', angle = 0.8, temps = 3, voix = 0, avant = 0, toile, gl;
   let eclat = 1, alerte = 0, presence = 1, qualite = 1, lentes = 0;
+  let changeA = 0, montee = false, patience = 60000; /* quand retenter une image plus fine, et combien attendre */
   const bandes = new Float32Array(32);
   let pasBande = 0;
 
@@ -326,8 +327,12 @@ void main(){
 
     /* Appareil trop lent : on dessine moins de points plutôt que de saccader. */
     if (nom !== 'repos' || TELE) {
-      lentes = Math.max(0, lentes + (ecart > (TELE ? 55 : 34) ? 1 : -1));
-      if (lentes > 25 && qualite > 0.45) { qualite *= 0.8; lentes = 0; }
+      lentes = Math.max(0, lentes + (ecart > (TELE ? 55 : 42) ? 1 : -1)); /* 42 : un iPhone en économie d'énergie plafonne à 30 images par seconde, ce n'est pas de la lenteur */
+      if (lentes > 25 && qualite > 0.45) {
+        qualite *= 0.8; lentes = 0;
+        if (montee && t - changeA < 20000) patience = Math.min(patience * 3, 3600000); /* le dernier essai était de trop */
+        changeA = t; montee = false;
+      } else if (qualite < 1 && t - changeA > patience) { qualite = Math.min(1, qualite * 1.25); lentes = 0; changeA = t; montee = true; } /* le PC ramait seulement au démarrage : la sphère redevient nette */
     }
 
     const cote = Math.min(TELE ? 1080 : 720, (toile.clientWidth * Math.min(devicePixelRatio || 1, 2)) * qualite | 0);

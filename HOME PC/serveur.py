@@ -393,10 +393,28 @@ def adresse_locale():
             return None
 
 
+class Appels:
+    """Téléphone et tablette entendent le même « SEVEN » : un seul doit obéir, sinon la vidéo saute deux fois ou s'ouvre en double."""
+    ECART = 2.5  # secondes
+
+    def __init__(self):
+        self.dernier = None  # (appareil, moment où l'appel a été entendu)
+
+    def prendre(self, appareil, age, force=False):
+        """age : secondes écoulées depuis la phrase. Le calcul de la voix peut finir bien plus tard sur le second appareil."""
+        entendu = time.monotonic() - age
+        with VERROU:
+            if not force and self.dernier and self.dernier[0] != appareil and abs(entendu - self.dernier[1]) < self.ECART:
+                return False
+            self.dernier = (appareil, entendu)
+            return True
+
+
 # ---------- Pages et API ----------
 
 class Serveur(http.server.ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 64  # avec les 5 places habituelles, Windows refuse des connexions quand le PC est chargé
     manette = None  # remplacées pendant les essais
     vue = None
     regards = threading.BoundedSemaphore(3)  # trois appareils au plus regardent l'écran
@@ -413,6 +431,7 @@ class Serveur(http.server.ThreadingHTTPServer):
         self.raccourcis = Raccourcis(self.liaison.fichier.with_name("raccourcis.json"))
         dossier = self.liaison.fichier.parent
         self.oreille = oreille.Oreille(dossier)
+        self.appels = Appels()
         self.parole = voix.Parole(dossier)
         self.cerveau = cerveau.Cerveau(dossier / "conversation.json", ecrire_fichier)
         self.miseajour = miseajour.MiseAJour(VERSION, dossier, self.shutdown)
@@ -462,6 +481,7 @@ class Serveur(http.server.ThreadingHTTPServer):
 class ServeurSur(http.server.ThreadingHTTPServer):
     """La même application, à travers une connexion chiffrée."""
     daemon_threads = True
+    request_queue_size = Serveur.request_queue_size
     allow_reuse_address = Serveur.allow_reuse_address
 
     def __init__(self, principal, contexte, port):
@@ -635,7 +655,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
         self.traiter({
             "/api/lier": self.lier, "/api/commande": self.commande, "/api/raccourcis": self.ecrire_raccourcis,
-            "/api/passage": self.passage, "/api/ecoute/preparer": self.preparer_ecoute, "/api/ecouter": self.ecouter,
+            "/api/passage": self.passage, "/api/ecoute/preparer": self.preparer_ecoute, "/api/ecouter": self.ecouter, "/api/ecoute/appel": self.appel,
             "/api/converser": self.converser, "/api/parler": self.parler, "/api/fichiers": self.parcourir, "/api/pc/dossiers": self.choisir_dossier, "/api/miseajour": self.mettre_a_jour, "/api/logiciels/icone": self.icone, "/api/voix/installer": self.installer_voix, "/api/pc/ecoute": self.installer_ecoute, "/api/pc/conversation": self.choisir_conversation,
             "/api/pc/demarrage": self.regler_demarrage,
             "/api/pc/retirer": self.retirer, "/api/pc/arreter": self.arreter,
@@ -825,6 +845,16 @@ class Page(http.server.SimpleHTTPRequestHandler):
         self.lire()
         self.server.oreille.preparer()
         return {"fait": True}
+
+    def appel(self):
+        """Un appareil a entendu « SEVEN » : est-ce à lui de répondre ?"""
+        self.exiger_liaison()
+        d = self.lire()
+        age, force = d.get("age"), d.get("force", False)
+        if type(age) not in (int, float) or not 0 <= age <= 60 or not isinstance(force, bool):
+            raise Refus(400, "Demande illisible.")
+        appareil = self.server.liaison.empreinte(self.headers.get("Authorization", "") or self.client_address[0])
+        return {"repondre": self.server.appels.prendre(appareil, age, force)}
 
     def ecouter(self):
         self.exiger_liaison()
