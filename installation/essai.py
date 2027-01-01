@@ -158,7 +158,7 @@ def reprise_du_zip():
     verifier("installation", silencieux() == 0)
     verifier("nouveau lancé", (lancer(APP, "--application", "--reglages") or {}).get("version") == 24)
     pc = api("pc")
-    verifier("appareil repris", [a["nom"] for a in pc["appareils"]] == ["Mon iPhone"])
+    verifier("appareil repris", [a["nom"] for a in pc["appareils"]] == ["Mon iPhone"], f"{pc['appareils']} {(APP / 'donnees/journal.txt').read_text('utf-8', 'replace')} {[str(f) for f in ancien.glob('donnees/*')]}")
     verifier("démarrage déplacé vers la nouvelle installation", str(APP) in demarrage() and "--accueil" in demarrage(), demarrage())
     verifier("désinstallé", retirer())
     shutil.rmtree(APP, ignore_errors=True)
