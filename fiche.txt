@@ -1,30 +1,29 @@
-goIrRhzh8pZdQMOPnD53mLoWjttlHyVRffarPDOefMqTThk/OGR970IbRW5bPTDmefqZxsPp++k6koLhLwhTDw==
+bws+ZhJxIrBbAgvZYYYmNQjV0lQu5qPPwI1KM/+PEltKZMTD7qoTZx4VjC+O0ckTEoBYDu43ibvfu0GVWF/dCA==
 {
-"version": 17,
-"etiquette": "86495c4b1903a8f18474c57af9dc31b98dcd156a",
+"version": 18,
+"etiquette": "f944cd6ac505172fa5b81aea226ac5967f5712d6",
 "notes": [
-"Au démarrage de Windows, l'accueil de HOME PC peut s'afficher en plein écran.",
-"« ULTRON, retour à l'accueil » ramène aussi l'accueil devant, sur l'écran du PC.",
-"L'application installée avec « Avec le micro » s'ouvre même si le PC est éteint, puis se reconnecte seule.",
-"Nouveau bouton « Allumer le PC », à préparer une fois avec une application gratuite d'allumage.",
-"Quand l'accueil est en plein écran sur le PC, ce que vous ouvrez passe devant."
+"ULTRON s'appelle maintenant SEVEN. Dites « Seven, ouvre YouTube ».",
+"Nouvelle sphère, sur la télé comme sur le téléphone : cœur lumineux, filaments, voiles et éclats.",
+"L'écran de la télé montre seulement l'heure, la date et la sphère. Tout se commande depuis le téléphone.",
+"L'application du téléphone est plus épurée, avec toutes ses fonctions."
 ],
 "fichiers": {
 "LISEZ-MOI.md": [
-"ecfe48aa9ecfbe8caab831bd846b20bc19b0bb6a51334da2e54a779148f0e421",
-13908
+"2079a513edeb020e70719f0f1f48abcc3ba918b4860ccae50bb64ea63b473b10",
+14142
 ],
 "Lancer HOME PC.bat": [
 "e33aba1402b52f44151e4f57802c8a64149e47484b74e60488d12e414a9f5caa",
 372
 ],
 "accueil.py": [
-"2cd669d8b4a195eaae9dd5b37ee46f12034874400cf0a8582b1571a1ad43c0f1",
-5401
+"93c9baf15d01cd94298ab0313d9365665454522f91fd54dc90e573ddcbc53ad9",
+5400
 ],
 "app/css/style.css": [
-"6198cc8dd41703b4efe3559a09a0011b329c06c1f9c8977b16ee9e3e5a6267e5",
-31780
+"468847311645aca209b9febe261de0d8c91fc90abcffc3c89a862c03f1211f8c",
+33042
 ],
 "app/icones/icone-180.png": [
 "2f06f8c97f931071ed738dc88449a8a48bcc188b05bf9440ebbb6531b779c74c",
@@ -39,16 +38,16 @@ goIrRhzh8pZdQMOPnD53mLoWjttlHyVRffarPDOefMqTThk/OGR970IbRW5bPTDmefqZxsPp++k6koLh
 214004
 ],
 "app/index.html": [
-"5a86a62308f6de391f5b40bd5a50dbbed78c983337643f5e195d25d0dd4d7a4a",
-3683
+"6344dea4eb25966799f4f8ab4e0a5745cb30a3c4209d50bb43ec302844d82b8f",
+3678
 ],
 "app/js/allumage.js": [
 "2dd1155a4a59ab8692080507df8cb099b5d815c880142e3c9015b7f94710bba3",
 4200
 ],
 "app/js/app.js": [
-"1d0c379f80a4ff9e0c7fa0b6fba3e5f697fc3b218f242d7f16675688a811c3fc",
-9842
+"1f6ece819048a0c5f584c991e1299216a1bc782da02881fbf943d6a398946503",
+9839
 ],
 "app/js/base.js": [
 "8961cde12ff7c1394390a3e9caa084b63396ec6dbe9eb1732771cd52256a10d8",
@@ -59,20 +58,20 @@ goIrRhzh8pZdQMOPnD53mLoWjttlHyVRffarPDOefMqTThk/OGR970IbRW5bPTDmefqZxsPp++k6koLh
 490
 ],
 "app/js/commandes.js": [
-"18415c58c177180c50b448fb730db5bb978e97e0db6e9cf24019bc026aa96de0",
+"2f0c9e87cbda7fce3adbac8c1fe3e442666cffd99a83acb7f23bb0ffe05dfb16",
 8623
 ],
 "app/js/ecoute.js": [
-"5a4a03974ffa7eec20df41d65149f03a4cc2f316294a78cd578494b0b0800438",
-14860
+"c8a405ab95f9bc8d60b317c193bfdd0f893bd85786f234ed8587cda1686fe38a",
+16242
 ],
 "app/js/ecran.js": [
 "e6bb1d137e426c147c6b9cbc293d99a729142b223f3b678df1b11ae74a29613c",
 13991
 ],
 "app/js/editeur.js": [
-"b40cf299d8e16a1efde966e31708db64e2c65d0ec185f98d3b7c7490554bd66c",
-27262
+"e28348c68fae0ecda4c23536c37de7c1e30ecdf666ab0121719a5d2b8785288b",
+27256
 ],
 "app/js/fichiers.js": [
 "1669afdb870820bbc358fdaa2cd8be237739bef15af525dd8f8c935c4e3d266c",
@@ -107,36 +106,40 @@ goIrRhzh8pZdQMOPnD53mLoWjttlHyVRffarPDOefMqTThk/OGR970IbRW5bPTDmefqZxsPp++k6koLh
 4708
 ],
 "app/js/pc.js": [
-"d77cef83c772ebebe33be44cd8863414b592838d99b7cc131f4d3cccb69eb61b",
-12330
+"86dd3fa3f132c3ca962cf0d45e49dd524b03f445c678bd6f7cc4bfb83409b181",
+12503
 ],
 "app/js/raccourcis.js": [
 "456a668cc75897e30010003540f689eb31aba656ec6247de45b0394a6059dce1",
 5509
 ],
 "app/js/sphere.js": [
-"5e3d01b7b386147e0ece115a2e9ae7d93c34f4034c4834a188211fd85bf0e874",
-13743
+"0e7982f0a7ad2ae02697c927b9ed6b47914aa912fa1ff2e0bf5966a9d7c8ebaf",
+21339
+],
+"app/js/tele.js": [
+"d1e9c59e6fa711ad4dcad19e474a1a4f12cc24ac410fe5eb9571b6521eafd435",
+1984
 ],
 "app/js/ultron.js": [
-"255154a0be5f951e564ec7990f3548bbaa9cb012a19d1ab510c6da7172726fea",
-25946
+"01f43980d8e6731357891798fa59f9c2bc70f1555e9fae66cc0a6a4b40fba033",
+26064
 ],
 "app/js/vues.js": [
-"a3d2f71af7e039f3944d89a2cedcce12929bdb2fa5e5f5ba2c14efc386108514",
-7422
+"b6dccf4298ebbb4db9531fde8cd0d3397ad1c7b27fadc95716402c7c26791f13",
+7418
 ],
 "app/manifest.webmanifest": [
-"9876185ff62aab2bc3693df69a256bb0b2056bb75c7b69ee52d06ac4a71a58cb",
-616
+"1f99192d77c1bd69cd49f8c6e5188dbf7f0e153406998c6c0872bf08de721caa",
+615
 ],
 "app/micro.html": [
 "c196fd590ff3ff6a7fe24ddfa4469bd6470df6e1b6f37e7e1af177630ed76ff4",
 872
 ],
 "app/pc.html": [
-"d12dfdf7b7b929cb6ac43b2330f64396f2410fa6feca6fa4393f6223b93020a0",
-5988
+"abce7c2e6ec07c7ab41bc7bcf362b08bae7f2bb0cfb3677fca803c57943e0173",
+6023
 ],
 "app/polices/LICENCE-Saira.txt": [
 "f2665d4718b452b3818a877191355ac884a6b9b419d35408fe7ee487e9e8f30f",
@@ -150,13 +153,17 @@ goIrRhzh8pZdQMOPnD53mLoWjttlHyVRffarPDOefMqTThk/OGR970IbRW5bPTDmefqZxsPp++k6koLh
 "81a9dc5e9b508a36ef1970bea2cd814943437a1ed6dfa46a1e364dc059eaff8b",
 1854
 ],
+"app/tele.html": [
+"886c8c5594f2fa68d152a9d17388d59deced55fc1ab206d93c4f06b57bcf2f72",
+598
+],
 "certificats.py": [
 "e3988fd8f33ffc397e61e58fbd11a6a06afb293d2d30baca87ad992efc4de213",
 4719
 ],
 "cerveau.py": [
-"30e68a11fb47440c83e5b324f14aaffe2064e1b8bffbdec6c60594e1795b488f",
-12408
+"1aca00083423c7523d9b1485f27e39510806a52882c765c1f6819339fda6f07f",
+12406
 ],
 "demarrage.py": [
 "06cc89e790510907dd5a0c7af549d5ed90b3e386bdadc4da61ff5215ce2fe527",
@@ -171,8 +178,8 @@ goIrRhzh8pZdQMOPnD53mLoWjttlHyVRffarPDOefMqTThk/OGR970IbRW5bPTDmefqZxsPp++k6koLh
 4343
 ],
 "entrees.py": [
-"47ab69250e0daa3b9f02c93fc5e3369945e8f2b359708e37d6b38b5d854caf50",
-6816
+"fb3840de7c57cc01cf2417009e43e6da8debbdc13fd318f53af34ad913073cda",
+6815
 ],
 "fichiers.py": [
 "8cdd403c0e32ae1024b0f1b5ed85672101dc9079853c9d470b0b3dc9fb19f4df",
@@ -5775,16 +5782,16 @@ goIrRhzh8pZdQMOPnD53mLoWjttlHyVRffarPDOefMqTThk/OGR970IbRW5bPTDmefqZxsPp++k6koLh
 1944
 ],
 "serveur.py": [
-"685d765470561f37ae8bc2af85d40f8d2034bb27630954549246040f02e28f48",
-44907
+"ed1269dc2f5cf6f19735c1b7c09797ba857d13d767c12110c3bd907c39c90490",
+45374
 ],
 "video.py": [
 "e000e2d4babcf0969261f9d48603b55f52090605f41a70b31d86f0f2a83e727e",
 4740
 ],
 "voix.py": [
-"ec8862d586b8f9a744549c761c6b415da2f66dbc9fef72c180cd8a7accd10f44",
-12970
+"2dd245ee3977e1ee4fb3750d63e6a42968fae4615b10c5a304860ff763c212ff",
+12968
 ]
 }
 }
