@@ -1,4 +1,4 @@
-/* Écran Audio : lecteur actif et volume du PC. */
+/* Page Lecteur et commande rapide au-dessus de la barre : lecture et volume du PC. */
 (() => {
   const { el, icone } = HP;
   let etat = null, geste = 0, demande = 0;
@@ -32,7 +32,7 @@
   const contenu = () => {
     const l = etat && etat.lecteur, relie = HP.connexion.etat === 'relie';
     const titre = !relie ? 'Reliez cet appareil au PC' : l ? l.titre || 'Lecture en cours' : etat && etat.suivi ? 'Aucune lecture en cours' : 'Commandes du PC';
-    const sous = HP.connexion.horsLigne() ? 'Le PC ne répond pas.' : !relie ? 'Touchez « Non relié » en haut de l’écran.' : l ? l.artiste || (l.joue ? 'En lecture' : 'En pause')
+    const sous = HP.connexion.horsLigne() ? 'Le PC ne répond pas.' : !relie ? 'Touchez le voyant en haut de l’écran.' : l ? l.artiste || (l.joue ? 'En lecture' : 'En pause')
       : etat && etat.suivi ? 'Lancez une vidéo ou une musique sur le PC.' : 'Lecture, pause et volume.';
     const b = (nom, ic, action, classe) => el('button', { type: 'button', class: classe, 'aria-label': nom, onclick: action }, icone(ic));
     const muet = Boolean(etat && etat.muet), niveau = etat ? etat.volume : null;
@@ -70,32 +70,43 @@
     enRoute = false;
   };
 
-  /* Sur l'accueil : seulement si quelque chose est ouvert dans un lecteur. */
-  const bandeau = () => {
-    const l = etat && etat.lecteur;
-    if (!l) return null;
-    return el('div', { class: 'bandeau' },
-      el('button', { type: 'button', onclick: () => HP.vues.aller('audio') }, el('strong', {}, l.titre || 'Lecture sur le PC'), el('small', {}, l.artiste || (l.joue ? 'En lecture' : 'En pause'))),
-      el('button', { type: 'button', class: 'rond', 'aria-label': l.joue ? 'Pause' : 'Lecture', onclick: () => lecture(l.joue ? 'pause' : 'lecture') }, icone(l.joue ? 'pause' : 'lecture')));
+  /* Commande rapide : titre, pause et volume sous le pouce, sur toutes les pages où ils servent. */
+  const AVEC_RAPIDE = ['accueil', 'souris', 'clavier', 'ecran', 'fichiers'];
+  /* Les boutons restent en place, seuls les textes changent : des appuis rapprochés sur le volume comptent tous. */
+  const nomRapide = el('strong'), sonRapide = el('small'), touche = (nom, ic, action, classe = '') => el('button', { type: 'button', class: 'rond ' + classe, 'aria-label': nom, onclick: action }, ic && icone(ic));
+  const jouer = touche('Lecture ou pause', null, () => { const l = etat && etat.lecteur; lecture(l ? (l.joue ? 'pause' : 'lecture') : 'basculer'); }, 'principal');
+  HP.$('#en-cours').append(el('button', { type: 'button', class: 'titre-rapide', onclick: () => HP.vues.aller('audio') }, nomRapide, sonRapide),
+    touche('Baisser le volume', 'moinsfin', () => envoyer({ action: 'volume', pas: -5 })), touche('Monter le volume', 'ajouter', () => envoyer({ action: 'volume', pas: 5 })), jouer);
+  const rapide = () => {
+    const l = etat && etat.lecteur, montre = !!etat && AVEC_RAPIDE.includes(HP.vues.courante());
+    HP.$('#en-cours').hidden = !montre;
+    if (!montre) return;
+    nomRapide.textContent = l ? l.titre || 'Lecture sur le PC' : 'Son du PC';
+    sonRapide.textContent = etat.muet ? 'Son coupé' : etat.volume != null ? `Volume ${etat.volume} %` : l && l.joue ? 'En lecture' : 'En pause';
+    const ic = l ? (l.joue ? 'pause' : 'lecture') : 'lecturepause';
+    if (jouer.dataset.ic === ic) return;
+    jouer.dataset.ic = ic;
+    jouer.setAttribute('aria-label', { pause: 'Pause', lecture: 'Lecture', lecturepause: 'Lecture ou pause' }[ic]);
+    jouer.replaceChildren(icone(ic));
   };
 
   const dessiner = () => {
     const z = document.querySelector('.lecteur');
     if (z && Date.now() - geste > 1500) z.replaceChildren(...contenu().filter(Boolean));
-    if (HP.vues.courante() === 'accueil') document.dispatchEvent(new Event('historique'));
+    rapide();
   };
 
   let pas = 0;
   const boucle = (regulier) => {
     const vue = HP.vues.courante();
-    if (document.hidden || (vue !== 'audio' && vue !== 'accueil')) return;
-    /* Sur l'accueil, sans lecture en cours, une demande sur quatre suffit : le Wi-Fi du téléphone se repose. */
-    if (regulier === true && vue === 'accueil' && !etat?.lecteur && ++pas % 4) return;
+    if (document.hidden || (vue !== 'audio' && !AVEC_RAPIDE.includes(vue))) return;
+    /* Hors de la page Lecteur, sans lecture en cours, une demande sur quatre suffit : le Wi-Fi du téléphone se repose. */
+    if (regulier === true && vue !== 'audio' && !etat?.lecteur && ++pas % 4) return;
     actualiser();
   };
   setInterval(() => boucle(true), 2500);
-  document.addEventListener('vue', boucle);
+  document.addEventListener('vue', () => { rapide(); boucle(); });
   document.addEventListener('connexion', () => { if (HP.connexion.etat === 'relie') boucle(); else { etat = null; dessiner(); } });
 
-  HP.medias = { audio: () => [el('div', { class: 'lecteur' }, contenu())], bandeau, actualiser };
+  HP.medias = { audio: () => [el('div', { class: 'lecteur' }, contenu())], actualiser };
 })();
