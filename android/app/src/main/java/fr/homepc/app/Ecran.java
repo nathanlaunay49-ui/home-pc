@@ -19,6 +19,7 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.SslErrorHandler;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -183,6 +184,12 @@ public class Ecran extends Activity {
 
         @Override public void onReceivedError(WebView v, WebResourceRequest d, WebResourceError e) {
             if (d.isForMainFrame() && duPC(d.getUrl()) && e.getErrorCode() != ERROR_FAILED_SSL_HANDSHAKE) v.loadUrl(ACCUEIL + "#absent");
+        }
+
+        /** Android peut arrêter le moteur d'affichage pour libérer de la mémoire : on repart d'une fenêtre neuve. */
+        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            if (v == page) recreate();
+            return true;
         }
 
         @Override public void onPageFinished(WebView v, String url) {
