@@ -1,16 +1,16 @@
-Br8ZYYXizADSnKWZji+lf0qV06ra/R6TuEzQVgsNTDq3QiQj4DiWa8xFPwYKW+1NXFBg70lguTbyHnPbMveyCw==
+NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twPNcE8AA==
 {
-"version": 22,
-"etiquette": "8953e929d0e58c20e7a7bb75ad979037d6ed9825",
+"version": 23,
+"etiquette": "f1c0140c6d58bafe2bea7342dd3437ffd8fd27de",
 "notes": [
-"« SEVEN, ouvre YouTube » peut ouvrir YouTube sur la télé elle-même. À activer dans Réglages, puis Télé.",
-"Dites « mets Daft Punk sur YouTube », « pause » ou « ferme YouTube ». Ajoutez « sur le PC » pour l'ouvrir sur le PC.",
-"L'heure et la sphère s'affichent dans le navigateur d'une télé : l'adresse du PC suivie de /tv."
+"« Seven » dit à l'anglaise est mieux reconnu, et les ordres courts partent plus vite.",
+"SEVEN vous entend même quand une musique joue : « SEVEN, mets le son à 50 % » marche avec Spotify.",
+"Les réponses vocales courantes sont prêtes d'avance."
 ],
 "fichiers": {
 "LISEZ-MOI.md": [
-"a1390b493cb65cd6719a87992ae77eeb26d3312a414978701d6750010e0546f5",
-17209
+"19ef6b338f65722811034760109f93d1cb67344956d8835f4a2df5b174adbd4e",
+17537
 ],
 "Lancer HOME PC.bat": [
 "e33aba1402b52f44151e4f57802c8a64149e47484b74e60488d12e414a9f5caa",
@@ -61,8 +61,8 @@ Br8ZYYXizADSnKWZji+lf0qV06ra/R6TuEzQVgsNTDq3QiQj4DiWa8xFPwYKW+1NXFBg70lguTbyHnPb
 10498
 ],
 "app/js/ecoute.js": [
-"e283ef34c1800c8d3b8491c07893ab9abd1e2b222b92975749b74a0e15c0bacd",
-19799
+"b20d213fed10661986f7a477279509aa61cf413d5a89fd56690be6e58e028b11",
+25328
 ],
 "app/js/ecran.js": [
 "e6bb1d137e426c147c6b9cbc293d99a729142b223f3b678df1b11ae74a29613c",
@@ -125,8 +125,8 @@ Br8ZYYXizADSnKWZji+lf0qV06ra/R6TuEzQVgsNTDq3QiQj4DiWa8xFPwYKW+1NXFBg70lguTbyHnPb
 3046
 ],
 "app/js/ultron.js": [
-"e322818fd42f5b27f358543a71fa136a11434d643c4ffe467010d21ede80cfdf",
-28313
+"d185cb4517f30f3fcabb8ce70c4caf860da8c43dab4665ab4f82c5fa6875deba",
+30416
 ],
 "app/js/veilleuse.js": [
 "4e541a279d0034a05a18600b4689bc89c9beda47a2c2c4e886c80dcc2baa61cd",
@@ -205,16 +205,16 @@ Br8ZYYXizADSnKWZji+lf0qV06ra/R6TuEzQVgsNTDq3QiQj4DiWa8xFPwYKW+1NXFBg70lguTbyHnPb
 11436
 ],
 "medias.py": [
-"23a7779c55481f6e2eb9cc00399243a9b70902f80cf06cd200267c10606adff2",
-8930
+"be888b959b8b8d10743892610fb7f4dec5879224af763d2aaa118880ecff7072",
+9198
 ],
 "miseajour.py": [
 "cdef626eb7553550599fc0bd5fee51fa0295972e86fa6f7e2053a7cd391f0da2",
 20500
 ],
 "oreille.py": [
-"9f7b5c89931b700f866871e57c1d4cbdf0c69e39df9d9700af1292ac53687e39",
-3605
+"25965e1d450343c081012aa6d0596beb229f789c2e6b616d7c573b80ba4abc19",
+3702
 ],
 "paquets.py": [
 "0c256b05e1597df8c4b3bba41028c6485badaf11be7e92f78cc08c0b433be9fb",
@@ -5793,8 +5793,8 @@ Br8ZYYXizADSnKWZji+lf0qV06ra/R6TuEzQVgsNTDq3QiQj4DiWa8xFPwYKW+1NXFBg70lguTbyHnPb
 1944
 ],
 "serveur.py": [
-"1ec6544afaccbab02580048752e9939facfd2e4a6420c3edc828fe6421e36dbe",
-48902
+"7090d896bf6726a4d1759847c7336c380360a08a6cb03919d9b374ba7526ddb2",
+49122
 ],
 "tele.py": [
 "a73140eec8434be5254f6d3492883bfe28e6905a7de7dffbf7a61de40eb32874",
@@ -5805,8 +5805,8 @@ Br8ZYYXizADSnKWZji+lf0qV06ra/R6TuEzQVgsNTDq3QiQj4DiWa8xFPwYKW+1NXFBg70lguTbyHnPb
 4740
 ],
 "voix.py": [
-"8ae0f45266f58a16a7c8f3e8126f1facaeefc13c9e159cb9e8df32303841e978",
-13712
+"22ece601378794fecd8679787448cd97d7b414be598bbdef72ef258a139982ca",
+14896
 ]
 }
 }
