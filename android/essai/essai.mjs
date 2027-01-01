@@ -1,6 +1,7 @@
 /* Essaie l'application dans un téléphone Android simulé, avec le vrai serveur : node essai.mjs <application.apk> <dossier des captures> */
 import { execFileSync, spawn } from 'node:child_process';
 import { createSocket } from 'node:dgram';
+import { connect } from 'node:net';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,8 +25,14 @@ const photo = (nom) => writeFileSync(join(sortie, nom + '.png'), adb('exec-out',
 
 let serveur;
 const demarrer = async (dossier) => {
-  serveur = spawn('python3', [join(ici, 'serveur_essai.py'), dossier], { stdio: ['ignore', 'pipe', 'inherit'] });
-  return (await new Promise((f) => serveur.stdout.once('data', (d) => f(String(d))))).split(' ')[1].trim();
+  serveur = spawn('python3', ['-u', join(ici, 'serveur_essai.py'), dossier], { stdio: ['ignore', 'pipe', 'inherit'] });
+  let dit = '';
+  const ip = await new Promise((f, r) => {
+    serveur.stdout.on('data', (d) => { process.stdout.write('  serveur : ' + d); dit += d; const m = dit.match(/^prêt (\S+)/m); if (m) f(m[1]); });
+    serveur.once('exit', () => r(new Error('le serveur ne démarre pas')));
+  });
+  await attendre('serveur joignable', () => new Promise((f) => { const c = connect(8443, ip, () => { c.destroy(); f(true); }); c.on('error', () => f(false)); }), 10);
+  return ip;
 };
 const arreter = () => new Promise((f) => { serveur.once('exit', f); serveur.kill('SIGKILL'); });
 

@@ -40,6 +40,7 @@ final class Reseau {
             s.connect(new InetSocketAddress(ip, PORT_SUR), 1500);
             return true;
         } catch (IOException e) {
+            android.util.Log.i("HOMEPC", "le PC ne répond pas : " + e.getClass().getSimpleName()); // jamais d'adresse dans le journal
             return false;
         }
     }
