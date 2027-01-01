@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' version '8.7.3' }
+
+android {
+    namespace 'fr.homepc.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'fr.homepc.app'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    // Le lecteur de QR code est celui de l'application web : une seule copie dans le dépôt.
+    sourceSets.main.assets.srcDirs += '../../HOME PC/app/js/lib'
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
