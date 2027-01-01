@@ -171,21 +171,24 @@ def parcours_normal():
 
 def reprise_du_zip():
     print("\n== Reprendre un ancien dossier zip, en marche ==")
-    ancien = pathlib.Path("C:/Essai/Mes affaires/HOME PC")
-    shutil.copytree(ICI.parent / "HOME PC", ancien)
-    s = ancien / "serveur.py"
-    s.write_text(s.read_text("utf-8").replace("VERSION = 24", "VERSION = 23"), "utf-8")
-    subprocess.Popen([str(ancien / "python/python.exe"), "-E", "-s", "-B", "-X", "utf8", str(ancien / "lancer.py"), "--discret"], cwd=ancien, creationflags=0x08000000)
-    verifier("ancien lancé", attendre(lambda: api("etat")))
-    print(api("lier", {"code": api("pc")["code"], "nom": "Mon iPhone"}).keys(), api("pc")["appareils"])
-    api("pc/demarrage", {"actif": True, "accueil": True})
-    verifier("installation", silencieux() == 0)
-    verifier("nouveau lancé", (lancer(APP, "--application", "--reglages") or {}).get("version") == 24)
-    pc = api("pc")
-    verifier("appareil repris", [a["nom"] for a in pc["appareils"]] == ["Mon iPhone"], f"{(APP / 'donnees/appareils.json').read_text('utf-8')} {(ancien / 'donnees/appareils.json').read_text('utf-8')}")
-    verifier("démarrage déplacé vers la nouvelle installation", str(APP) in demarrage() and "--accueil" in demarrage(), demarrage())
-    verifier("désinstallé", retirer())
-    shutil.rmtree(APP, ignore_errors=True)
+    for tour in range(5):  # plusieurs fois : une première version échouait de temps en temps
+        ancien = pathlib.Path(f"C:/Essai{tour}/Mes affaires/HOME PC")
+        shutil.copytree(ICI.parent / "HOME PC", ancien)
+        s = ancien / "serveur.py"
+        s.write_text(s.read_text("utf-8").replace("VERSION = 24", "VERSION = 23"), "utf-8")
+        subprocess.Popen([str(ancien / "python/python.exe"), "-E", "-s", "-B", "-X", "utf8", str(ancien / "lancer.py"), "--discret"], cwd=ancien, creationflags=0x08000000)
+        verifier("ancien lancé", attendre(lambda: api("etat")))
+        api("lier", {"code": api("pc")["code"], "nom": "Mon iPhone"})
+        api("pc/demarrage", {"actif": True, "accueil": True})
+        verifier("installation", silencieux() == 0)
+        garde = (ancien / "donnees/appareils.json").read_text("utf-8")
+        verifier("nouveau lancé", (lancer(APP, "--application", "--reglages") or {}).get("version") == 24)
+        pc = api("pc")
+        verifier("appareil repris", [a["nom"] for a in pc["appareils"]] == ["Mon iPhone"], f"ancien : {garde} neuf : {(APP / 'donnees/appareils.json').read_text('utf-8')}")
+        print((APP / "donnees/journal.txt").read_text("utf-8", "replace"))
+        verifier("démarrage déplacé vers la nouvelle installation", str(APP) in demarrage() and "--accueil" in demarrage(), demarrage())
+        verifier("désinstallé", retirer())
+        shutil.rmtree(APP, ignore_errors=True)
 
 
 def nom_accentue():

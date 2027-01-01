@@ -459,6 +459,21 @@ def anciens_dossiers(racine):
     return sorted(trouves, key=trouves.get, reverse=True)
 
 
+def attendre_lisible(chemins, secondes=10):
+    """L'antivirus garde parfois un instant un fichier tout neuf : le lire trop tôt ferait croire qu'aucun appareil n'est relié."""
+    fin = time.monotonic() + secondes
+    for f in chemins:
+        while True:
+            try:
+                f.read_bytes()
+                break
+            except PermissionError as e:
+                print(f"{f.name} est occupé, nouvel essai. ({e.winerror if WINDOWS else e.errno})", flush=True)
+                if time.monotonic() > fin:
+                    break
+                time.sleep(0.2)
+
+
 def reprendre(racine=ICI, dossiers=None):
     """Première ouverture d'un nouveau dossier : reprend les appareils, réglages, voix et certificat du dernier HOME PC."""
     ici = racine / "donnees"
@@ -484,6 +499,7 @@ def reprendre(racine=ICI, dossiers=None):
             for f in sorted((x for x in passage.rglob("*") if x.is_file()), key=lambda x: x.name == "appareils.json"):
                 (ici / f.relative_to(passage)).parent.mkdir(parents=True, exist_ok=True)
                 os.replace(f, ici / f.relative_to(passage))
+            attendre_lisible([f for f in ici.glob("*") if f.is_file() and f.name != "journal.txt"])
             return ancien
         except OSError as e:
             print(f"Les réglages de {ancien} n'ont pas pu être repris : {e}", flush=True)
