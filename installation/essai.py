@@ -1,4 +1,5 @@
 """Essaie le programme d'installation sur un vrai Windows (machine de GitHub, jetable). Ne pas lancer sur un PC utilisé."""
+import ctypes
 import json
 import os
 import pathlib
@@ -59,8 +60,31 @@ def ps(commande):
     return subprocess.run(["powershell", "-NoProfile", "-Command", commande], capture_output=True, text=True).stdout.strip()
 
 
-def touches(texte):
-    ps(f"$w = New-Object -ComObject WScript.Shell; $null = $w.AppActivate('Installation'); Start-Sleep -Milliseconds 400; $w.SendKeys('{texte}')")
+def cliquer(texte):
+    """Clique sur un bouton de l'assistant d'installation, comme une souris, sans dépendre de la fenêtre active."""
+    u, trouves = ctypes.WinDLL("user32"), []
+    genre = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+
+    def lire(f, prendre):
+        b = ctypes.create_unicode_buffer(200)
+        prendre(ctypes.c_void_p(f), b, 200)
+        return b.value
+
+    def enfant(f, _):
+        if "Button" in lire(f, u.GetClassNameW) and texte in lire(f, u.GetWindowTextW).replace("&", "") and u.IsWindowVisible(ctypes.c_void_p(f)):
+            trouves.append(f)
+        return 1
+
+    def fenetre(f, _):
+        if lire(f, u.GetClassNameW) == "TWizardForm":
+            u.EnumChildWindows(ctypes.c_void_p(f), rappel, None)
+        return 1
+
+    rappel, toutes = genre(enfant), genre(fenetre)
+    u.EnumWindows(toutes, None)
+    for f in trouves[:1]:
+        u.PostMessageW(ctypes.c_void_p(f), 0xF5, None, None)
+    return bool(trouves)
 
 
 def demarrage():
@@ -90,14 +114,14 @@ def parcours_normal():
     setup = subprocess.Popen([str(SETUP)])
     time.sleep(8)
     photo("1-installation")
-    touches("%i")
-    verifier("installation finie", attendre(lambda: (APP / "unins000.exe").exists(), 180))
+    verifier("bouton Installer", attendre(lambda: cliquer("Installer"), 20))
+    verifier("installation finie", attendre(lambda: (APP / "unins000.exe").exists(), 90))
     regles = attendre(lambda: ps("(Get-NetFirewallRule -DisplayName 'HOME PC' -EA SilentlyContinue | Measure-Object).Count") == "2", 90)
     verifier("pare-feu ouvert pour les deux Python", regles)
     print(ps("Get-NetFirewallRule -DisplayName 'HOME PC' | Format-Table Profile,Action,Direction -Auto; Get-NetConnectionProfile | Format-Table Name,NetworkCategory"))
     time.sleep(6)
     photo("2-fin")
-    touches("%t")
+    verifier("bouton Terminer", attendre(lambda: cliquer("Terminer"), 60))
     e = attendre(lambda: api("etat"))
     verifier("HOME PC s'ouvre après l'installation", e, e and f"version {e['version']}")
     setup.wait(60)
@@ -153,12 +177,12 @@ def reprise_du_zip():
     s.write_text(s.read_text("utf-8").replace("VERSION = 24", "VERSION = 23"), "utf-8")
     subprocess.Popen([str(ancien / "python/python.exe"), "-E", "-s", "-B", "-X", "utf8", str(ancien / "lancer.py"), "--discret"], cwd=ancien, creationflags=0x08000000)
     verifier("ancien lancé", attendre(lambda: api("etat")))
-    api("lier", {"code": api("pc")["code"], "nom": "Mon iPhone"})
+    print(api("lier", {"code": api("pc")["code"], "nom": "Mon iPhone"}).keys(), api("pc")["appareils"])
     api("pc/demarrage", {"actif": True, "accueil": True})
     verifier("installation", silencieux() == 0)
     verifier("nouveau lancé", (lancer(APP, "--application", "--reglages") or {}).get("version") == 24)
     pc = api("pc")
-    verifier("appareil repris", [a["nom"] for a in pc["appareils"]] == ["Mon iPhone"], f"{pc['appareils']} {(APP / 'donnees/journal.txt').read_text('utf-8', 'replace')} {[str(f) for f in ancien.glob('donnees/*')]}")
+    verifier("appareil repris", [a["nom"] for a in pc["appareils"]] == ["Mon iPhone"], f"{(APP / 'donnees/appareils.json').read_text('utf-8')} {(ancien / 'donnees/appareils.json').read_text('utf-8')}")
     verifier("démarrage déplacé vers la nouvelle installation", str(APP) in demarrage() and "--accueil" in demarrage(), demarrage())
     verifier("désinstallé", retirer())
     shutil.rmtree(APP, ignore_errors=True)
