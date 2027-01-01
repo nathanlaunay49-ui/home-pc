@@ -5,7 +5,7 @@
 window.HP = window.HP || {};
 (() => {
   const TELE = document.body.classList.contains('tele'); /* grand écran branché au secteur */
-  /* lumiere : halo, coeur : réacteur central, rotation : vitesse des anneaux, pulsation : ondes, recherche : traits qui convergent */
+  /* lumiere : membranes et éclats, coeur : centre et filaments, rotation : vitesse, pulsation : respiration, recherche : éclats qui se resserrent */
   const ETATS = {
     repos:     { nom: 'En veille',   lumiere: 0.80, coeur: 0.75, rotation: 0.16, pulsation: 0.06, recherche: 0 },
     ecoute:    { nom: 'À l’écoute',  lumiere: 1.05, coeur: 0.90, rotation: 0.30, pulsation: 0.45, recherche: 0 },
@@ -14,131 +14,130 @@ window.HP = window.HP || {};
     parole:    { nom: 'ULTRON parle', lumiere: 1.10, coeur: 1.00, rotation: 0.40, pulsation: 0.06, recherche: 0 },
   };
 
-  const SOMMETS = `#version 300 es
-in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
-
-  const DESSIN = `#version 300 es
+  /* Un même bruit pour les trois dessins. */
+  const BRUIT = `
+float hasard(vec3 p){ p = fract(p*.3183099+.1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float bruit(vec3 x){
+  vec3 i = floor(x), f = fract(x); f = f*f*f*(f*(f*6.-15.)+10.);
+  return mix(mix(mix(hasard(i),hasard(i+vec3(1,0,0)),f.x), mix(hasard(i+vec3(0,1,0)),hasard(i+vec3(1,1,0)),f.x), f.y),
+             mix(mix(hasard(i+vec3(0,0,1)),hasard(i+vec3(1,0,1)),f.x), mix(hasard(i+vec3(0,1,1)),hasard(i+vec3(1,1,1)),f.x), f.y), f.z);
+}`;
+  const COMMUN = `#version 300 es
 precision highp float;
-out vec4 sortie;
-uniform vec2 taille;
-uniform float temps, angle, lumiere, coeur, pulsation, voix, recherche, eclat, alerte;
+uniform float temps, angle, lumiere, coeur, pulsation, voix, recherche, eclat;
 uniform float bandes[32]; // force du son, de la plus récente (en haut) à la plus ancienne (en bas)
-const float R = .60, TAU = 6.2831853;
+vec3 tourner(vec3 v, float a){ float c = cos(a), s = sin(a); v = vec3(c*v.x+s*v.z, v.y, c*v.z-s*v.x); c = .940; s = .342; return vec3(v.x, c*v.y-s*v.z, s*v.y+c*v.z); }
+vec4 projeter(vec3 p){ float w = 1. - p.z*.24; return vec4(p.xy*.70, -p.z*.3*w, w); }
+float onde(float r){ return eclat < 1. ? exp(-pow((r - .1 - (1.-pow(1.-eclat, 2.2))*1.4)*9., 2.))*(1.-eclat) : 0.; } // résultat d'une commande
+`;
 
-float bruit(vec3 p){ // bruit de valeur, léger
-  vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-  #define H(o) fract(sin(dot(i+o, vec3(127.1,311.7,74.7)))*43758.5453)
-  return mix(mix(mix(H(vec3(0,0,0)),H(vec3(1,0,0)),f.x), mix(H(vec3(0,1,0)),H(vec3(1,1,0)),f.x), f.y),
-             mix(mix(H(vec3(0,0,1)),H(vec3(1,0,1)),f.x), mix(H(vec3(0,1,1)),H(vec3(1,1,1)),f.x), f.y), f.z);
+  /* Les membranes : des voiles froissés, brillants là où on les voit par la tranche. */
+  const VOILE_S = COMMUN + BRUIT + `
+in vec2 a; uniform vec4 couche; // rayon, froissement, graine, sens
+out vec3 dir, pos, nor;
+vec3 forme(vec3 d){
+  vec3 q = d*1.55 + couche.z + vec3(0., temps*.05, temps*.035);
+  float plis = 1. - abs(bruit(q*1.7 + bruit(q)*1.4)*2. - 1.);
+  float r = couche.x*(1. + couche.y*((bruit(q) - .5)*1.15 + plis*plis*.42 - .16 + (bruit(q*4.1) - .5)*.20));
+  r *= 1. + bandes[int(clamp((1.-d.y)*15.9, 0., 31.))]*.13 + pulsation*.035*sin(temps*3.2 - d.y*3.);
+  return d*r;
 }
-float filaments(vec3 s){
-  float n = bruit(s*3.2 + temps*.12)*.65 + bruit(s*7. - temps*.18)*.35;
-  return pow(1. - abs(n*2. - 1.), 9.);
-}
-vec3 tourneY(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(c*v.x+s*v.z, v.y, c*v.z-s*v.x); }
-
-// Anneau incliné : intersection du regard avec le plan de l'anneau, donc vraie perspective devant/derrière.
-float anneau(vec2 p, vec3 n, float rayon, float large, float segments, float plein, float phase){
-  float z = -(n.x*p.x + n.y*p.y)/n.z;
-  vec3 q = vec3(p, z);
-  float r = length(q), fin = fwidth(r)*1.2 + .0015;
-  vec3 u = normalize(cross(n, vec3(0.,1.,.01))), v = cross(n, u);
-  float a = atan(dot(q,v), dot(q,u))/TAU + phase;
-  float trait = smoothstep(large+fin, large, abs(r-rayon));
-  float bout = abs(fract(a*segments)-.5)*2.;
-  float t = trait * smoothstep(plein+.03, plein-.03, bout);
-  float cache = (z < 0. && length(p) < R) ? .16 : 1.;
-  return t * cache * mix(.35, 1.15, z/rayon*.5+.5);
-}
-
 void main(){
-  vec2 p = (gl_FragCoord.xy*2. - taille)/min(taille.x, taille.y)*1.10;
-  float d = length(p), a = atan(p.y, p.x);
-  float bat = 1. + pulsation*.28*sin(temps*4.6) + voix*.5;
-  vec3 profond = vec3(.01,.10,.42), bleu = vec3(.04,.42,1.), cyan = vec3(.30,.80,1.), blanc = vec3(.88,.97,1.);
-  vec3 c = vec3(0.); float dedans = smoothstep(R+fwidth(d), R-fwidth(d), d);
+  float th = a.y*3.14159, ph = a.x*6.28318;
+  vec3 d = vec3(sin(th)*cos(ph), cos(th), sin(th)*sin(ph));
+  vec3 u = normalize(cross(d, abs(d.y) > .9 ? vec3(1,0,0) : vec3(0,1,0))), v = cross(d, u);
+  vec3 p = forme(d), pu = forme(normalize(d + u*.02)), pv = forme(normalize(d + v*.02));
+  float t = angle*couche.w;
+  dir = d; pos = tourner(p, t); nor = tourner(normalize(cross(pu-p, pv-p)), t);
+  gl_Position = projeter(pos);
+}`;
+  const VOILE_F = COMMUN + BRUIT + `
+in vec3 dir, pos, nor; out vec4 sortie; uniform vec4 couche;
+void main(){
+  vec3 n = normalize(nor), regard = normalize(vec3(0.,0.,4.1) - pos);
+  float face = abs(dot(n, regard)), tranche = 1. - face;
+  float trou = bruit(dir*2.3 + couche.z*3. + temps*.03) - .30; // le voile est déchiré par endroits
+  if (trou < 0.) discard;
+  float ourlet = smoothstep(.035, .0, trou);
+  float veines = pow(1. - abs(bruit(dir*7. + couche.z + bruit(dir*3.)*2.)*2. - 1.), 16.);
+  float stries = pow(.5 + .5*sin(atan(dir.z, dir.x)*150. + bruit(dir*5.)*9.), 5.) * smoothstep(.55, .75, bruit(dir*2.9 - couche.z));
+  float v = .030 + pow(tranche, 2.2)*.20 + pow(tranche, 7.)*.95 + ourlet*(.16 + .5*tranche) + veines*.11 + stries*.13*(.3+tranche);
+  v *= (pos.z < 0. ? .50 : 1.) * lumiere * (1. + voix*.5) + onde(length(pos))*2.;
+  vec3 c = mix(vec3(.01,.17,.44), vec3(.08,.68,.82), smoothstep(.02, .38, v));
+  c = mix(c, vec3(.72,.97,1.), smoothstep(.40, 1.15, v));
+  sortie = vec4(c*v, 1.);
+}`;
 
-  // Halo extérieur
-  c += bleu * exp(-max(d-R,0.)*6.) * .42 * lumiere * bat * (1.-dedans*.75);
-
-  // Volume de la sphère : fond sombre, bord lumineux, filaments d'énergie devant et derrière
-  if (dedans > 0.) {
-    vec3 fond = c;
-    float nz = sqrt(max(1. - d*d/(R*R), 0.));
-    vec3 s = vec3(p/R, nz), dos = vec3(p/R, -nz);
-    float bord = pow(1.-nz, 2.4);
-    c += profond * (.35 + .55*nz) * lumiere;
-    c += mix(bleu, cyan, bord) * bord * 1.25 * lumiere;
-    c += bleu * filaments(tourneY(dos, angle*.5)) * .30 * lumiere;
-    c += cyan * filaments(tourneY(s, angle*.6)) * .42 * lumiere * (.35+bord);
-    c += blanc * pow(max(dot(s, normalize(vec3(-.5,.65,.6))), 0.), 26.) * .22; // reflet
-    c = mix(fond, c, dedans);
+  /* Les traits : filaments qui partent du cœur, et nuages d'éclats autour. */
+  const TRAIT_S = COMMUN + `
+in vec2 a; in vec3 debut, fin; in vec4 genre; // épaisseur, force, graine, distance au cœur (ou -1 pour un éclat)
+uniform float largeur; out vec2 uv; out float force, chaud;
+vec3 bouger(vec3 p){
+  float l = length(p);
+  if (genre.w < 0.) { // éclats : dérive lente, resserrés pendant la réflexion
+    p *= 1. + .018*sin(temps*.7 + genre.z*40.) - recherche*.16*(.5+.5*sin(temps*2.6 + genre.z*6.3)) + voix*.06;
+    return tourner(p, angle*.55);
   }
-
-  // Réacteur central
-  vec2 k = p + vec2(sin(temps*.4), cos(temps*.33))*.008;
-  float rc = length(k), ac = atan(k.y, k.x), f = fwidth(rc)*1.2;
-  float onde = voix*.009*sin(ac*9.+temps*7.);
-  float r1 = rc + onde;
-  c += blanc * smoothstep(.12+f, .07, r1) * 2.6 * coeur * bat;
-  c += cyan * exp(-rc*rc*22.) * 1.15 * coeur * bat;
-  c += cyan * smoothstep(.006+f, .004, abs(r1-.165)) * .9 * coeur;
-  float seg = abs(fract((ac/TAU + angle*.03)*10.)-.5)*2.;
-  float bobine = smoothstep(.215-f,.215,r1)*smoothstep(.315+f,.315,r1)*smoothstep(.74,.70,seg);
-  c += mix(bleu, blanc, .35 + .4*smoothstep(.315,.215,r1)) * bobine * 1.15 * coeur * bat;
-  c += cyan * smoothstep(.005+f, .003, abs(r1-.355)) * .75 * coeur;
-  float cran = abs(fract((ac/TAU - angle*.05)*60.)-.5)*2.;
-  c += bleu * smoothstep(.39-f,.39,rc)*smoothstep(.42+f,.42,rc)*smoothstep(.35,.25,cran) * .8 * lumiere;
-
-  // Anneaux holographiques
-  float o = angle*.22;
-  vec3 n1 = normalize(vec3(.22*sin(o), .93, .36+.06*cos(o)));
-  vec3 n2 = normalize(vec3(.72, .42*cos(o*.8), .50));
-  vec3 n3 = normalize(vec3(-.66, .50+.12*sin(o), .52));
-  c += cyan * anneau(p, n1, .86, .011, 3., .86, angle*.10) * 1.05 * lumiere;
-  c += bleu * anneau(p, n1, .92, .022, 48., .42, -angle*.06) * .85 * lumiere;
-  c += cyan * anneau(p, n2, .76, .006, 2., .80, -angle*.13) * .95 * lumiere;
-  c += cyan * anneau(p, n3, 1.00, .005, 4., .70, angle*.09) * .75 * lumiere;
-  c += blanc * anneau(p, n3, 1.00, .013, 4., .05, angle*.09) * 1.1 * lumiere;
-
-  // Ondes : écoute et voix
-  float force = max(pulsation-.1, 0.) + voix*.9;
-  for (float i = 0.; i < 2.; i++) {
-    float e = fract(temps*.55 + i*.5), ro = R + e*.55;
-    c += cyan * smoothstep(.012, 0., abs(d-ro)) * (1.-e)*(1.-e) * .55 * force;
+  p += l*.075*vec3(sin(temps*.50 + p.y*4. + genre.z*9.), sin(temps*.43 + p.z*4. + genre.z*7.), sin(temps*.37 + p.x*4.));
+  return tourner(p*(1. + voix*.07), angle*.8);
+}
+void main(){
+  vec3 A = bouger(debut), B = bouger(fin);
+  vec4 pa = projeter(A), pb = projeter(B);
+  vec2 x = pa.xy/pa.w, y = pb.xy/pb.w, d = y - x; d = d/max(length(d), 1e-5);
+  float e = max(genre.x*(.8 + .5*A.z), largeur), vrai = genre.x*(.8 + .5*A.z)/e; // jamais plus fin qu'un point de l'écran
+  vec2 p = mix(x, y, a.x) + vec2(-d.y, d.x)*a.y*e + d*(a.x*2.-1.)*e*.5;
+  uv = a;
+  vec3 m = mix(A, B, a.x);
+  if (genre.w < 0.) {
+    float scintille = .45 + .55*sin(temps*(.8 + genre.z*1.9) + genre.z*60.);
+    force = genre.y*(.35 + scintille*scintille*.9)*(.55 + .5*smoothstep(-1., 1., m.z))*lumiere*(1. + recherche*.6);
+    chaud = genre.y*.30;
+  } else {
+    float sens = recherche > .5 ? 1. : -1., s = fract(genre.w*.9 + sens*temps*(.22 + recherche*.5) + genre.z);
+    force = genre.y*(.42 + 1.5*pow(s, 14.) + voix*.9)*(1.05 - genre.w*.62)*mix(1., coeur, .7);
+    chaud = .85 - genre.w*.75 + pow(s, 14.)*.5;
   }
+  force = (force + onde(length(m))*.9*genre.y)*vrai;
+  gl_Position = vec4(p, 0., 1.);
+}`;
+  const TRAIT_F = `#version 300 es
+precision highp float;
+in vec2 uv; in float force, chaud; out vec4 sortie;
+void main(){
+  float t = exp(-uv.y*uv.y*4.5) - .011;
+  sortie = vec4(mix(mix(vec3(.03,.48,.78), vec3(.20,.92,.88), clamp(chaud*1.6, 0., 1.)), vec3(.93,.98,1.), clamp(chaud*1.5-.55, 0., 1.))*force*t, 1.);
+}`;
 
-  // Couronne du son : la voix naît en haut et descend des deux côtés
-  float tour = abs(atan(p.x, p.y))/(TAU*.5)*32., creux = abs(fract(tour)-.5)*2.;
-  float b = bandes[int(min(tour, 31.))], pied = R+.028, fd = fwidth(d);
-  c += mix(cyan, blanc, b*.6) * smoothstep(pied-fd, pied, d) * smoothstep(pied+.012+b*.26+fd, pied+.012+b*.26, d)
-     * smoothstep(.54, .40, creux) * smoothstep(.015, .10, b) * 1.7;
-
-  // Réflexion : des traits de lumière convergent vers la sphère
-  if (recherche > .01) {
-    float part = a/TAU*22., num = floor(part), hasard = fract(sin(num*78.233)*43758.5453);
-    float e = 1. - fract(temps*(.55+.5*hasard) + hasard), ro = R + .03 + e*.42;
-    c += mix(cyan, blanc, 1.-e) * smoothstep(.055*(.4+e), 0., abs(d-ro)) * smoothstep(.16, .04, abs(fract(part)-.5))
-       * (1.-e) * smoothstep(0., .12, 1.-e) * 1.5 * recherche;
-    c += cyan * smoothstep(.010, .002, abs(d-.47)) * pow(fract(a/TAU + temps*.8), 5.) * .9 * recherche * dedans;
-  }
-
-  // Résultat d'une commande : une seule onde franche, ambre si elle a échoué
-  if (eclat < 1.) {
-    float ro = .12 + (1.-pow(1.-eclat, 2.2))*1.0, reste = 1.-eclat;
-    c += blanc * smoothstep(.035*reste+.006, 0., abs(d-ro)) * reste * 1.6;
-    c += cyan * exp(-abs(d-ro)*16.) * reste * reste * .8;
-  }
-  c = mix(c, vec3(1.25,.62,.14) * dot(c, vec3(.25,.4,.35)) * 1.5, alerte);
-
-  c *= smoothstep(1.10, .95, d);
-  c = 1. - exp(-c*1.35);
-  float alpha = clamp(max(max(c.r,c.g),c.b) + dedans*.55, 0., 1.);
-  sortie = vec4(c, alpha);
+  const PLEIN_S = `#version 300 es
+in vec2 a; out vec2 uv; void main(){ uv = a*.5+.5; gl_Position = vec4(a, 0., 1.); }`;
+  const FLOU_F = `#version 300 es
+precision highp float;
+in vec2 uv; out vec4 sortie; uniform sampler2D image; uniform vec2 pas;
+void main(){
+  vec3 c = texture(image, uv).rgb*.227;
+  c += (texture(image, uv+pas*1.385).rgb + texture(image, uv-pas*1.385).rgb)*.316;
+  c += (texture(image, uv+pas*3.231).rgb + texture(image, uv-pas*3.231).rgb)*.070;
+  sortie = vec4(c, 1.);
+}`;
+  const FINAL_F = COMMUN + `
+in vec2 uv; out vec4 sortie; uniform sampler2D image, lueur, large; uniform float alerte;
+void main(){
+  vec2 p = uv*2. - 1.; float d = length(p);
+  vec3 c = texture(image, uv).rgb + texture(lueur, uv).rgb*.75 + texture(large, uv).rgb*.85;
+  float bat = 1. + pulsation*.3*sin(temps*4.6) + voix*.6, k = coeur*bat;
+  c += vec3(.90,.98,1.)*exp(-d*d*900.)*1.5*k + vec3(.50,.90,1.)*exp(-d*d*130.)*.62*k + vec3(.05,.45,.85)*exp(-d*d*16.)*.34*k;
+  c += vec3(.01,.13,.40)*exp(-d*d*3.2)*.55*lumiere;
+  float a = atan(p.y, p.x); // rayons très fins autour du cœur
+  c += vec3(.55,.92,1.)*pow(.5+.5*sin(a*13.+sin(a*5.+temps*.3)*3.), 9.)*exp(-d*11.)*.38*k;
+  c = mix(c, vec3(1.35,.52,.07)*dot(c, vec3(.25,.4,.35))*1.3, smoothstep(0., .55, alerte));
+  c *= smoothstep(1., .86, d);
+  c = 1. - exp(-c*1.45);
+  sortie = vec4(c, clamp(max(max(c.r, c.g), c.b)*.85, 0., 1.));
 }`;
 
   const cible = { ...ETATS.repos }, reel = { ...ETATS.repos };
-  let nom = 'repos', angle = 0.8, temps = 3, voix = 0, avant = 0, toile, gl, u;
+  let nom = 'repos', angle = 0.8, temps = 3, voix = 0, avant = 0, toile, gl;
   let eclat = 1, alerte = 0, presence = 1, qualite = 1, lentes = 0;
   const bandes = new Float32Array(32);
   let pasBande = 0;
@@ -160,27 +159,142 @@ void main(){
   };
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
 
+  /* Toujours la même forme d'un appareil à l'autre : le hasard part du même nombre. */
+  const fabriquer = () => {
+    let g = 20270101;
+    const h = () => { g = (g + 0x6D2B79F5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const cloche = () => (h() + h() + h() - 1.5) * 0.9;
+    const unir = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
+    const auHasard = () => unir([cloche(), cloche(), cloche()]);
+    const traits = [];
+    /* Filaments : des marches irrégulières vers l'extérieur, qui se divisent. */
+    const pousser = (p, d, rayon, epais, force, graine, niveau) => {
+      while (Math.hypot(...p) < rayon) {
+        const pas = 0.028 + h() * 0.03;
+        d = unir(d.map((x, i) => x + cloche() * 0.42 + p[i] * 0.10));
+        const q = p.map((x, i) => x + d[i] * pas);
+        traits.push(...p, ...q, epais, force, graine, Math.hypot(...p));
+        p = q; epais *= 0.965; force *= 0.985;
+        if (niveau < 3 && h() < 0.085) pousser(p, unir(d.map((x) => x + cloche() * 1.3)), rayon * (0.75 + h() * 0.3), epais * 0.65, force * 0.7, graine + h() * 0.2, niveau + 1);
+      }
+    };
+    for (let i = 0; i < (TELE ? 58 : 40); i++) {
+      const gros = i < 7;
+      pousser([0, 0, 0], auHasard(), gros ? 0.84 : 0.35 + h() * 0.5, gros ? 0.0105 : 0.0036, gros ? 1.35 : 0.55, h(), gros ? 0 : 1);
+    }
+    /* Éclats : des nuages inégaux sur une coquille, orientés comme dans un courant. */
+    const nuages = Array.from({ length: 11 }, () => ({ c: auHasard(), large: 0.16 + h() * 0.26, axe: auHasard(), r: 1.06 + h() * 0.16 }));
+    for (let i = 0; i < (TELE ? 4600 : 2200); i++) {
+      const n = nuages[Math.floor(h() ** 1.3 * nuages.length)], seul = h() < 0.13;
+      const d = seul ? auHasard() : unir(n.c.map((x) => x + cloche() * n.large * 2));
+      const r = seul ? 0.45 + h() * 0.72 : n.r + cloche() * 0.10;
+      const [a, b, c] = d, [x, y, z] = n.axe.map((v) => v + cloche() * 0.7);
+      const t = unir([b * z - c * y, c * x - a * z, a * y - b * x]), l = seul ? 0.005 : 0.007 + h() ** 3 * 0.05;
+      const p = d.map((v) => v * r);
+      traits.push(...p, ...p.map((v, k) => v + t[k] * l), 0.0024 + h() * 0.0032, 0.45 + h() ** 2 * 1.9, h(), -1);
+    }
+    return new Float32Array(traits);
+  };
+  const VOILES = [[0.74, 0.50, 3.1, 0.50], [0.64, 0.56, 11.7, -0.35], [0.80, 0.42, 23.4, 0.28]];
+  const PLI = [112, 64];
+
+  let dessins, cadres, lisse, cadre = 0, indices, combien;
   const preparer = () => {
     gl = toile.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
     if (!gl) return false;
-    const prog = gl.createProgram();
-    for (const [type, code] of [[gl.VERTEX_SHADER, SOMMETS], [gl.FRAGMENT_SHADER, DESSIN]]) {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, code); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return false; }
-      gl.attachShader(prog, s);
+    const programme = (...codes) => {
+      const p = gl.createProgram();
+      codes.forEach((code, i) => {
+        const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER);
+        gl.shaderSource(s, code); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(s));
+        gl.attachShader(p, s);
+      });
+      ['a', 'debut', 'fin', 'genre'].forEach((n, i) => gl.bindAttribLocation(p, i, n));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+      const u = {};
+      for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n.replace('[0]', '')] = gl.getUniformLocation(p, n); }
+      return { p, u };
+    };
+    dessins = { voile: programme(VOILE_S, VOILE_F), trait: programme(TRAIT_S, TRAIT_F), flou: programme(PLEIN_S, FLOU_F), final: programme(PLEIN_S, FINAL_F) };
+    if (Object.values(dessins).some((d) => !d)) return false;
+    const tampon = (donnees, genre = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(genre, b); gl.bufferData(genre, donnees, gl.STATIC_DRAW); return b; };
+    const forme = (d, points) => { d.forme = gl.createVertexArray(); gl.bindVertexArray(d.forme); tampon(new Float32Array(points)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); };
+    const [lx, ly] = PLI, grille = [], faces = [];
+    for (let j = 0; j <= ly; j++) for (let i = 0; i <= lx; i++) {
+      grille.push(i / lx, j / ly);
+      if (i < lx && j < ly) { const k = j * (lx + 1) + i; faces.push(k, k + 1, k + lx + 1, k + 1, k + lx + 2, k + lx + 1); }
     }
-    gl.bindAttribLocation(prog, 0, 'a');
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    u = Object.fromEntries(['taille', 'temps', 'angle', 'lumiere', 'coeur', 'pulsation', 'voix', 'recherche', 'eclat', 'alerte', 'bandes']
-      .map((x) => [x, gl.getUniformLocation(prog, x)]));
+    forme(dessins.voile, grille);
+    tampon(new Uint16Array(faces), gl.ELEMENT_ARRAY_BUFFER);
+    indices = faces.length;
+    forme(dessins.trait, [0, -1, 1, -1, 0, 1, 1, 1]);
+    const traits = fabriquer();
+    tampon(traits);
+    combien = traits.length / 10;
+    [[1, 3, 0], [2, 3, 12], [3, 4, 24]].forEach(([n, taille, ou]) => { gl.enableVertexAttribArray(n); gl.vertexAttribPointer(n, taille, gl.FLOAT, false, 40, ou); gl.vertexAttribDivisor(n, 1); });
+    forme(dessins.flou, [-1, -1, 3, -1, -1, 3]);
+    dessins.final.forme = dessins.flou.forme;
+    cadres = lisse = null; cadre = 0;
     return true;
+  };
+
+  /* Images intermédiaires : le dessin, puis deux lueurs de plus en plus floues. */
+  const cadrer = (cote) => {
+    for (const c of cadres || []) { gl.deleteTexture(c.t); gl.deleteFramebuffer(c.f); }
+    cadres = [1, 4, 4, 12, 12].map((n) => {
+      const t = gl.createTexture(), f = gl.createFramebuffer(), c = Math.max(8, Math.round(cote / n));
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, c, c, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      return { t, f, c };
+    });
+    /* Le dessin passe d'abord par une image lissée : sans elle, le bord des membranes crénelle. */
+    if (lisse) { gl.deleteRenderbuffer(lisse.r); gl.deleteFramebuffer(lisse.f); }
+    lisse = { r: gl.createRenderbuffer(), f: gl.createFramebuffer(), c: cadres[0].c };
+    gl.bindRenderbuffer(gl.RENDERBUFFER, lisse.r);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), gl.RGBA8, lisse.c, lisse.c);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, lisse.f);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, lisse.r);
+    cadre = cote;
+  };
+
+  const peindre = (cote, valeurs) => {
+    if (gl.isContextLost()) return;
+    if (cadre !== cote) cadrer(cote);
+    const prendre = (d) => {
+      gl.useProgram(d.p); gl.bindVertexArray(d.forme);
+      for (const [n, v] of Object.entries(valeurs)) if (d.u[n]) { if (n === 'bandes') gl.uniform1fv(d.u[n], v); else gl.uniform1f(d.u[n], v); }
+      return d.u;
+    };
+    const vers = (c) => { gl.bindFramebuffer(gl.FRAMEBUFFER, c ? c.f : null); gl.viewport(0, 0, c ? c.c : cote, c ? c.c : cote); };
+    const lire = (n, c) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, c.t); };
+    vers(lisse);
+    gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    let u = prendre(dessins.voile);
+    for (const v of VOILES) { gl.uniform4f(u.couche, ...v); gl.drawElements(gl.TRIANGLES, indices, gl.UNSIGNED_SHORT, 0); }
+    u = prendre(dessins.trait);
+    gl.uniform1f(u.largeur, 2.2 / cote);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, combien);
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, lisse.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, cadres[0].f);
+    gl.blitFramebuffer(0, 0, cote, cote, 0, 0, cote, cote, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]);
+    u = prendre(dessins.flou);
+    gl.uniform1i(u.image, 0);
+    for (const [de, a, x, y] of [[0, 1, 1, 0], [1, 2, 0, 1], [2, 3, 1, 0], [3, 4, 0, 1]]) {
+      vers(cadres[a]); lire(0, cadres[de]);
+      gl.uniform2f(u.pas, x / cadres[a].c, y / cadres[a].c);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    vers(null);
+    u = prendre(dessins.final);
+    [['image', 0], ['lueur', 2], ['large', 4]].forEach(([n, c], i) => { lire(i, cadres[c]); gl.uniform1i(u[n], i); });
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
   let touche = 0;
@@ -218,20 +332,11 @@ void main(){
 
     const cote = Math.min(TELE ? 1080 : 720, (toile.clientWidth * Math.min(devicePixelRatio || 1, 2)) * qualite | 0);
     if (toile.width !== cote) { toile.width = toile.height = cote; }
-    gl.viewport(0, 0, cote, cote);
-    gl.uniform2f(u.taille, cote, cote);
-    gl.uniform1f(u.temps, temps);
-    gl.uniform1f(u.angle, angle);
-    gl.uniform1f(u.lumiere, reel.lumiere * presence);
-    gl.uniform1f(u.coeur, reel.coeur * presence);
-    gl.uniform1f(u.pulsation, reel.pulsation * (calme.matches ? 0.3 : 1));
     const vif = calme.matches ? 0.3 : 1;
-    gl.uniform1f(u.voix, voix * vif);
-    gl.uniform1f(u.recherche, reel.recherche * vif);
-    gl.uniform1f(u.eclat, calme.matches ? 1 : eclat);
-    gl.uniform1f(u.alerte, Math.min(1, alerte));
-    gl.uniform1fv(u.bandes, calme.matches ? bandes.map((v) => v * 0.3) : bandes);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    peindre(cote, {
+      temps, angle, lumiere: reel.lumiere * presence, coeur: reel.coeur * presence, pulsation: reel.pulsation * vif, voix: voix * vif,
+      recherche: reel.recherche * vif, eclat: calme.matches ? 1 : eclat, alerte: Math.min(1, alerte), bandes: calme.matches ? bandes.map((v) => v * 0.3) : bandes,
+    });
   };
 
   HP.sphere = {
