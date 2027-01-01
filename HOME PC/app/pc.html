@@ -37,7 +37,7 @@
     <h3>Appareils reliés</h3>
     <ul class="liste" id="appareils"></ul>
     <div class="ligne">
-      <a class="bouton plein" href="index.html">Ouvrir le tableau de bord ici</a>
+      <a class="bouton plein" id="tele" href="tele.html">Afficher l’écran de la télé</a>
       <button type="button" class="bouton discret" id="arreter">Arrêter HOME PC</button>
     </div>
     <details>
@@ -66,8 +66,8 @@
     <section>
       <h3>Démarrage</h3>
       <label class="bascule"><span>Lancer HOME PC quand j’ouvre ma session Windows</span><input type="checkbox" role="switch" id="demarrage" disabled></label>
-      <label class="bascule"><span>Afficher l’accueil en plein écran</span><input type="checkbox" role="switch" id="plein" disabled></label>
-      <p class="texte" id="aide-demarrage">Sur le PC, F11 quitte le plein écran et Alt + F4 ferme l’accueil. HOME PC continue de répondre au téléphone. Pour revenir ici, double-cliquez sur « Lancer HOME PC ». Avant de supprimer le dossier, désactivez le lancement et arrêtez HOME PC.</p>
+      <label class="bascule"><span>Afficher l’écran de la télé en plein écran</span><input type="checkbox" role="switch" id="plein" disabled></label>
+      <p class="texte" id="aide-demarrage">Sur le PC, F11 quitte le plein écran et Alt + F4 ferme l’écran de la télé. HOME PC continue de répondre au téléphone. Pour revenir ici, double-cliquez sur « Lancer HOME PC ». Avant de supprimer le dossier, désactivez le lancement et arrêtez HOME PC.</p>
     </section>
     <section>
       <h3>Allumage à distance</h3>
@@ -86,7 +86,7 @@
     </section>
     <section>
       <h3>Conversation libre, facultative</h3>
-      <p class="texte">Les commandes marchent sans cela. Pour poser toutes sortes de questions, ULTRON a besoin d’un modèle de conversation.</p>
+      <p class="texte">Les commandes marchent sans cela. Pour poser toutes sortes de questions, SEVEN a besoin d’un modèle de conversation.</p>
       <div class="champ"><span id="nom-choix">Modèle</span>
         <select id="genre" aria-labelledby="nom-choix">
           <option value="aucun">Aucun</option>

@@ -1,4 +1,4 @@
-"""Voix d'ULTRON fabriquée par le PC, au choix. La voix du téléphone reste disponible sans rien installer.
+"""Voix de SEVEN fabriquée par le PC, au choix. La voix du téléphone reste disponible sans rien installer.
 
 Deux familles, téléchargées une fois à la demande :
 - Supertonic 3 (Supertone, licence OpenRAIL-M) : voix naturelles, auxquelles on ajoute un corps de métal ;
@@ -17,8 +17,8 @@ from paquets import Muette, Paquet
 
 # nom, description, famille, locuteur, hauteur (1 = naturelle), effet
 VOIX = {
-    "ultron5": ("ULTRON", "la B5, sombre et menaçante, sans écho", "supertonic", 7, 0.84, "sombre"),
-    "ultron2": ("ULTRON 2", "la B2, éraillée et moins grave", "supertonic", 7, 0.90, "eraille"),
+    "ultron5": ("SEVEN", "la B5, sombre et menaçante, sans écho", "supertonic", 7, 0.84, "sombre"),
+    "ultron2": ("SEVEN 2", "la B2, éraillée et moins grave", "supertonic", 7, 0.90, "eraille"),
     "ultimatum": ("Ultimatum", "essai 6, profonde, métal et robot", "supertonic", 6, 1.0, "robot"),
     "souverain": ("Souverain", "essai 5, profonde, métal léger", "supertonic", 6, 1.0, "acier"),
     "commandant": ("Commandant", "essai 7, autoritaire, métal et robot", "supertonic", 7, 1.0, "robot"),

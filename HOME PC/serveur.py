@@ -1,6 +1,6 @@
 """Serveur de HOME PC : montre l'application au téléphone, relie les appareils, ouvre les sites.
 
-Les raccourcis et ULTRON n'utilisent que les actions de la liste ACTIONS.
+Les raccourcis et SEVEN n'utilisent que les actions de la liste ACTIONS.
 La souris et le clavier passent par un canal à part, voir entrees.py.
 Écoute : oreille.py. Conversation facultative : cerveau.py. Connexion chiffrée : certificats.py.
 """
@@ -40,7 +40,7 @@ import voix
 ICI = pathlib.Path(__file__).resolve().parent
 APP = ICI / "app"
 APPAREILS = ICI / "donnees" / "appareils.json"
-VERSION = 17
+VERSION = 18
 PORT = 8080
 PORT_SUR = 8443  # le même serveur, chiffré : obligatoire pour le micro
 DUREE_CODE = 600  # un code de liaison vit dix minutes
@@ -506,6 +506,12 @@ class Page(http.server.SimpleHTTPRequestHandler):
     empreintes = {}
 
     def send_head(self):
+        if self.sur_ce_pc and self.headers.get("Host", "").rsplit(":", 1)[0] in ("localhost", "127.0.0.1") and urllib.parse.urlsplit(self.path).path in ("/", "/index.html"):
+            self.send_response(302)  # l'écran du PC montre seulement l'heure et la sphère ; l'application est pour le téléphone
+            self.send_header("Location", "/tele.html")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
         """Compare le contenu des pages, pas leur date : après une mise à jour ou un retour en arrière, une date peut tromper le téléphone."""
         chemin = pathlib.Path(self.translate_path(self.path))
         if chemin.is_dir():
@@ -922,7 +928,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
         essai("Écoute", lambda: s.oreille.etat()["etat"])
         essai("Voix", lambda: ", ".join(f"{n} {f.etat()['etat']}" for n, f in s.parole.familles.items()))
         if s.parole.famille("ultron5").installee:
-            essai("Voix ULTRON", lambda: f"oui, {len(s.parole.dire('Bonjour.', 'ultron5')) // 1024} Ko")
+            essai("Voix SEVEN", lambda: f"oui, {len(s.parole.dire('Bonjour.', 'ultron5')) // 1024} Ko")
         essai("Mise à jour", lambda: (lambda m: m["erreur"] or ("nouvelle version prête" if m["nouvelle"] else "à jour" if m["vu"] else "pas encore vérifiée"))(s.miseajour.etat()))
         return {"texte": "\n".join(lignes)}
 

@@ -1,4 +1,4 @@
-"""Conversation libre, facultative. ULTRON marche sans elle pour toutes les commandes.
+"""Conversation libre, facultative. SEVEN marche sans elle pour toutes les commandes.
 
 Deux sortes de services : Ollama (gratuit, sur ce PC) ou un service en ligne au format
 « chat/completions », que proposent Mistral et beaucoup d'autres.
@@ -19,7 +19,7 @@ MODELE_OLLAMA = "gemma3:4b"
 MISTRAL = "https://api.mistral.ai/v1"
 ATTENTE = 120
 
-CONSIGNE = """Tu es ULTRON, l'assistant vocal de HOME PC, qui pilote un ordinateur relié à une télévision.
+CONSIGNE = """Tu es SEVEN, l'assistant vocal de HOME PC, qui pilote un ordinateur relié à une télévision.
 Personnalité : calme, posé, intelligent, courtois, avec une pointe d'esprit. Tu vouvoies.
 Tes réponses sont lues à voix haute : une à trois phrases en français courant, sans liste, sans mise en forme, sans émoji.
 Tu n'as pas accès à Internet. Si tu ne sais pas, ou si la réponse a pu changer récemment, dis-le simplement.

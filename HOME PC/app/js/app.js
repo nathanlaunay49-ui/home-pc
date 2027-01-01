@@ -62,7 +62,7 @@
   };
   document.addEventListener('connexion', dessinerConnexion);
 
-  /* ---------- ULTRON ---------- */
+  /* ---------- SEVEN ---------- */
   const converser = () => {
     if (HP.vues.courante() !== 'conversation') HP.vues.aller('conversation');
     $('#saisie').focus();
@@ -78,11 +78,11 @@
     $('#micro').setAttribute('aria-pressed', actif);
     $('#mains-libres').setAttribute('aria-pressed', HP.ecoute.veille());
     nommerEtat();
-    $('#micro').setAttribute('aria-label', actif ? 'Terminer la phrase' : 'Parler à ULTRON');
+    $('#micro').setAttribute('aria-label', actif ? 'Terminer la phrase' : 'Parler à SEVEN');
     if (actif && !['accueil', 'conversation'].includes(HP.vues.courante())) HP.vues.aller('conversation');
   });
   document.addEventListener('resultat', (e) => HP.sphere.eclat(e.detail));
-  const nommerEtat = () => { $('#etat').textContent = HP.ecoute.actif() ? 'Je vous écoute' : HP.ecoute.veille() && document.body.dataset.ultron === 'repos' ? 'Dites « ULTRON »' : HP.sphere.nomEtat(); };
+  const nommerEtat = () => { $('#etat').textContent = HP.ecoute.actif() ? 'Je vous écoute' : HP.ecoute.veille() && document.body.dataset.ultron === 'repos' ? 'Dites « SEVEN »' : HP.sphere.nomEtat(); };
   document.addEventListener('etat-ultron', nommerEtat);
   document.addEventListener('connexion', nommerEtat);
   /* Hors de la conversation, la phrase entendue et la réponse s'affichent sous la sphère. */

@@ -1,4 +1,4 @@
-/* Le micro : enregistre une phrase, s'arrête au silence, la fait transcrire par le PC et la donne à ULTRON.
+/* Le micro : enregistre une phrase, s'arrête au silence, la fait transcrire par le PC et la donne à SEVEN.
    Sans le mode mains libres, rien n'est capté avant l'appui sur le bouton. Rien ne part sur Internet. */
 (() => {
   const FREQUENCE = 16000, MAXIMUM = 25, SILENCE = 1.1, SANS_VOIX = 7;
@@ -29,15 +29,37 @@
     }
     return ligne[b.length];
   };
+  /* ---------- Le nom « SEVEN » ----------
+     La reconnaissance est française : elle écrit souvent « Céven », « ce vin » ou « 7 ». Les formes sûres suffisent en tête de phrase.
+     Les formes douteuses, ou le nom dit au milieu, ne comptent que si une commande connue suit. */
+  const AVANT = '(?:(?:ok|okay|dis|dit|dix|hey|hé|eh|et|bon|alors)[\\s,]+)?';
+  const SUR = new RegExp(`^${AVANT}(?:s[eéè]v[eéè]nn?e?s?|sevn|sèvne|c[eé]venn?e?s?|cven|cevain|sévin|suver)(?![a-zà-ÿ])[\\s,.!?]*`, 'i');
+  const DOUTE = new RegExp(`^${AVANT}(?:c['’]est (?:à )?ven[a-z]*|(?:ce|se|sé|ses|ces|cette|c['’]est|sa|ça) (?:vins?|ver|vent|vaine?|veines?|vènes?|vennes?|ven)|[a-zà-ÿ]{0,4}[sc][eéè]v['’]?[eéèi]?nn?e?s?|s[eéè]ve?|sovene|sème|s ven|even|vennes|dixène|a ?7|7|17|sept)(?![a-zà-ÿ])[\\s,.!?]*`, 'i');
+  const ORDRE = /^(?:peux[- ]tu |tu peux )?(?:ouvre|lance|met|mont(?:r?e|ez) le (?:son|volume)|baisse|coupe|remet|pause|stop|arr[eê]te|reprend|relance|[eé]tein|red[eé]marre|re?cherche|cherche|trouve|joue|avance|recule|passe|plein [eé]cran|volume|moins fort|plus fort|suivant|pr[eé]c[eé]dent|annule|quelle heure|quel jour|affiche|retour|soir[eé]e)/i;
+  const MILIEU = /^.*[^a-zà-ÿ](?:s[eéè]v[eéè]nn?e?|c[eé]ven)[\s,.!?]+/i;
+  /* Rend null si SEVEN n'est pas appelé, sinon ce qui suit son nom. */
+  const appel = (texte) => {
+    /* « Seven, ouvre » s'entend parfois d'un seul trait : « c'est venouvre », « sève nouvre ». */
+    const t = texte.trim().replace(/^(?:c['’]est v|ce v|s[eéè]v|c[eé]v|s v)[eéè]? ?n?ouvre(?![a-zà-ÿ])/i, 'Seven ouvre');
+    const sur = t.match(SUR);
+    if (sur) return t.slice(sur[0].length).trim();
+    for (const forme of [DOUTE, MILIEU]) {
+      const m = t.match(forme), suite = m && t.slice(m[0].length).trim();
+      if (suite && ORDRE.test(suite) && !HP.ultron.comprendre(suite).vague) return suite;
+    }
+    return null;
+  };
+
   const corriger = (texte, noms) => {
-    let t = texte.trim()
-      .replace(/^(?:ok |dis |hey |hé )?(?:l['’ ]?ul?tron|lutron|h?ul?tron|outron|ultra(?=,))[\s,.!]+/i, 'ULTRON, ')
+    const suite = appel(texte);
+    let t = (suite ? 'SEVEN, ' + suite : texte.trim())
+      .replace(/\bmontre (?=le (?:son|volume)\b)/i, 'monte ')
       .replace(/\b((?:re)?monte[rz]?|augmente[rz]?|baisse[rz]?|diminue[rz]?|coupe[rz]?|remet(?:s|tre)?)( un peu)? (?:le|de|du|les) (?:sang|cent|sens|song|sons|soin)\b/gi, '$1$2 le son')
       .replace(/\bvolume a ?(?=\d)/gi, 'volume à ')
       .replace(/\b(?:mais|mets?|mes|mai) en (?:pose|pause|pouce|pos|plus)\b/gi, 'mets en pause')
-      .replace(/^(ULTRON, )?(?:mais|met|mes) (?=(?:le |la |du |de la |sur )?(?:volume|son|lecture|musique|suivant|muet)\b)/i, '$1mets ');
+      .replace(/^(SEVEN, )?(?:mais|met|mes) (?=(?:le |la |du |de la |sur )?(?:volume|son|lecture|musique|suivant|muet)\b)/i, '$1mets ');
     /* « Ouvre dissonnait plus » : cherche le raccourci dont le nom ressemble le plus. */
-    const m = t.match(/^((?:ULTRON, )?(?:peux-tu |tu peux )?(?:ouvre[sz]?|ouvrir|lance[sz]?|lancer|mets|va sur) )(.+?)((?:,? s['’ ]?il (?:te|vous) pla[iî]t)?[.!?]*)$/i);
+    const m = t.match(/^((?:SEVEN, )?(?:peux-tu |tu peux )?(?:ouvre[sz]?|ouvrir|lance[sz]?|lancer|mets|va sur) )(.+?)((?:,? s['’ ]?il (?:te|vous) pla[iî]t)?[.!?]*)$/i);
     if (m) {
       const dit = HP.normaliser(m[2]);
       const connu = noms.some((n) => (' ' + dit + ' ').includes(' ' + HP.normaliser(n) + ' '));
@@ -157,20 +179,10 @@
     return null;
   };
 
-  /* ---------- Mains libres : attend le mot « ULTRON » ----------
+  /* ---------- Mains libres : attend le mot « SEVEN » ----------
      Marche seulement quand HOME PC est affiché : un téléphone coupe le micro des pages en arrière-plan.
-     Chaque phrase entendue est transcrite par le PC ; sans le mot « ULTRON », elle est oubliée. */
+     Chaque phrase entendue est transcrite par le PC ; sans le mot « SEVEN », elle est oubliée. */
   const FENETRE = 8000, LONG = 10;
-  const NOM = /(?:^|.*[^a-zà-ÿ])(?:l['’ ]?)?(?:[hp]?ul?tron|uteron)(?![a-zà-ÿ])[\s,.!?]*/i;
-  const NOM_DEBUT = /^(?:une? tronc?|u tronc?|huit troncs?|lutron|outron)(?![a-zà-ÿ])[\s,.!?]*/i;
-  const NOM_SEUL = /^(?:ultra|eutrand?|u tromp|u trump|plutron)[.!?]*$/i;
-  /* Rend null si ULTRON n'est pas appelé, sinon ce qui suit son nom. */
-  const appel = (texte) => {
-    const t = texte.trim();
-    if (NOM_SEUL.test(t)) return '';
-    const m = t.match(NOM) || t.match(NOM_DEBUT);
-    return m ? t.slice(m[0].length).trim() : null;
-  };
 
   let veille = null;
   const attend = (v) => v.jusqua > performance.now();
@@ -201,7 +213,7 @@
   };
 
   const obeir = async (v, phrase) => {
-    /* Le micro s'éteint pendant la réponse : ULTRON ne s'entend pas parler et sa voix garde son volume. */
+    /* Le micro s'éteint pendant la réponse : SEVEN ne s'entend pas parler et sa voix garde son volume. */
     v.occupe = true;
     v.jusqua = 0;
     couper(v);
@@ -243,7 +255,7 @@
     HP.connexion.appeler('api/ecoute/preparer', { ok: true }).catch(() => {});
     v.capter = (bloc) => {
       v.vu = performance.now();
-      /* ULTRON parle ou travaille : on n'écoute pas. */
+      /* SEVEN parle ou travaille : on n'écoute pas. */
       if (v.fini || v.occupe || ['parole', 'execution', 'reflexion'].includes(document.body.dataset.ultron)) { if (v.blocs.length) vider(v); return; }
       const temps = bloc.length / v.frequence, force = puissance(bloc), seuil = Math.max(0.01, v.fond * 3);
       v.blocs.push(bloc);
@@ -265,7 +277,7 @@
     v.vu = performance.now();
     /* Appel téléphonique, Siri… : le micro peut être coupé sans prévenir. */
     v.garde = setInterval(() => { if (!v.occupe && v.flux && performance.now() - v.vu > 8000) arreterVeille('Le téléphone a coupé le micro. Touchez « Mains libres » pour reprendre.'); }, 3000);
-    HP.message('Dites par exemple « ULTRON, ouvre YouTube », d’une seule traite.');
+    HP.message('Dites par exemple « SEVEN, ouvre YouTube », d’une seule traite.');
   };
 
   HP.ecoute = {
@@ -282,7 +294,7 @@
     arreterVeille,
     async basculer() {
       if (session) { terminer(session); return; }
-      if (veille) { /* le bouton remplace alors le mot « ULTRON » */
+      if (veille) { /* le bouton remplace alors le mot « SEVEN » */
         if (veille.occupe) HP.ultron.interrompre(); else if (attend(veille)) reposer(veille); else ecouterLaSuite(veille);
         return;
       }

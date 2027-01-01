@@ -1,7 +1,7 @@
 """Souris et clavier du PC, commandés par un appareil relié (Windows).
 
 Chaque message est vérifié : seuls les gestes et les touches listés ici existent.
-Ce canal est réservé aux doigts de l'utilisateur : ULTRON n'y a pas accès.
+Ce canal est réservé aux doigts de l'utilisateur : SEVEN n'y a pas accès.
 """
 import ctypes
 import platform

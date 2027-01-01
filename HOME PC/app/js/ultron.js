@@ -1,4 +1,4 @@
-/* ULTRON : comprend une demande, écrite ou parlée (voir ecoute.js), agit et répond à voix haute.
+/* SEVEN : comprend une demande, écrite ou parlée (voir ecoute.js), agit et répond à voix haute.
    Les commandes simples sont comprises ici, sans IA. Le reste va au modèle de conversation s'il est branché sur le PC. */
 (() => {
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -87,7 +87,8 @@
       HP.voix.amorcee = true;
     },
     taire() { parole++; synth?.cancel(); lecteur.pause(); finir?.(); },
-    async dire(texte) {
+    async dire(ecrit) {
+      const texte = ecrit.replace(/\bSEVEN\b/g, 'Sèvenne'); /* sinon les voix françaises l'épellent ou le déforment */
       if (!HP.reglages.parle) return false;
       HP.voix.taire();
       const moi = parole;
@@ -243,7 +244,7 @@
   /* « vague » : la demande n'a pas été comprise ; le modèle de conversation prend le relais s'il existe.
      Rend { reponse, faire? } sans rien exécuter : on peut donc le tester seul. */
   const comprendre = (texte) => {
-    const brut = texte.trim().replace(/^\s*(?:(?:ok|dis|hey|hé)\s+)?ultron\b[\s,:!.]*/i, '');
+    const brut = texte.trim().replace(/^\s*(?:(?:ok|dis|hey|hé)\s+)?seven\b[\s,:!.]*/i, '');
     const n = HP.normaliser(brut);
 
     if (!n) return { reponse: 'Je suis là. Que voulez-vous ouvrir ou rechercher ?' };
@@ -293,7 +294,7 @@
     if (/\b(date|quel jour)\b/.test(n)) return { reponse: 'Nous sommes le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + '.' };
     if (/\b(bonjour|bonsoir|salut|coucou)\b/.test(n)) return { reponse: 'Bonjour. Tous les systèmes de l’interface sont prêts.' };
     if (/\b(merci)\b/.test(n)) return { reponse: 'Avec plaisir.' };
-    if (/\b(qui es tu|ton nom|tu es qui)\b/.test(n)) return { reponse: 'Je suis ULTRON, l’assistant de HOME PC. Je commande le PC, je lance vos recherches et je réponds à vos questions simples.' };
+    if (/\b(qui es tu|ton nom|tu es qui)\b/.test(n)) return { reponse: 'Je suis SEVEN, l’assistant de HOME PC. Je commande le PC, je lance vos recherches et je réponds à vos questions simples.' };
     if (/\b(aide|que sais tu|peux tu faire|sais faire)\b/.test(n)) return { reponse: 'Demandez-moi d’ouvrir un raccourci ou un logiciel du PC, de lancer une recherche, de mettre en pause, de régler le volume, de passer en plein écran, de lancer un film ou une musique du PC, de jouer une scène comme « soirée film », d’éteindre le PC, de revenir à l’accueil ou de donner l’heure.' };
     return { reponse: 'Je ne sais pas encore répondre à cela. Essayez « ouvre YouTube » ou « recherche des films de science-fiction ». Pour une vraie conversation, branchez un modèle depuis la page du PC.', vague: true };
   };
@@ -350,7 +351,7 @@
       await HP.voix.dire(reponse + suite);
       if (actuel()) HP.sphere.etat(document.activeElement?.id === 'saisie' ? 'ecoute' : 'repos');
     },
-    /* Le micro prend la main : ULTRON se tait et oublie la réponse en cours. */
+    /* Le micro prend la main : SEVEN se tait et oublie la réponse en cours. */
     interrompre() { tour++; HP.voix.taire(); },
     /* Sert à l'aperçu des états et au bouton d'essai de la voix. */
     async montrer(etat) {
@@ -359,7 +360,7 @@
       if (etat === 'parole') {
         HP.voix.amorcer();
         HP.sphere.etat('parole');
-        const exemple = 'Bonjour, je suis ULTRON. Voici comment la sphère s’anime quand je parle.';
+        const exemple = 'Bonjour, je suis SEVEN. Voici comment la sphère s’anime quand je parle.';
         if (!await HP.voix.dire(exemple)) { if (moi === tour) HP.sphere.parler(exemple, 1); await pause(5000); }
       } else {
         HP.sphere.etat(etat);
