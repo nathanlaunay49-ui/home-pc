@@ -210,6 +210,12 @@ begin
     'Get-NetConnectionProfile | Where-Object NetworkCategory -eq ''Public'' | Set-NetConnectionProfile -NetworkCategory Private -ErrorAction SilentlyContinue; exit 0');
 end;
 
+{ La seule page avant la copie : son bouton dit ce qu'il fait. }
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID = wpSelectTasks then WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if (CurStep = ssPostInstall) and WizardIsTaskSelected('parefeu') and not OuvrirPareFeu() then
