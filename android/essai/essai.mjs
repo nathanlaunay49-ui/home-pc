@@ -14,6 +14,7 @@ const attendre = async (quoi, faire, secondes = 60) => {
     try { dernier = await faire(); if (dernier) { console.log('ok :', quoi); return dernier; } } catch (e) { dernier = e.message; }
   }
   photo('echec');
+  console.log(String(adb('logcat', '-d', '-b', 'crash,main,system', '-t', '4000')).split('\n').filter((l) => /AndroidRuntime|FATAL|DEBUG  |homepc|ActivityManager: (?:Process|Kill)|lowmemorykiller|chromium/.test(l)).slice(-80).join('\n'));
   throw new Error(`Échec : ${quoi} (${dernier})`);
 };
 const photo = (nom) => writeFileSync(join(sortie, nom + '.png'), adb('exec-out', 'screencap', '-p'));
