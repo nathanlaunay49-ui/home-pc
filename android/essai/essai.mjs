@@ -45,7 +45,7 @@ const dans = async (code) => {
 };
 const ouvrir = () => { adb('shell', 'am', 'force-stop', NOM); adb('shell', 'am', 'start', '-W', '-n', NOM + '/.Ecran'); };
 const visible = (id) => dans(`location.host === 'app.homepc.invalid' && !document.getElementById('${id}').hidden`);
-const relie = (ip) => dans(`location.href.startsWith('https://${ip}:8443/') && HP.connexion.etat === 'relie' && window.greffee`);
+const relie = () => dans("location.hostname === 'homepc.localhost' && HP.connexion.etat === 'relie' && window.greffee");
 
 mkdirSync(sortie, { recursive: true });
 const donnees = mkdtempSync(join(tmpdir(), 'homepc-')), autres = mkdtempSync(join(tmpdir(), 'homepc-'));
@@ -69,7 +69,7 @@ try {
   const { lien, code } = await (await fetch('http://127.0.0.1:8080/api/pc')).json();
   await attendre('QR code étranger refusé', () => dans("lu('https://example.com/') === false && !!document.getElementById('erreur').textContent"), 5);
   await dans(`document.getElementById('taper').click(); document.getElementById('adresse').value='${ip}'; document.getElementById('code').value='${code}'; document.getElementById('main').requestSubmit()`);
-  await attendre('relié en https, sans certificat à installer', () => relie(ip));
+  await attendre('relié en https, sans certificat à installer', () => relie());
   await attendre('carte réseau retenue', () => dans('HOMEPC.peutAllumer()'));
   await attendre('micro autorisé', () => dans("isSecureContext && !!window.AudioWorkletNode && navigator.mediaDevices.getUserMedia({audio:true}).then((f)=>{f.getTracks().forEach((p)=>p.stop());return true})"));
   await dormir(2500); photo('3-relie');
@@ -77,13 +77,18 @@ try {
   await attendre('aide d’allumage propre à l’application', () => dans("HP.allumage.regler(); document.getElementById('fenetre').open && /elle-même/.test(document.getElementById('fenetre').textContent)"));
 
   ouvrir();
-  await attendre('toujours relié après fermeture', () => relie(ip));
-  await dans('HP.editeur.liaison()');
+  await attendre('toujours relié après fermeture', () => relie());
+  await attendre('cent demandes sans une seule perte', () => dans("Promise.all(Array.from({length:100},(_,i)=>HP.connexion.appeler(i%2?'api/etat':'api/commande',i%2?null:{action:'rien'}).catch((e)=>{if(!/autoris/.test(e.message))throw e}))).then(()=>true)"), 20);
+  await attendre('souris en direct', () => dans("new Promise((f)=>{const p=new WebSocket(location.origin.replace('http','ws')+'/api/direct');p.onopen=()=>{p.close();f(true)};p.onerror=()=>f(false)})"));
+  const intrus = String(adb('shell', "printf 'GET /api/etat HTTP/1.0\\r\\nHost: homepc.localhost:47813\\r\\n\\r\\n' | nc -w 3 127.0.0.1 47813"));
+  if (!intrus.includes('403')) throw new Error('le relais a répondu à une autre application : ' + intrus);
+  console.log('ok : une autre application du téléphone est refusée');
+  await dans("HOMEPC.reliaison('')");
   await attendre('« Relier » ouvre le lecteur de QR code', () => visible('relier'));
   const neuf = (await (await fetch('http://127.0.0.1:8080/api/pc')).json()).lien;
   if (neuf === lien) throw new Error('le code de liaison aurait dû changer');
   await dans(`lu('${neuf}')`);
-  await attendre('relié par le QR code', () => relie(ip));
+  await attendre('relié par le QR code', () => relie());
 
   await arreter();
   ouvrir();
@@ -99,7 +104,7 @@ try {
   await dormir(1000); photo('4-eteint');
 
   await demarrer(donnees);
-  await attendre('reconnexion toute seule', () => relie(ip));
+  await attendre('reconnexion toute seule', () => relie());
   await arreter();
   await demarrer(autres);
   ouvrir();

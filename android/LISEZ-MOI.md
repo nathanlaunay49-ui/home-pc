@@ -10,7 +10,8 @@ L'interface vient toujours du PC : ses mises à jour arrivent sans réinstaller 
 
 ## Comment c'est fait
 
-- `Ecran.java` : la fenêtre, le contrôle du certificat et les autorisations
+- `Ecran.java` : la fenêtre et les autorisations
+- `Relais.java` : passage interne au téléphone entre la page et le PC ; il contrôle le certificat et chiffre les échanges
 - `Reseau.java` : lecture du certificat pendant la liaison, signal d'allumage
 - `accueil.html` : relier et PC éteint ; `greffe.js` : branchements ajoutés à la page du PC
 - `essai/` : essai complet dans un téléphone simulé avec le vrai serveur, lancé par GitHub à chaque changement de ce dossier

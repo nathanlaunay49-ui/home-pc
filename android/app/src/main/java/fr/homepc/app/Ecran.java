@@ -9,7 +9,6 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.Uri;
-import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
@@ -17,10 +16,10 @@ import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
-import android.webkit.SslErrorHandler;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -33,7 +32,6 @@ import android.widget.FrameLayout;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -57,7 +55,26 @@ public class Ecran extends Activity {
     private volatile String raisonEchec = "";
 
     private String ip() { return memoire.getString("ip", ""); }
-    private String adressePC() { return "https://" + ip() + ":" + Reseau.PORT_SUR + "/"; }
+
+    /** Un seul relais pour toute l'application, même si Android refait la fenêtre. */
+    private static Relais relais;
+
+    private void preparerRelais() {
+        try {
+            if (relais == null) relais = new Relais();
+            relais.inconnu = () -> runOnUiThread(() -> { if (duPC(Uri.parse(String.valueOf(page.getUrl())))) accueil("inconnu"); });
+            if (!ip().isEmpty()) relais.viser(ip(), Base64.decode(memoire.getString("autorite", ""), Base64.NO_WRAP));
+        } catch (Exception e) {
+            raisonEchec = "Le passage vers le PC n’a pas pu s’ouvrir. Redémarrez le téléphone, puis réessayez.";
+        }
+    }
+
+    /** Ouvre la page du PC, une fois le secret du relais rangé dans la page. */
+    private void ouvrirPC(String suite) {
+        if (relais == null) { accueil("relier"); return; }
+        CookieManager.getInstance().setCookie(Relais.ADRESSE, "app=" + relais.secret + "; HttpOnly; SameSite=Strict",
+            fait -> page.loadUrl(Relais.ADRESSE + suite));
+    }
 
     @Override
     protected void onCreate(Bundle etat) {
@@ -85,6 +102,7 @@ public class Ecran extends Activity {
         cadre.addView(page);
         cadre.setOnApplyWindowInsetsListener(this::marges);
         setContentView(cadre);
+        preparerRelais();
         page.loadUrl(ACCUEIL);
     }
 
@@ -101,7 +119,7 @@ public class Ecran extends Activity {
     }
 
     private boolean duPC(Uri u) {
-        return !ip().isEmpty() && "https".equals(u.getScheme()) && ip().equals(u.getHost()) && u.getPort() == Reseau.PORT_SUR;
+        return "http".equals(u.getScheme()) && Relais.HOTE.equals(u.getHost()) && u.getPort() == Relais.PORT;
     }
 
     /** Ouvre la page intégrée. Le numéro oblige à la recharger, même si elle est déjà affichée avec la même demande. */
@@ -129,7 +147,7 @@ public class Ecran extends Activity {
             reseau.execute(() -> dire("etatPC", Reseau.repond(Ecran.this.ip()) ? "present" : "absent"));
         }
 
-        @JavascriptInterface public void entrer() { runOnUiThread(() -> page.loadUrl(adressePC())); }
+        @JavascriptInterface public void entrer() { runOnUiThread(() -> ouvrirPC("")); }
 
         /** Première liaison : retient le certificat de ce PC, puis ouvre sa page avec le code. */
         @JavascriptInterface public void relier(String ip, String code) {
@@ -140,7 +158,8 @@ public class Ecran extends Activity {
                     SharedPreferences.Editor e = memoire.edit();
                     if (!ip.equals(Ecran.this.ip())) e.remove("carte");
                     e.putString("ip", ip).putString("autorite", Base64.encodeToString(a, Base64.NO_WRAP)).commit();
-                    runOnUiThread(() -> page.loadUrl(adressePC() + "#lier=" + code));
+                    if (relais != null) relais.viser(ip, a);
+                    runOnUiThread(() -> ouvrirPC("#lier=" + code));
                 } catch (Exception x) {
                     dire("echec", "Le PC ne répond pas. Vérifiez que HOME PC est lancé et que cet appareil est sur le même Wi-Fi.");
                 }
@@ -179,17 +198,8 @@ public class Ecran extends Activity {
             }
         }
 
-        @Override public void onReceivedSslError(WebView v, SslErrorHandler suite, SslError e) {
-            if (!duPC(Uri.parse(e.getUrl()))) { suite.cancel(); return; }
-            X509Certificate c = e.getCertificate().getX509Certificate();
-            byte[] a = Base64.decode(memoire.getString("autorite", ""), Base64.NO_WRAP);
-            if (c != null && Reseau.fiable(c, a, ip())) { suite.proceed(); return; }
-            suite.cancel();
-            accueil("inconnu");
-        }
-
         @Override public void onReceivedError(WebView v, WebResourceRequest d, WebResourceError e) {
-            if (d.isForMainFrame() && duPC(d.getUrl()) && e.getErrorCode() != ERROR_FAILED_SSL_HANDSHAKE) accueil("absent");
+            if (d.isForMainFrame() && duPC(d.getUrl())) accueil("absent");
         }
 
         /** Android peut arrêter le moteur d'affichage pour libérer de la mémoire : on repart d'une fenêtre neuve. */

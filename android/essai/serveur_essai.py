@@ -2,6 +2,7 @@
 import pathlib
 import sys
 import time
+import unittest.mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "HOME PC"))
@@ -21,6 +22,7 @@ serveur.Page.send_response = repondre
 dossier = pathlib.Path(sys.argv[1])
 dossier.mkdir(parents=True, exist_ok=True)
 s = serveur.Serveur(liaison=serveur.Liaison(dossier / "appareils.json"))
+s.manette = lambda: unittest.mock.MagicMock()  # une fausse souris : les ordres sont reçus et oubliés
 s.suivre_reseau()
 print("prêt", serveur.adresse_locale(), flush=True)
 s.serve_forever()
