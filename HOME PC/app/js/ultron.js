@@ -75,7 +75,7 @@
     choixPC,
     /* iOS n'autorise la voix qu'après un appui : on l'amorce pendant l'appui. */
     amorcer() {
-      if (!HP.reglages.parle) return;
+      if (!HP.reglages.parle || !HP.voix.touche) return;
       if (choixPC() && !HP.voix.lecteurPret && lecteur.paused) {
         lecteur.src = RIEN;
         lecteur.play().then(() => { HP.voix.lecteurPret = true; }, () => {});
