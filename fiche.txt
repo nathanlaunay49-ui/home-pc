@@ -1,17 +1,16 @@
-K72ZjCFjgt0daFS9CAjBb990QsL5xUDTLUcjHViLRfwnMIYxQWHfN8EehAb/a7s2vsBadaJFJMo/1hw+dQ1fBQ==
+FK+HqDCtmJvEe+njGovxXn4TOSiMrm7ecMStwYecJc+K+ZgH5UIopQzyN+qdPFOkg6xNwpVXLjxCQf/WkyJ1CQ==
 {
-"version": 19,
-"etiquette": "397bf0320cc27fb55e59e1ad07b4b18f3f3851a6",
+"version": 20,
+"etiquette": "012b821f191f1ff2117493e56035093325e73fdd",
 "notes": [
-"Application du téléphone plus simple : quatre onglets, et le micro de SEVEN au centre, sous le pouce.",
-"Pause et volume toujours à portée, au-dessus de la barre du bas.",
-"« Contrôle » réunit la souris, le clavier et l'écran. « Lecteur » réunit la lecture en cours et vos fichiers.",
-"Page « Plus » plus claire, avec de grandes lignes. Toutes les commandes sont gardées."
+"SEVEN vous écoute dès que l'application est ouverte. Dites « Seven, ouvre YouTube », sans rien toucher.",
+"Un bouton « Micro activé » coupe l'écoute quand vous voulez. Il remplace « Mains libres ».",
+"Depuis la version 19 : quatre onglets, le micro au centre, pause et volume toujours à portée du pouce."
 ],
 "fichiers": {
 "LISEZ-MOI.md": [
-"f0a354b7c06a0245a4faee2c7f698f079a792fde074cfee59eb77854edefb791",
-14835
+"2ed955db77bf452fa198131e7aba4c43c753ca6a8c316eca63dff7fa94b87bd7",
+15327
 ],
 "Lancer HOME PC.bat": [
 "e33aba1402b52f44151e4f57802c8a64149e47484b74e60488d12e414a9f5caa",
@@ -22,8 +21,8 @@ K72ZjCFjgt0daFS9CAjBb990QsL5xUDTLUcjHViLRfwnMIYxQWHfN8EehAb/a7s2vsBadaJFJMo/1hw+
 5400
 ],
 "app/css/style.css": [
-"84f4ee61c4c89fe9226185d0aaeff10ab2fabcf72d57c752421e22b68c50c5ab",
-36226
+"86ec6103877bda2eba7ad7ab18ded7e867d506e25d78abfc621d5568c43e48c7",
+36360
 ],
 "app/icones/icone-180.png": [
 "2f06f8c97f931071ed738dc88449a8a48bcc188b05bf9440ebbb6531b779c74c",
@@ -38,20 +37,20 @@ K72ZjCFjgt0daFS9CAjBb990QsL5xUDTLUcjHViLRfwnMIYxQWHfN8EehAb/a7s2vsBadaJFJMo/1hw+
 214004
 ],
 "app/index.html": [
-"c98587f0d1b6e72eaf294cbe3f9fc440156e1a9e62d3e4bc1a4dcb86ef94a273",
-3942
+"45bf618baa86cea46d63eef3fd2bff2527bc2824d1d82c40d6dfe447dbfeef64",
+3935
 ],
 "app/js/allumage.js": [
 "2dd1155a4a59ab8692080507df8cb099b5d815c880142e3c9015b7f94710bba3",
 4200
 ],
 "app/js/app.js": [
-"34c6ac438b94fa891bc237ff4ef94c4412fc193c43472e147296df7ce0f7c128",
-11607
+"e2add189be865d98bfa185f9d159aa30eb5e1c7e9bfb5243faa6fecb69afd777",
+11941
 ],
 "app/js/base.js": [
-"8961cde12ff7c1394390a3e9caa084b63396ec6dbe9eb1732771cd52256a10d8",
-2849
+"fce55890a389bd5e166dc5d2b1eb9852541652f0b56d32d7c664bdcf7c38cca9",
+2863
 ],
 "app/js/capteur.js": [
 "92a3f91ffc695c631738e76045656010f2d4b074c96e78df81c3c42325cb7984",
@@ -62,16 +61,16 @@ K72ZjCFjgt0daFS9CAjBb990QsL5xUDTLUcjHViLRfwnMIYxQWHfN8EehAb/a7s2vsBadaJFJMo/1hw+
 8623
 ],
 "app/js/ecoute.js": [
-"c8a405ab95f9bc8d60b317c193bfdd0f893bd85786f234ed8587cda1686fe38a",
-16242
+"e654a76bbcfbde3cbf1c138b2bec3240bf41a9ee2eda8d982cce1fa7962703a5",
+19240
 ],
 "app/js/ecran.js": [
 "e6bb1d137e426c147c6b9cbc293d99a729142b223f3b678df1b11ae74a29613c",
 13991
 ],
 "app/js/editeur.js": [
-"e28348c68fae0ecda4c23536c37de7c1e30ecdf666ab0121719a5d2b8785288b",
-27256
+"a638e6d4693e5bd05594ee4a6d45eeec8773169d2baf947b834379a5f142b49a",
+27659
 ],
 "app/js/fichiers.js": [
 "1669afdb870820bbc358fdaa2cd8be237739bef15af525dd8f8c935c4e3d266c",
@@ -122,8 +121,8 @@ K72ZjCFjgt0daFS9CAjBb990QsL5xUDTLUcjHViLRfwnMIYxQWHfN8EehAb/a7s2vsBadaJFJMo/1hw+
 1984
 ],
 "app/js/ultron.js": [
-"01f43980d8e6731357891798fa59f9c2bc70f1555e9fae66cc0a6a4b40fba033",
-26064
+"a3190b83c9b05ebd5bbe78165babd427e823a4e652f048dc823531b8e8f5593e",
+26083
 ],
 "app/js/vues.js": [
 "44b4f02fd64f3a38e69e9b4673d26eefc9c7cee4a145742d1845f372f81211e6",
@@ -5782,7 +5781,7 @@ K72ZjCFjgt0daFS9CAjBb990QsL5xUDTLUcjHViLRfwnMIYxQWHfN8EehAb/a7s2vsBadaJFJMo/1hw+
 1944
 ],
 "serveur.py": [
-"c0233f805c12810beb9f116705afc0248543ec39dcf7d072fb765de514edd7f0",
+"1f210b672af70f8175cebdce1f61aec9306b6ff75b3e9a776c52ff94fc7a3508",
 45374
 ],
 "video.py": [
