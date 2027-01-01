@@ -1,6 +1,6 @@
 """Serveur de HOME PC : montre l'application au téléphone, relie les appareils, ouvre les sites.
 
-Les raccourcis et ULTRON n'utilisent que les actions de la liste ACTIONS.
+Les raccourcis et SEVEN n'utilisent que les actions de la liste ACTIONS.
 La souris et le clavier passent par un canal à part, voir entrees.py.
 Écoute : oreille.py. Conversation facultative : cerveau.py. Connexion chiffrée : certificats.py.
 """
@@ -928,7 +928,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
         essai("Écoute", lambda: s.oreille.etat()["etat"])
         essai("Voix", lambda: ", ".join(f"{n} {f.etat()['etat']}" for n, f in s.parole.familles.items()))
         if s.parole.famille("ultron5").installee:
-            essai("Voix ULTRON", lambda: f"oui, {len(s.parole.dire('Bonjour.', 'ultron5')) // 1024} Ko")
+            essai("Voix SEVEN", lambda: f"oui, {len(s.parole.dire('Bonjour.', 'ultron5')) // 1024} Ko")
         essai("Mise à jour", lambda: (lambda m: m["erreur"] or ("nouvelle version prête" if m["nouvelle"] else "à jour" if m["vu"] else "pas encore vérifiée"))(s.miseajour.etat()))
         return {"texte": "\n".join(lignes)}
 

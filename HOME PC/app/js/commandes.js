@@ -131,7 +131,7 @@
         const change = etat !== HP.connexion.etat || pc !== HP.connexion.pc;
         Object.assign(HP.connexion, { etat, pc });
         if (change) document.dispatchEvent(new Event('connexion'));
-        if (change && etat === 'relie') HP.connexion.lireLogiciels().catch(() => {}); /* pour qu'ULTRON connaisse leurs noms */
+        if (change && etat === 'relie') HP.connexion.lireLogiciels().catch(() => {}); /* pour que SEVEN connaisse leurs noms */
         return etat;
       };
       try {

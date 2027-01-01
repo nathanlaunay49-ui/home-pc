@@ -1,7 +1,7 @@
 {
   "name": "HOME PC",
   "short_name": "HOME PC",
-  "description": "Télécommande intelligente du mini-PC, avec ULTRON.",
+  "description": "Télécommande intelligente du mini-PC, avec SEVEN.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",

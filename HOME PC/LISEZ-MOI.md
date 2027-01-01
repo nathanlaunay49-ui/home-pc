@@ -15,7 +15,7 @@ Le PC affiche un QR code. Visez-le avec l'appareil photo et touchez le lien.
 Ajoutez ensuite l'icône à l'écran d'accueil. Sur iPhone, l'icône peut demander une seconde liaison :
 touchez « Relier », puis photographiez le QR code. C'est à faire une seule fois.
 
-## Parler à ULTRON
+## Parler à SEVEN
 
 1. Sur la page du PC, touchez « Installer l'écoute ». Le téléchargement fait 488 Mo, une seule fois. Il faut environ 2 Go libres pendant l'installation, puis 700 Mo.
 2. Au-dessus du QR code, choisissez « Avec le micro », puis visez le QR code avec le téléphone.
@@ -27,9 +27,9 @@ L'écoute occupe environ 800 Mo de mémoire sur le PC ; elle les rend après qui
 
 ### Mains libres
 
-Touchez « Mains libres » près de la sphère, puis dites la phrase d'une traite : « ULTRON, ouvre YouTube ».
+Touchez « Mains libres » près de la sphère, puis dites la phrase d'une traite : « SEVEN, ouvre YouTube ».
 Ce mode marche seulement quand HOME PC est affiché et l'écran allumé : les téléphones coupent le micro des pages en arrière-plan ou verrouillées.
-Dans ce mode, chaque phrase entendue près du micro est transcrite par votre PC, puis oubliée si elle ne contient pas « ULTRON ». Elle ne part pas sur Internet.
+Dans ce mode, chaque phrase entendue près du micro est transcrite par votre PC, puis oubliée si elle ne contient pas « SEVEN ». Elle ne part pas sur Internet.
 Le micro reste ouvert : la batterie baisse plus vite, et une télévision forte peut gêner.
 
 La conversation libre est facultative. Elle se branche sur la page du PC : Ollama (gratuit, sur le PC) ou un service en ligne avec votre clé.
@@ -43,7 +43,7 @@ Certains films protégés peuvent apparaître noirs, et l'écran de verrouillage
 
 ## Éteindre le PC à distance
 
-Dans « Plus », choisissez un délai puis « Mettre en veille », « Éteindre » ou « Redémarrer ». Ou dites à ULTRON : « éteins dans 30 minutes ».
+Dans « Plus », choisissez un délai puis « Mettre en veille », « Éteindre » ou « Redémarrer ». Ou dites à SEVEN : « éteins dans 30 minutes ».
 Un bandeau montre le temps restant et permet d'annuler, comme la phrase « annule ».
 Avec une minuterie, le son descend pendant les vingt dernières secondes, puis le volume habituel est remis. Ce réglage se coupe dans « Plus ».
 Un document non enregistré peut retenir l'arrêt : Windows vous laisse alors décider.
@@ -52,19 +52,19 @@ Pour rallumer le PC depuis le téléphone, voyez « Allumer le PC à distance »
 ## Ouvrir les logiciels et les jeux du PC
 
 Touchez « Ajouter », puis « Logiciel », et choisissez dans la liste : menu Démarrer, Steam et Epic Games.
-ULTRON les connaît aussi sans raccourci : « ouvre VLC ». Si un site porte le même nom, dites « ouvre l'application Spotify ».
+SEVEN les connaît aussi sans raccourci : « ouvre VLC ». Si un site porte le même nom, dites « ouvre l'application Spotify ».
 Les terminaux et l'éditeur du Registre sont volontairement absents de la liste.
 
 ## Jouer une scène
 
 Une scène fait plusieurs choses d'un coup : ouvrir jusqu'à cinq raccourcis, mettre en pause, régler le volume, puis éteindre ou mettre le PC en veille plus tard.
 Dans « Plus », touchez « Créer une scène », choisissez un modèle comme « Soirée film », puis « Enregistrer ».
-Touchez-la sur l'accueil, ou dites : « ULTRON, soirée film ». Un arrêt prévu par une scène s'annule comme les autres.
+Touchez-la sur l'accueil, ou dites : « SEVEN, soirée film ». Un arrêt prévu par une scène s'annule comme les autres.
 
 ## Lancer ses films et ses musiques
 
 Dans « Audio », touchez « Mes films et musiques ». On y voit les dossiers Vidéos, Musique et Téléchargements du PC. Un appui lance le fichier sur le PC, dans votre lecteur habituel.
-ULTRON comprend « mets le film Interstellar » ou « mets la chanson One More Time ». Il cherche dans les noms des fichiers.
+SEVEN comprend « mets le film Interstellar » ou « mets la chanson One More Time ». Il cherche dans les noms des fichiers.
 Pour un autre dossier ou un disque, collez son adresse sur la page du PC, dans « Films et musiques ».
 « Derniers lancés » garde sur le téléphone les six derniers titres ; « Effacer l'historique », dans les réglages, les oublie.
 Si Windows ne sait pas lire un fichier, installez VLC, gratuit.
@@ -74,14 +74,14 @@ Si Windows ne sait pas lire un fichier, installez VLC, gratuit.
 Dans « Audio », les boutons « Reculer », « Avancer », « Sous-titres » et « Plein écran » agissent sur la vidéo au premier plan du PC.
 Ils connaissent YouTube, Netflix, Disney+ et Prime Video dans le navigateur, ainsi que VLC et le Lecteur multimédia de Windows. Ailleurs, HOME PC refuse au lieu d'appuyer au hasard.
 Netflix, Disney+ et le Lecteur multimédia n'ont pas de touche pour les sous-titres : choisissez-les avec la page « Écran ».
-ULTRON comprend « plein écran », « mets les sous-titres », « avance de 30 secondes » et « recule ».
+SEVEN comprend « plein écran », « mets les sous-titres », « avance de 30 secondes » et « recule ».
 
-## Choisir la voix d'ULTRON
+## Choisir la voix de SEVEN
 
-Dans les réglages, « Voix » propose onze voix fabriquées par le PC. Cinq sont plus naturelles : ULTRON, ULTRON 2, Ultimatum, Souverain et Commandant (129 Mo).
+Dans les réglages, « Voix » propose onze voix fabriquées par le PC. Cinq sont plus naturelles : SEVEN, SEVEN 2, Ultimatum, Souverain et Commandant (129 Mo).
 Les autres sont plus légères : Sentinelle, Abysse, Titan, Machine, Pierre et Jessica (80 Mo). Chaque famille se télécharge une seule fois.
 Les voix de votre appareil restent disponibles, avec un réglage de hauteur.
-Si le PC ne répond pas, ULTRON reprend la voix de l'appareil.
+Si le PC ne répond pas, SEVEN reprend la voix de l'appareil.
 
 ## Démarrer avec Windows
 
@@ -94,9 +94,9 @@ L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « App
 
 ## L'écran de la télé
 
-Sur le PC, HOME PC montre seulement l'heure, la date et la sphère animée. Il n'y a rien à toucher et ULTRON n'y parle pas : les raccourcis, la voix et les réglages sont sur le téléphone.
+Sur le PC, HOME PC montre seulement l'heure, la date et la sphère animée. Il n'y a rien à toucher et SEVEN n'y parle pas : les raccourcis, la voix et les réglages sont sur le téléphone.
 
-Dites « ULTRON, retour à l'accueil », ou touchez « Afficher l'accueil » dans « Plus ». L'heure et la sphère passent devant les autres fenêtres du PC.
+Dites « SEVEN, retour à l'accueil », ou touchez « Afficher l'accueil » dans « Plus ». L'heure et la sphère passent devant les autres fenêtres du PC.
 La vidéo ou la musique en cours continue : dites « pause » pour l'arrêter.
 
 ## Allumer le PC à distance
@@ -114,21 +114,21 @@ Dans la box, réservez au PC son adresse actuelle (bail DHCP statique) : le tél
 
 ## Ce qui fonctionne
 
-- La sphère suit ce qui se passe vraiment : votre voix pendant l'écoute, le rythme de la phrase quand ULTRON parle, une onde bleue quand une commande réussit, ambre quand elle échoue. Elle s'assombrit si le PC n'est pas relié.
-- Raccourcis et recherches ouverts dans le navigateur du PC, au doigt ou en écrivant à ULTRON.
+- La sphère suit ce qui se passe vraiment : votre voix pendant l'écoute, le rythme de la phrase quand SEVEN parle, une onde bleue quand une commande réussit, ambre quand elle échoue. Elle s'assombrit si le PC n'est pas relié.
+- Raccourcis et recherches ouverts dans le navigateur du PC, au doigt ou en écrivant à SEVEN.
 - Raccourcis personnalisables, gardés sur le PC et partagés entre vos appareils.
 - Souris : un doigt déplace, un appui clique, deux doigts font défiler ou un clic droit, un appui long permet de glisser.
 - Clavier AZERTY, avec Ctrl, Alt, Échap et les flèches, et un champ pour écrire ou dicter une phrase entière.
 - Audio : lecture, pause, suivant, précédent, volume et muet, avec le titre en cours quand Windows le connaît.
-- ULTRON comprend aussi « mets en pause », « monte le son », « volume à 30 » ou « coupe le son ».
+- SEVEN comprend aussi « mets en pause », « monte le son », « volume à 30 » ou « coupe le son ».
 - L'écran du PC en direct, à toucher du doigt.
 - Veille, arrêt et redémarrage, avec minuterie.
-- ULTRON vous écoute au micro, répond à voix haute et exécute les demandes ci-dessus.
+- SEVEN vous écoute au micro, répond à voix haute et exécute les demandes ci-dessus.
 - Liste des appareils reliés sur le PC, avec un bouton « Retirer ».
 
 ## Pas encore fait
 
-Réveil en disant « ULTRON » quand le téléphone est verrouillé. HOME PC est prévu pour Windows.
+Réveil en disant « SEVEN » quand le téléphone est verrouillé. HOME PC est prévu pour Windows.
 
 ## Mettre à jour
 
@@ -155,10 +155,10 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 
 ## Sécurité
 
-- Les raccourcis et ULTRON n'ont que dix actions : ouvrir une adresse http(s), lancer un logiciel de la liste dressée par le PC, lancer une recherche, commander la lecture, appuyer sur les touches vidéo d'un lecteur connu, régler le volume, lancer un film ou une musique des dossiers choisis, jouer une scène enregistrée, afficher l'accueil de HOME PC, et mettre en veille, éteindre ou redémarrer le PC.
+- Les raccourcis et SEVEN n'ont que dix actions : ouvrir une adresse http(s), lancer un logiciel de la liste dressée par le PC, lancer une recherche, commander la lecture, appuyer sur les touches vidéo d'un lecteur connu, régler le volume, lancer un film ou une musique des dossiers choisis, jouer une scène enregistrée, afficher l'accueil de HOME PC, et mettre en veille, éteindre ou redémarrer le PC.
 - La souris et le clavier donnent à un appareil relié le même contrôle qu'une vraie souris. Retirez un appareil perdu depuis la page du PC.
 - Les appareils reliés voient seulement les noms des vidéos et des musiques des dossiers choisis. Seul le PC peut ajouter un dossier. Aucun autre fichier n'est montré ni ouvert, et une scène ne fait que ces mêmes actions.
-- L'écran n'est envoyé qu'aux appareils reliés, et seulement quand la page « Écran » est ouverte. ULTRON n'y a pas accès.
+- L'écran n'est envoyé qu'aux appareils reliés, et seulement quand la page « Écran » est ouverte. SEVEN n'y a pas accès.
 - Windows bloque la souris et le clavier à distance dans les fenêtres ouvertes en administrateur.
 - Chaque appareil reçoit sa clé grâce à un code valable dix minutes et une seule fois.
 - L'adresse « Avec le micro » est chiffrée (https). L'adresse simple (http) ne l'est pas : utilisez-la seulement chez vous, et n'y tapez pas de mot de passe.

@@ -1,4 +1,4 @@
-/* La sphère ULTRON, dessinée en 3D par la puce graphique (WebGL 2).
+/* La sphère SEVEN, dessinée en 3D par la puce graphique (WebGL 2).
    HP.sphere.etat('repos' | 'ecoute' | 'reflexion' | 'execution' | 'parole')
    Elle ne montre que du réel : le son du micro, le rythme de la phrase prononcée, le résultat d'une commande,
    la liaison avec le PC. */
@@ -11,7 +11,7 @@ window.HP = window.HP || {};
     ecoute:    { nom: 'À l’écoute',  lumiere: 1.05, coeur: 0.90, rotation: 0.30, pulsation: 0.45, recherche: 0 },
     reflexion: { nom: 'Réflexion',   lumiere: 0.95, coeur: 0.70, rotation: 2.40, pulsation: 0.10, recherche: 1 },
     execution: { nom: 'Exécution',   lumiere: 1.45, coeur: 1.45, rotation: 0.90, pulsation: 0.20, recherche: 0 },
-    parole:    { nom: 'ULTRON parle', lumiere: 1.10, coeur: 1.00, rotation: 0.40, pulsation: 0.06, recherche: 0 },
+    parole:    { nom: 'SEVEN parle', lumiere: 1.10, coeur: 1.00, rotation: 0.40, pulsation: 0.06, recherche: 0 },
   };
 
   /* Un même bruit pour les trois dessins. */

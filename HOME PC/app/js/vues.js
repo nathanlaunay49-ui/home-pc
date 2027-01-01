@@ -40,7 +40,7 @@
     : [el('p', { class: 'vide' }, 'Touchez le micro et parlez, ou écrivez votre demande.'),
       el('div', { class: 'exemples' }, EXEMPLES.map((t) => el('button', { type: 'button', onclick: () => HP.ultron.demander(t) }, t)))]);
   const conversation = () => {
-    const saisie = el('input', { id: 'saisie', autocomplete: 'off', enterkeyhint: 'send', placeholder: 'Écrire à ULTRON', 'aria-label': 'Écrire à ULTRON',
+    const saisie = el('input', { id: 'saisie', autocomplete: 'off', enterkeyhint: 'send', placeholder: 'Écrire à SEVEN', 'aria-label': 'Écrire à SEVEN',
       onfocus: () => { HP.ecoute.abandonner(); if (!HP.ecoute.veille() && document.body.dataset.ultron === 'repos') HP.sphere.etat('ecoute'); },
       onblur: () => { if (document.body.dataset.ultron === 'ecoute' && !HP.ecoute.actif()) HP.sphere.etat('repos'); } });
     return [
@@ -82,7 +82,7 @@
       el('button', { type: 'button', onclick: async () => { const r = await HP.commandes.accueil(); HP.message(r.envoyee ? 'L’accueil est affiché sur le PC.' : r.raison); } }, icone('accueil'), 'Afficher l’accueil'),
       el('button', { type: 'button', onclick: () => HP.vues.aller('fichiers') }, icone('dossier'), 'Mes films et musiques'),
       el('button', { type: 'button', onclick: HP.allumage.regler }, icone('lecture'), 'Allumer à distance')),
-    el('h2', {}, 'États d’ULTRON'),
+    el('h2', {}, 'États de SEVEN'),
     el('div', { class: 'etats' }, Object.entries(HP.sphere.ETATS).map(([cle, e]) => el('button', { type: 'button', 'data-etat': cle, onclick: () => HP.ultron.montrer(cle) }, e.nom))),
     el('h2', {}, 'Application'),
     el('div', { class: 'etats' },

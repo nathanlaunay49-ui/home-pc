@@ -135,7 +135,7 @@
       if (b.image) r.image = b.image;
       if (!r.nom) { erreur.textContent = b.type === 'scene' ? 'Donnez un nom à la scène.' : 'Donnez un nom au raccourci.'; nom.focus(); return; }
       const double = HP.raccourcis.tous().some((x) => x.id !== r.id && HP.normaliser(x.nom) === HP.normaliser(r.nom));
-      if (double) { erreur.textContent = 'Ce nom existe déjà. ULTRON a besoin d’un nom différent pour chaque raccourci.'; nom.focus(); return; }
+      if (double) { erreur.textContent = 'Ce nom existe déjà. SEVEN a besoin d’un nom différent pour chaque raccourci.'; nom.focus(); return; }
       if (b.type === 'site') {
         r.url = HP.raccourcis.adresse(url.value);
         if (!r.url) { erreur.textContent = 'Cette adresse n’est pas valable. Exemple : www.arte.tv'; url.focus(); return; }
@@ -151,7 +151,7 @@
       }
       if (!HP.raccourcis.sauver(r)) return;
       if (apres) apres(); else fenetre().close();
-      HP.message(r.type === 'scene' ? `Scène enregistrée. Dites « ULTRON, ${r.nom.toLowerCase()} ».` : existant ? `${r.nom} est modifié.` : `${r.nom} est ajouté.`);
+      HP.message(r.type === 'scene' ? `Scène enregistrée. Dites « SEVEN, ${r.nom.toLowerCase()} ».` : existant ? `${r.nom} est modifié.` : `${r.nom} est ajouté.`);
     } },
     zoneApercu,
     champ('Nom', nom),
@@ -213,7 +213,7 @@
     const pc = HP.voix.choixPC(), e = etatChoisi();
     return el('div', { id: 'etat-voix', class: 'groupe', hidden: !pc || !e || e.etat === 'prete' }, !pc || !e ? '' : e.etat === 'installation'
       ? [el('p', { class: 'note' }, `Installation sur le PC : ${e.progres} %`), el('progress', { max: 100, value: e.progres })]
-      : [el('p', { class: e.erreur ? 'erreur' : 'note' }, e.erreur || `Cette voix s’installe une seule fois (${e.taille} Mo). En attendant, ULTRON garde la voix de cet appareil.`),
+      : [el('p', { class: e.erreur ? 'erreur' : 'note' }, e.erreur || `Cette voix s’installe une seule fois (${e.taille} Mo). En attendant, SEVEN garde la voix de cet appareil.`),
         el('button', { type: 'button', class: 'bouton plein', onclick: () => HP.connexion.appeler('api/voix/installer', { voix: pc }).then(suivreVoix, (x) => HP.message(x.message)) }, 'Installer la voix sur le PC')]);
   };
   const suivreVoix = async () => {
@@ -245,7 +245,7 @@
     section('Souris', curseur('Vitesse', 'souris', 0.4, 3, (v) => '× ' + v.toFixed(2).replace('.', ','))),
     section('Recherche',
       el('div', { class: 'champ' }, el('span', {}, 'Moteur habituel'), choix('reg-moteur', { google: 'Google', youtube: 'YouTube' }, HP.reglages.moteur, (v) => { HP.changerReglage('moteur', v); document.dispatchEvent(new Event('moteur')); }))),
-    section('Voix d’ULTRON',
+    section('Voix de SEVEN',
       el('label', { class: 'bascule' }, el('span', {}, 'Répondre à voix haute'), el('input', { id: 'reg-parle', type: 'checkbox', role: 'switch', checked: HP.reglages.parle, onchange: (e) => { HP.changerReglage('parle', e.target.checked); if (!e.target.checked) HP.voix.taire(); } })),
       el('div', { class: 'champ' }, el('span', {}, 'Voix'), choixVoix()),
       etatVoix(),
@@ -322,7 +322,7 @@
   /* ---------- Ce qui manque pour parler ---------- */
   const micro = (manque) => {
     const page = 'http://' + location.hostname + ':8080/micro.html';
-    ouvrir('Parler à ULTRON', manque === 'ecoute'
+    ouvrir('Parler à SEVEN', manque === 'ecoute'
       ? el('div', { class: 'groupe' }, el('p', { class: 'texte' }, 'L’écoute s’installe une seule fois, sur le PC.'),
         el('ol', { class: 'etapes' }, el('li', {}, 'Sur le PC, ouvrez la page du QR code de HOME PC.'), el('li', {}, 'Dans « Écoute », choisissez « Installer l’écoute ».'), el('li', {}, 'Attendez la fin du téléchargement, puis touchez à nouveau le micro ici.')))
       : el('div', { class: 'groupe' }, el('p', { class: 'texte' }, 'Les téléphones n’autorisent le micro que sur une connexion sécurisée. Il faut la préparer une seule fois.'),
