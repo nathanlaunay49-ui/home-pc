@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -187,8 +188,8 @@ public class Ecran extends Activity {
         @Override public void onPageFinished(WebView v, String url) {
             if (!duPC(Uri.parse(url))) return;
             v.clearHistory();
-            try (java.io.InputStream f = getAssets().open("greffe.js")) {
-                v.evaluateJavascript(new String(f.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8), null);
+            try (Scanner f = new Scanner(getAssets().open("greffe.js"), "UTF-8").useDelimiter("\\A")) {
+                v.evaluateJavascript(f.next(), null);
             } catch (IOException e) {
                 throw new IllegalStateException(e);
             }
