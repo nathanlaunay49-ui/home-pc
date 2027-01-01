@@ -41,7 +41,7 @@ import voix
 ICI = pathlib.Path(__file__).resolve().parent
 APP = ICI / "app"
 APPAREILS = ICI / "donnees" / "appareils.json"
-VERSION = 22
+VERSION = 23
 PORT = 8080
 PORT_SUR = 8443  # le même serveur, chiffré : obligatoire pour le micro
 DUREE_CODE = 600  # un code de liaison vit dix minutes
@@ -878,8 +878,11 @@ class Page(http.server.SimpleHTTPRequestHandler):
 
     def preparer_ecoute(self):
         self.exiger_liaison()
-        self.lire()
+        d = self.lire()
         self.server.oreille.preparer()
+        qui, debit = d.get("voix"), d.get("debit", 1)
+        if isinstance(qui, str) and qui in voix.VOIX and type(debit) in (int, float) and 0.5 <= debit <= 1.6:
+            self.server.parole.preparer(qui, debit)
         return {"fait": True}
 
     def appel(self):

@@ -9,6 +9,7 @@
   const lecteur = new Audio();
   const RIEN = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQQAAAAAAAAA';
   let parole = 0, finir = null;
+  let avance = null; /* une réponse courte demandée au PC avant d'en avoir besoin */
   const choixPC = () => (/^pc:/.test(HP.reglages.voix) ? HP.reglages.voix.slice(3) : null);
 
   const jouer = async (wav, moi) => {
@@ -39,7 +40,10 @@
       morceaux[morceaux.length - 1] += phrase;
     }
     const voix = choixPC(), debit = HP.reglages.debit;
-    const demander = (t) => { const p = HP.connexion.appeler('api/parler', { texte: t, voix, debit }, 30000, true); p.catch(() => {}); return p; };
+    const demander = (t) => {
+      if (avance?.cle === t + voix + debit) { const { son } = avance; avance = null; return son; }
+      const p = HP.connexion.appeler('api/parler', { texte: t, voix, debit }, 30000, true); p.catch(() => {}); return p;
+    };
     let prochain = demander(morceaux[0]);
     for (let i = 0; i < morceaux.length; i++) {
       const wav = await prochain;
@@ -86,6 +90,12 @@
       synth.speak(vide);
       HP.voix.amorcee = true;
     },
+    preparer(texte) {
+      if (!HP.reglages.parle || !choixPC() || HP.connexion.etat !== 'relie' || texte.length > 60 || /SEVEN/.test(texte)) return;
+      const voix = choixPC(), debit = HP.reglages.debit, son = HP.connexion.appeler('api/parler', { texte, voix, debit }, 30000, true);
+      son.catch(() => {});
+      avance = { cle: texte + voix + debit, son };
+    },
     taire() { parole++; synth?.cancel(); lecteur.pause(); finir?.(); },
     async dire(ecrit) {
       const texte = ecrit.replace(/\bSEVEN\b/g, 'Sèvenne'); /* sinon les voix françaises l'épellent ou le déforment */
@@ -126,13 +136,22 @@
   const VERBE_CHERCHER = /^(.*?\b(?:recherches?|rechercher|cherches?|chercher|trouves?|trouver)(?:[ -]moi)?)\s+(.+)$/i;
 
   /* Lecture et volume. La phrase reçue est déjà normalisée : sans accents ni majuscules. */
-  const NOMBRES = { zero: 0, cinq: 5, dix: 10, quinze: 15, vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, 'soixante dix': 70, 'quatre vingts?': 80, 'quatre vingt dix': 90, cent: 100 };
-  const enChiffres = (n) => Object.entries(NOMBRES).reverse().reduce((t, [mot, v]) => t.replace(new RegExp(`\\b(a|de) ${mot}\\b`, 'g'), `$1 ${v}`), n);
+  const DIZAINES = { vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, 'quatre vingts?': 80 };
+  const UNITES = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix sept', 'dix huit', 'dix neuf'];
+  /* De zéro à cent : « vingt cinq » avant « vingt », pour ne pas s'arrêter au premier mot. */
+  const NOMBRES = [['zero', 0], ['cent', 100], ...UNITES.map((u, i) => [u, i]).slice(2), ...Object.entries(DIZAINES).flatMap(([mot, v]) => UNITES.slice(0, v === 60 || v === 80 ? 20 : 10).map((u, i) => [mot + (u && ` (?:et )?${u}`), v + i]))]
+    .sort((a, b) => b[0].length - a[0].length);
+  const AVANT_NOMBRE = '(a|de|son|volume)';
+  const enChiffres = (n) => NOMBRES.reduce((t, [mot, v]) => t.replace(new RegExp(`\\b${AVANT_NOMBRE} ${mot}\\b(?! ?\\d)`, 'g'), `$1 ${v}`), n.replace(/\ba(?=\d)/g, 'a '));
   const comprendreMedia = (phrase) => {
     const n = enChiffres(phrase);
-    const son = (reponse, c) => ({ reponse, faire: () => HP.commandes.medias({ action: 'volume', ...c }) });
-    const lire = (reponse, commande) => ({ reponse, faire: () => HP.commandes.medias({ action: 'lecture', commande }) });
+    /* « à cinq… » peut être le début de « à cinquante » : un nombre n'est sûr qu'avec « pour cent ». */
+    const son = (reponse, c) => ({ reponse, net: !/\d/.test(n) || / pour cent$/.test(n), faire: () => HP.commandes.medias({ action: 'volume', ...c }) });
+    const lire = (reponse, commande) => ({ reponse, net: true, faire: () => HP.commandes.medias({ action: 'lecture', commande }) });
     const parleSon = /\b(volume|son)\b/.test(n);
+    /* « mets Spotify à 50 % », « mets la musique à 50 » : c'est le volume, même sans le mot « son ». */
+    const pourCent = n.match(/^(?:mets?|mettre|passe|regle|monte|baisse|descends)\b.* a (\d{1,3})( pour cent)?$/);
+    if (pourCent && (pourCent[2] || /\b(musique|volume|son)\b/.test(n))) { const v = Math.min(100, Number(pourCent[1])); return son(`Volume à ${v} pour cent.`, { niveau: v }); }
     if (/\b(remets?|remettre|retablis|reactive|rallume) (le |du )?(son|volume)\b/.test(n)) return son('Je remets le son.', { muet: false });
     if (/\b(muet|silence)\b/.test(n) || (parleSon && /\b(coupe|couper|desactive|enleve|eteins)\b/.test(n))) return son('Je coupe le son.', { muet: true });
     if (parleSon) {
@@ -171,7 +190,7 @@
 
   /* ---------- Télécommande vidéo ---------- */
   const comprendreVideo = (phrase) => {
-    const n = sansPolitesse(phrase), v = (reponse, commande, fois) => ({ reponse, faire: async () => {
+    const n = sansPolitesse(phrase), v = (reponse, commande, fois) => ({ reponse, net: !/ (?:de|en)$/.test(n), faire: async () => {
       const r = await HP.commandes.video(commande, fois);
       return r.envoyee && r.secondes ? { ...r, reponse: `${commande === 'avancer' ? 'J’avance' : 'Je recule'} de ${r.secondes < 100 ? r.secondes + ' secondes' : direDuree(Math.round(r.secondes / 60))}.` } : r.envoyee ? r : { ...r, dit: true };
     } });
@@ -265,12 +284,14 @@
      Rend { reponse, faire? } sans rien exécuter : on peut donc le tester seul. */
   const comprendre = (texte) => {
     const brut = texte.trim().replace(/^\s*(?:(?:ok|dis|hey|hé)\s+)?seven\b[\s,:!.]*/i, '');
-    const n = HP.normaliser(brut);
+    const n = HP.normaliser(brut.replace(/(\d) ?%/g, '$1 pour cent'));
 
     if (!n) return { reponse: 'Je suis là. Que voulez-vous ouvrir ou rechercher ?' };
 
     const scene = comprendreScene(n);
     if (scene) return scene;
+    const niveau = /^(?:mets?|mettre|passe|regle|monte|baisse|descends)\b/.test(n) && comprendreMedia(n);
+    if (niveau && / a \d{1,3}(?: pour cent)?$/.test(enChiffres(n))) return niveau;
     const tele = comprendreTele(n), surPC = SUR_PC.test(n);
     if (tele) return tele;
     const cherche = brut.match(VERBE_CHERCHER);
@@ -294,7 +315,7 @@
     const logiciel = trouverLogiciel(n);
     if (logiciel?.precise) return logiciel;
     const r = trouverRaccourci(n);
-    const ouvrir = r && { reponse: `Compris : ouvrir ${r.nom}.`, faire: () => HP.commandes.ouvrir(r, surPC) };
+    const ouvrir = r && { net: n.endsWith(HP.normaliser(r.nom)), reponse: `Compris : ouvrir ${r.nom}.`, faire: () => HP.commandes.ouvrir(r, surPC) };
     if (r && /\b(ouvre|ouvres|ouvrir|lance|lances|lancer|raccourci|va sur|aller sur)\b/.test(n)) return ouvrir;
     const media = comprendreMedia(n);
     if (media) return media;
@@ -363,6 +384,7 @@
       let resultat;
       if (faire) {
         HP.sphere.etat('execution');
+        if (compris.net) HP.voix.preparer(reponse); /* la voix se fabrique pendant que le PC agit */
         [resultat] = await Promise.all([faire(), pause(parle ? 250 : 500)]);
         if (!actuel()) return;
         reponse = resultat?.reponse || reponse; /* le vrai titre trouvé par le PC */

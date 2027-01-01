@@ -30,13 +30,22 @@
     return ligne[b.length];
   };
   /* ---------- Le nom « SEVEN » ----------
-     La reconnaissance est française : elle écrit souvent « Céven », « ce vin » ou « 7 ». Les formes sûres suffisent en tête de phrase.
+     Il se dit à l'anglaise (« sèveune ») dans une phrase française : la reconnaissance écrit « Seven », mais aussi « 7. », « Hey7 », « Sven » ou « seventh ».
+     Les formes sûres suffisent en tête de phrase.
      Les formes douteuses, ou le nom dit au milieu, ne comptent que si une commande connue suit. */
-  const AVANT = '(?:(?:ok|okay|dis|dit|dix|hey|hé|eh|et|bon|alors)[\\s,]+)?';
-  const SUR = new RegExp(`^${AVANT}(?:s[eéè]v[eéè]nn?e?s?|sevn|sèvne|c[eé]venn?e?s?|cven|cevain|sévin|suver)(?![a-zà-ÿ])[\\s,.!?]*`, 'i');
-  const DOUTE = new RegExp(`^${AVANT}(?:c['’]est (?:à )?ven[a-z]*|(?:ce|se|sé|ses|ces|cette|c['’]est|sa|ça) (?:vins?|ver|vent|vaine?|veines?|vènes?|vennes?|ven)|[a-zà-ÿ]{0,4}[sc][eéè]v['’]?[eéèi]?nn?e?s?|s[eéè]ve?|sovene|sème|s ven|even|vennes|dixène|a ?7|7|17|sept)(?![a-zà-ÿ])[\\s,.!?]*`, 'i');
-  const ORDRE = /^(?:peux[- ]tu |tu peux )?(?:ouvre|lance|met|mont(?:r?e|ez) le (?:son|volume)|baisse|coupe|remet|pause|stop|arr[eê]te|reprend|relance|[eé]tein|red[eé]marre|re?cherche|cherche|trouve|joue|avance|recule|passe|plein [eé]cran|volume|moins fort|plus fort|suivant|pr[eé]c[eé]dent|annule|quelle heure|quel jour|affiche|retour|soir[eé]e)/i;
-  const MILIEU = /^.*[^a-zà-ÿ](?:s[eéè]v[eéè]nn?e?|c[eé]ven)[\s,.!?]+/i;
+  const AVANT = '(?:(?:ok|okay|dis|dit|dix|[hp]ey|pay|hé|eh|et|bon|alors)[\\s,]+)?';
+  const SUR = new RegExp(`^${AVANT}(?:s[eéè]v[eéè]nn?e?s?|seventh|se ven|sevn|sèvne|(?:hey|hé|ok|okay)[\\s,]*7|c[eé]venn?e?s?|cven|cevain|sévin|suver)(?![a-zà-ÿ])[\\s,.!?]*`, 'i');
+  const DOUTE = new RegExp(`^${AVANT}(?:c['’]est (?:à )?ven[a-z]*|(?:ce|se|sé|ses|ces|cette|c['’]est|sa|ça) (?:vins?|ver|vent|vaine?|veines?|vènes?|vennes?|ven)|[a-zà-ÿ]{0,4}[sc][eéè]v['’]?[eéèi]?nn?e?s?|s[eéè]ve?|sovene|sème|s ven|even|vennes|dixène|se veine|svene?|a ?7|7|17|sept)(?![a-zà-ÿ])[\\s,.!?]*`, 'i');
+  const ORDRE = /^(?:peux[- ]tu |tu peux )?(?:ouvre|lance|met|mont(?:r?e|ez) le (?:son|volume)|baisse|coupe|remet|pause|stop|arr[eê]te|reprend|relance|[eé]tein|red[eé]marre|re?cherche|cherche|trouve|joue|avance|recule|passe|plein [eé]cran|(?:le )?(?:son|volume) |volume|chanson|musique|titre|vid[eé]o|moins fort|plus fort|suivant|pr[eé]c[eé]dent|annule|quelle heure|quel jour|affiche|retour|soir[eé]e)/i;
+  const MILIEU = /^.*(?:[^a-zà-ÿ](?:s[eéè]v[eéè]nn?e?|sven|c[eé]ven)[\s,.!?]+|(?:[.,!?] |\bhey )7[.,!?]+\s*)/i;
+  /* Les ordres que la reconnaissance déforme : « mais le son », « montre le son », « volume A25 »… */
+  const redresser = (texte) => texte
+    .replace(/\b(a|à) ?(?=\d)/gi, 'à ')
+    .replace(/\bmontre (?=le (?:son|volume|sang)\b)/i, 'monte ')
+    .replace(/^((?:SEVEN, )?)(?:mais|m[eê]t|mes|mai|m'est|mets?)[ -](?=(?:le |la |les |du |de la |sur )?(?:volume|son|sang|song|sons|lecture|musique|suivant|muet)\b)/i, '$1mets ')
+    .replace(/\b((?:re)?mets|(?:re)?monte[rz]?|augmente[rz]?|baisse[rz]?|diminue[rz]?|coupe[rz]?|remet(?:s|tre)?)( un peu)? (?:le|de|du|les) (?:sang|cent|sens|song|sons|soin)\b/gi, '$1$2 le son')
+    .replace(/\b(?:mais|mets?|mes|mai|mise|mettez) en (?:pose|pause|pouce|pos|plus)\b/gi, 'mets en pause')
+    .replace(/^((?:SEVEN, )?)(?:lan|lens|lent|l'an|lance|blanc) (?=\S+[.!?]*$)/i, '$1lance ');
   /* Rend null si SEVEN n'est pas appelé, sinon ce qui suit son nom. */
   const appel = (texte) => {
     /* « Seven, ouvre » s'entend parfois d'un seul trait : « c'est venouvre », « sève nouvre ». */
@@ -44,7 +53,7 @@
     const sur = t.match(SUR);
     if (sur) return t.slice(sur[0].length).trim();
     for (const forme of [DOUTE, MILIEU]) {
-      const m = t.match(forme), suite = m && t.slice(m[0].length).trim();
+      const m = t.match(forme), suite = m && redresser(t.slice(m[0].length).trim());
       if (suite && ORDRE.test(suite) && !HP.ultron.comprendre(suite).vague) return suite;
     }
     return null;
@@ -52,12 +61,7 @@
 
   const corriger = (texte, noms) => {
     const suite = appel(texte);
-    let t = (suite ? 'SEVEN, ' + suite : texte.trim())
-      .replace(/\bmontre (?=le (?:son|volume)\b)/i, 'monte ')
-      .replace(/\b((?:re)?monte[rz]?|augmente[rz]?|baisse[rz]?|diminue[rz]?|coupe[rz]?|remet(?:s|tre)?)( un peu)? (?:le|de|du|les) (?:sang|cent|sens|song|sons|soin)\b/gi, '$1$2 le son')
-      .replace(/\bvolume a ?(?=\d)/gi, 'volume à ')
-      .replace(/\b(?:mais|mets?|mes|mai) en (?:pose|pause|pouce|pos|plus)\b/gi, 'mets en pause')
-      .replace(/^(SEVEN, )?(?:mais|met|mes) (?=(?:le |la |du |de la |sur )?(?:volume|son|lecture|musique|suivant|muet)\b)/i, '$1mets ');
+    let t = redresser(suite ? 'SEVEN, ' + suite : texte.trim());
     /* « Ouvre dissonnait plus » : cherche le raccourci dont le nom ressemble le plus. */
     const m = t.match(/^((?:SEVEN, )?(?:peux-tu |tu peux )?(?:ouvre[sz]?|ouvrir|lance[sz]?|lancer|mets|va sur) )(.+?)((?:,? s['’ ]?il (?:te|vous) pla[iî]t)?[.!?]*)$/i);
     if (m) {
@@ -70,6 +74,9 @@
     }
     return t;
   };
+
+  /* Le PC charge l'écoute et la voix avant d'en avoir besoin, et les garde prêtes tant qu'on écoute. */
+  const preparer = () => HP.connexion.appeler('api/ecoute/preparer', { voix: HP.voix.choixPC(), debit: HP.reglages.debit }).catch(() => {});
 
   /* ---------- Enregistrement ---------- */
   const liberer = (s) => {
@@ -138,7 +145,7 @@
     const s = session = { contexte, blocs: [], parole: false, silence: 0, duree: 0, fond: 0.004, fini: false, frequence: contexte.sampleRate };
     contexte.resume().catch(() => {});
     document.dispatchEvent(new Event('micro'));
-    HP.connexion.appeler('api/ecoute/preparer', { ok: true }).catch(() => {});
+    preparer();
     try {
       await brancher(s);
     } catch (e) {
@@ -183,12 +190,34 @@
   /* ---------- Toujours à l'écoute : attend le mot « SEVEN » ----------
      Démarre tout seul (voir « assurer »). Marche seulement quand HOME PC est affiché : un téléphone coupe le micro des pages en arrière-plan.
      Chaque phrase entendue est transcrite par le PC ; sans le mot « SEVEN », elle est oubliée. */
-  const FENETRE = 8000, LONG = 10;
+  const FENETRE = 8000, LONG = 10, PAUSE = 0.25, FIN = 0.8;
+
+  /* Le bruit de la pièce. Une musique qui passe en fait partie : sans cela, la phrase ne semblerait jamais finie tant qu'elle joue. */
+  const part = (liste, p) => [...liste].sort((a, b) => a - b)[Math.floor(liste.length * p)] || 0;
+  const bruit = () => {
+    let calme = [], tout = [], fond = 0.004, n = 0;
+    return {
+      /* Rend le seuil au-dessus duquel quelqu'un parle. « duree » : depuis combien de secondes une phrase est en cours. */
+      seuil(force, temps, parle, duree) {
+        const garder = Math.ceil(2.5 / temps);
+        tout.push(force); if (tout.length > garder) tout.shift();
+        if (!parle) { calme.push(force); if (calme.length > garder) calme.shift(); }
+        if (++n % 4 === 0) {
+          if (!parle) fond = part(calme, 0.5);
+          /* Un son continu depuis plus de trois secondes n'est pas une voix, qui a des creux : il devient le bruit de fond. */
+          else if (duree > 3) { const bas = part(tout, 0.25); if (bas > fond) { fond = bas; calme = [bas]; } }
+        }
+        return Math.max(0.01, fond * 2, Math.min(fond * 3, 0.018));
+      },
+      get fond() { return fond; },
+    };
+  };
 
   let veille = null;
   const attend = (v) => v.jusqua > performance.now();
-  const couper = (v) => { v.flux?.getTracks().forEach((p) => p.stop()); v.source?.disconnect(); v.capteur?.disconnect(); v.flux = v.source = v.capteur = null; vider(v); };
-  const vider = (v) => { v.blocs = []; v.parole = false; v.silence = v.haut = v.duree = 0; };
+  const couper = (v) => { v.flux?.getTracks().forEach((p) => p.stop()); v.source?.disconnect(); v.capteur?.disconnect(); v.flux = v.source = v.capteur = null; vider(v); v.reste = null; };
+  /* « essai » : la transcription lancée pendant une courte pause, avant d'être sûr que la phrase est finie. */
+  const vider = (v) => { v.blocs = []; v.parole = false; v.silence = v.haut = v.duree = v.vuA = 0; v.essai = null; v.suivre = true; v.avant = ''; };
   const reposer = (v) => { v.jusqua = 0; if (!v.occupe && ['ecoute', 'reflexion'].includes(document.body.dataset.ultron)) HP.sphere.etat('repos'); };
   const ecouterLaSuite = (v) => {
     v.jusqua = performance.now() + FENETRE;
@@ -204,7 +233,7 @@
     if (!v) return;
     veille = null;
     v.fini = true;
-    clearTimeout(v.minuteur); clearInterval(v.garde);
+    clearTimeout(v.minuteur); clearTimeout(v.rappel); clearInterval(v.garde);
     couper(v);
     v.contexte.close().catch(() => {});
     v.ecran?.release().catch(() => {});
@@ -217,6 +246,7 @@
     /* Le micro s'éteint pendant la réponse : SEVEN ne s'entend pas parler et sa voix garde son volume. */
     v.occupe = true;
     v.jusqua = 0;
+    clearTimeout(v.rappel);
     /* Avant le tout premier appui, l'iPhone ne laisse jouer un son que si le micro est ouvert : on le garde, sans l'écouter. */
     if (HP.voix.touche) couper(v);
     try {
@@ -232,61 +262,113 @@
     try { return (await HP.connexion.appeler('api/ecoute/appel', { age: Math.min(60, (performance.now() - entendu) / 1000), force }, 3000)).repondre !== false; } catch { return true; }
   };
 
-  const juger = async (v, blocs) => {
-    if (v.envoi) return; /* le PC transcrit déjà : on laisse passer */
+  const noms = () => HP.raccourcis.tous().map((r) => r.nom);
+  const transcrire = (v, blocs) => HP.connexion.appeler('api/ecouter', son16(blocs, v.frequence), 20000).then((r) => { v.pannes = 0; return r.texte; });
+
+  /* Fait ce que dit la phrase. « entendu » : le moment où elle a été dite. */
+  const traiter = async (v, texte, suite, entendu) => {
+    const apres = appel(texte), phrase = corriger(apres === null ? texte : apres, noms());
+    const plein = /[a-zà-ÿ0-9]/i.test(phrase);
+    if (apres !== null && !await estPourMoi(entendu, suite)) { if (suite) reposer(v); return; }
+    if (veille !== v || v.occupe) return;
+    if (plein && (apres !== null || suite)) await obeir(v, phrase);
+    else if (apres !== null) {
+      /* Le nom seul : le micro reste ouvert, car la demande suit souvent. « Oui ? » ne vient que si rien ne suit. */
+      ecouterLaSuite(v);
+      clearTimeout(v.rappel);
+      v.rappel = setTimeout(() => { if (veille === v && attend(v) && !v.parole && !v.envoi && !v.occupe) obeir(v, ''); }, 1200);
+    } else if (suite) ecouterLaSuite(v);
+  };
+  const rate = (v, suite) => {
+    if (veille === v && ++v.pannes >= 3) { arreterVeille(); attendre(); } else if (suite) reposer(v);
+  };
+
+  /* La phrase est finie. « pret » : sa transcription, si elle a déjà commencé. */
+  const juger = async (v, blocs, pret = null, entendu = performance.now()) => {
+    if (v.envoi) { v.reste = { blocs, pret, entendu }; return; } /* le PC termine la phrase d'avant : celle-ci passe juste après */
     v.envoi = true;
-    const suite = attend(v), entendu = performance.now();
+    const suite = attend(v);
     if (suite) HP.sphere.etat('reflexion');
     try {
-      const { texte } = await HP.connexion.appeler('api/ecouter', son16(blocs, v.frequence), 20000);
-      v.pannes = 0;
+      let texte = await (pret || transcrire(v, blocs));
+      /* Un nombre a pu être coupé (« cinq… » pour « cinquante ») : on réécoute la phrase entière. */
+      if (pret && blocs && /\d|\b(?:cinq|six|sept|dix|vingt|quatre|trente|soixante)\b/i.test(texte) && !/(?:%|pour cent)[.!?]*$/i.test(texte)) texte = await transcrire(v, blocs);
       if (veille !== v || v.occupe) return;
-      const apres = appel(texte), phrase = corriger(apres === null ? texte : apres, HP.raccourcis.tous().map((r) => r.nom));
-      const plein = /[a-zà-ÿ0-9]/i.test(phrase);
-      if (apres !== null && !await estPourMoi(entendu, suite)) return;
-      if (veille !== v || v.occupe) return;
-      if (apres !== null) await obeir(v, plein ? phrase : '');
-      else if (suite && plein) await obeir(v, phrase);
-      else if (suite) ecouterLaSuite(v);
-    } catch (e) {
-      if (veille === v && ++v.pannes >= 3) { arreterVeille(); attendre(); }
-      else if (suite) reposer(v);
-    } finally { v.envoi = false; }
+      await traiter(v, texte, suite, entendu);
+    } catch { rate(v, suite); } finally {
+      v.envoi = false;
+      const r = v.reste;
+      v.reste = null;
+      if (r && veille === v && !v.occupe) juger(v, r.blocs, r.pret, r.entendu);
+    }
+  };
+
+  /* Une courte pause suffit pour un ordre complet comme « mets en pause » ou « volume à 50 ». Une recherche ou un arrêt du PC attend la vraie fin. */
+  const anticiper = async (v, continu) => {
+    const essai = v.essai = { son: transcrire(v, v.blocs.slice()), fini: false }, suite = attend(v), entendu = performance.now(), { blocs } = v, envoyes = blocs.length;
+    v.vuA = v.duree;
+    essai.son.catch(() => {});
+    let texte;
+    try { texte = await essai.son; } catch { return; } finally { essai.fini = true; }
+    const apres = appel(texte);
+    if (apres === null && !suite) {
+      /* Une musique ou une conversation : on ne garde que la fin, pour ne pas faire transcrire toujours plus long au PC. */
+      if (v.blocs === blocs) { v.suivre = false; blocs.splice(0, Math.max(0, envoyes - Math.ceil(1.5 * v.frequence / blocs[0].length))); }
+      return;
+    }
+    v.suivre = true;
+    if (veille !== v || v.occupe || v.envoi || v.essai !== essai) return; /* la personne parle encore, ou la phrase est déjà traitée */
+    if (!suite) HP.sphere.etat('ecoute'); /* la sphère montre tout de suite que le nom a été entendu */
+    const phrase = corriger(apres === null ? texte : apres, noms()), net = /[a-zà-ÿ0-9]/i.test(phrase) && HP.ultron.comprendre(phrase).net;
+    /* Avec une musique forte, la pause ne s'entend pas : deux transcriptions identiques de suite la remplacent. */
+    if (net && (!continu || v.avant === phrase)) { vider(v); juger(v, null, essai.son, entendu); }
+    v.avant = phrase;
   };
 
   const demarrerVeille = async () => {
     const contexte = new (window.AudioContext || window.webkitAudioContext)();
-    const v = veille = { contexte, frequence: contexte.sampleRate, fond: 0.004, jusqua: 0, pannes: 0 };
+    const v = veille = { contexte, frequence: contexte.sampleRate, bruit: bruit(), jusqua: 0, pannes: 0 };
     vider(v);
     contexte.resume().catch(() => {});
-    HP.connexion.appeler('api/ecoute/preparer', { ok: true }).catch(() => {});
+    preparer();
     v.capter = (bloc) => {
       v.vu = performance.now();
       /* SEVEN parle ou travaille : on n'écoute pas. */
       if (v.fini || v.occupe || ['parole', 'execution', 'reflexion'].includes(document.body.dataset.ultron)) { if (v.blocs.length) vider(v); return; }
-      const temps = bloc.length / v.frequence, force = puissance(bloc), seuil = Math.max(0.01, v.fond * 3);
+      const temps = bloc.length / v.frequence, force = puissance(bloc), seuil = v.bruit.seuil(force, temps, v.parole, v.duree);
       v.blocs.push(bloc);
-      if (attend(v)) HP.sphere.niveau(Math.min(1, Math.sqrt(Math.max(0, force - v.fond)) * 2.6));
-      if (force > seuil) { v.haut += temps; v.silence = 0; if (v.haut > 0.12) v.parole = true; } else { v.haut = 0; v.silence += temps; }
-      v.fond += (force - v.fond) * (force > seuil ? 0.004 : 0.08); /* une télévision allumée finit par compter comme du bruit de fond */
+      if (attend(v)) HP.sphere.niveau(Math.min(1, Math.sqrt(Math.max(0, force - v.bruit.fond)) * 2.6));
+      if (force > seuil) {
+        v.haut += temps;
+        if (v.haut > 0.12) { v.parole = true; v.silence = 0; if (v.essai && !v.essai.continu) v.essai = null; }
+      } else { v.haut = 0; v.silence += temps; }
       if (!v.parole) {
         const garder = Math.ceil(0.6 / temps);
         if (v.blocs.length > garder) v.blocs.splice(0, v.blocs.length - garder);
         return;
       }
       v.duree += temps;
-      if (v.silence > 0.8 || v.duree > LONG) { const b = v.blocs; vider(v); juger(v, b); }
+      if (v.silence > FIN || v.duree > LONG) {
+        const { blocs, essai } = v, pret = v.silence > FIN && essai && !essai.continu ? essai.son : null;
+        const nomVu = document.body.dataset.ultron === 'ecoute' && !attend(v);
+        vider(v);
+        if (nomVu) HP.sphere.etat('repos');
+        juger(v, blocs, pret);
+      } else if (v.envoi) { /* le PC est occupé */ }
+      else if (v.silence > PAUSE) { if ((!v.essai || v.essai.continu && v.essai.fini) && (v.suivre || v.duree - v.vuA > 1.5)) anticiper(v, false); }
+      else if (v.suivre && v.duree - v.vuA > 1.5 && (!v.essai || v.essai.fini)) { anticiper(v, true); if (v.essai) v.essai.continu = true; }
     };
     document.dispatchEvent(new Event('micro'));
     try { await brancher(v); } catch (e) { if (veille === v) echec(e); return; }
     if (veille !== v) return;
     essais = 0;
     garderEcran(v);
+    v.pretA = performance.now();
     v.vu = performance.now();
     contexte.onstatechange = () => { v.vu = performance.now(); document.dispatchEvent(new Event('micro')); };
     document.dispatchEvent(new Event('micro'));
     /* Appel téléphonique, Siri… : le micro peut être coupé sans prévenir. */
-    v.garde = setInterval(() => { if (!v.occupe && v.flux && contexte.state !== 'suspended' && performance.now() - v.vu > 8000) { arreterVeille(); attendre(); } }, 3000);
+    v.garde = setInterval(() => { if (performance.now() - v.pretA > 240000) { v.pretA = performance.now(); preparer(); } if (!v.occupe && v.flux && contexte.state !== 'suspended' && performance.now() - v.vu > 8000) { arreterVeille(); attendre(); } }, 3000);
     if (!HP.stockage.lire('veilleVue', false)) {
       HP.stockage.ecrire('veilleVue', true);
       HP.message('SEVEN vous écoute. Dites par exemple « SEVEN, ouvre YouTube », d’une seule traite.');
@@ -321,7 +403,7 @@
   }, true);
 
   HP.ecoute = {
-    corriger, son16, appel,
+    corriger, son16, appel, bruit,
     actif: () => !!session,
     veille: () => !!veille,
     /* 'active', 'appui' (un appui est attendu), 'pause' (le micro revient tout seul), 'coupee' ou 'impossible' */

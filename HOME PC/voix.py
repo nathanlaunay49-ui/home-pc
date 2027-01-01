@@ -212,10 +212,12 @@ class Supertonic(Famille):
 
 
 class Parole:
-    GARDEES = 40  # phrases courtes déjà dites, environ 8 Mo : « Oui ? » ou « Je mets en pause. » partent sans attendre
+    GARDEES = 80  # phrases courtes déjà dites, environ 16 Mo : « Oui ? » ou « Je mets en pause. » partent sans attendre
+    COURANTES = ("Oui ?", "Je mets en pause.", "Je reprends la lecture.", "Je monte le volume.", "Je baisse le volume.", "Je passe au suivant.",
+                 "Je coupe le son.", "Je remets le son.", "C’est fait.", *(f"Volume à {n} pour cent." for n in (50, 30, 20, 40, 60, 70, 80, 100)))
 
     def __init__(self, donnees):
-        self.dites, self.verrou = {}, threading.Lock()
+        self.dites, self.verrou, self.avance = {}, threading.Lock(), threading.Lock()
         self.familles = {"piper": Piper(donnees), "supertonic": Supertonic(donnees)}
 
     def famille(self, voix):
@@ -223,6 +225,26 @@ class Parole:
 
     def lister(self):
         return [{"id": i, "nom": v[0], "description": v[1], **self.famille(i).etat()} for i, v in VOIX.items()]
+
+    def preparer(self, voix, debit):
+        """Un appareil écoute : charge la voix et fabrique d'avance les réponses courantes, une par une, sans accaparer le PC."""
+        famille = self.famille(voix)
+        famille.dernier = time.monotonic()
+        if not famille.installee or not self.avance.acquire(blocking=False):
+            return
+
+        def fil():
+            try:
+                for texte in self.COURANTES:
+                    if (texte, voix, debit) not in self.dites:
+                        self.dire(texte, voix, debit)
+                        time.sleep(1)
+            except Exception as e:  # la voix sera fabriquée à la demande
+                print(f"La voix n'a pas pu être préparée : {e}", flush=True)
+            finally:
+                self.avance.release()
+
+        threading.Thread(target=fil, daemon=True).start()
 
     def dire(self, texte, voix, debit=1.0):
         """Rend un fichier WAV."""
