@@ -20,17 +20,36 @@
   document.addEventListener('raccourcis', dessinerApps);
 
   /* ---------- Barre du bas ---------- */
-  const ONGLETS = { accueil: 'Accueil', souris: 'Souris', clavier: 'Clavier', audio: 'Audio', ecran: 'Écran', plus: 'Plus' };
-  $('#barre').append(...Object.entries(ONGLETS).map(([cle, nom]) =>
-    el('button', { type: 'button', 'data-vue': cle, onclick: () => HP.vues.aller(cle) }, icone(cle), el('span', {}, nom))));
+  /* Chaque onglet réunit une ou plusieurs pages ; il rouvre la dernière utilisée. */
+  const ONGLETS = {
+    accueil: { nom: 'Accueil', pages: { accueil: 'Accueil' } },
+    controle: { nom: 'Contrôle', pages: { souris: 'Souris', clavier: 'Clavier', ecran: 'Écran' } },
+    lecteur: { nom: 'Lecteur', pages: { audio: 'En cours', fichiers: 'Mes fichiers' } },
+    plus: { nom: 'Plus', pages: { plus: 'Plus' } },
+  };
+  const dernieres = HP.stockage.lire('pages', {}) || {};
+  const ouvrirOnglet = (cle) => {
+    const pages = Object.keys(ONGLETS[cle].pages);
+    if (!pages.includes(HP.vues.courante())) HP.vues.aller(pages.includes(dernieres[cle]) ? dernieres[cle] : pages[0]);
+  };
+  const boutons = Object.entries(ONGLETS).map(([cle, o]) =>
+    el('button', { type: 'button', 'data-onglet': cle, onclick: () => ouvrirOnglet(cle) }, icone(cle), el('span', {}, o.nom)));
+  /* Le micro est au milieu de la barre, sous le pouce. En paysage, c'est celui du haut qui sert. */
+  boutons.splice(2, 0, el('button', { type: 'button', class: 'micro', 'aria-label': 'Parler à SEVEN', 'aria-pressed': 'false' }));
+  $('#barre').append(...boutons);
   document.addEventListener('vue', () => {
-    for (const b of $('#barre').children) b.toggleAttribute('aria-current', b.dataset.vue === (HP.vues.courante() === 'fichiers' ? 'audio' : HP.vues.courante()));
+    const vue = HP.vues.courante(), [cle, onglet] = Object.entries(ONGLETS).find(([, o]) => vue in o.pages) || [];
+    for (const b of $('#barre').children) if (b.dataset.onglet) b.toggleAttribute('aria-current', b.dataset.onglet === cle);
+    const pages = onglet ? Object.entries(onglet.pages) : [];
+    if (pages.length > 1 && dernieres[cle] !== vue) { dernieres[cle] = vue; HP.stockage.ecrire('pages', dernieres); }
+    $('#onglets').hidden = pages.length < 2;
+    $('#onglets').replaceChildren(...(pages.length < 2 ? [] : pages.map(([p, nom]) => el('button', { type: 'button', 'aria-current': p === vue && 'page', onclick: () => HP.vues.aller(p) }, nom))));
     fermerCommande();
   });
 
   /* ---------- Barre supérieure ---------- */
   $('#valider').append(icone('recherche'));
-  $('#micro').append(icone('micro'));
+  for (const b of document.querySelectorAll('.micro')) b.append(icone('micro'));
   $('#reglages').append(icone('reglages'));
   $('#reglages').onclick = HP.editeur.reglages;
   $('#connexion').onclick = () => (HP.connexion.etat === 'relie' || HP.connexion.horsLigne() ? HP.editeur.reglages() : HP.editeur.liaison());
@@ -68,17 +87,20 @@
     $('#saisie').focus();
   };
   $('#sphere').onclick = () => (HP.vues.courante() === 'conversation' ? HP.vues.aller('accueil') : converser());
-  $('#micro').onclick = () => {
+  $('#ecrire').onclick = converser;
+  for (const b of document.querySelectorAll('.micro')) b.onclick = () => {
     if (!HP.ecoute.actif()) document.activeElement?.blur();
     HP.ecoute.basculer();
   };
   $('#mains-libres').onclick = () => HP.ecoute.mainsLibres();
   document.addEventListener('micro', () => {
     const actif = HP.ecoute.actif();
-    $('#micro').setAttribute('aria-pressed', actif);
+    for (const b of document.querySelectorAll('.micro')) {
+      b.setAttribute('aria-pressed', actif);
+      b.setAttribute('aria-label', actif ? 'Terminer la phrase' : 'Parler à SEVEN');
+    }
     $('#mains-libres').setAttribute('aria-pressed', HP.ecoute.veille());
     nommerEtat();
-    $('#micro').setAttribute('aria-label', actif ? 'Terminer la phrase' : 'Parler à SEVEN');
     if (actif && !['accueil', 'conversation'].includes(HP.vues.courante())) HP.vues.aller('conversation');
   });
   document.addEventListener('resultat', (e) => HP.sphere.eclat(e.detail));
@@ -127,6 +149,9 @@
   /* ---------- Fenêtre : fermer en touchant à côté ---------- */
   $('#fenetre').addEventListener('click', (e) => { if (e.target === e.currentTarget && !e.currentTarget.querySelector('form')) e.currentTarget.close(); });
   $('#fenetre').addEventListener('close', () => document.body.append($('#message')));
+
+  /* Les messages du bas se posent juste au-dessus de la barre, quelle que soit sa hauteur. */
+  new ResizeObserver(() => document.documentElement.style.setProperty('--pied', document.querySelector('footer').offsetHeight + 'px')).observe(document.querySelector('footer'));
 
   /* ---------- Clavier du téléphone : garder la saisie visible (surtout sur iOS) ---------- */
   const vv = window.visualViewport;

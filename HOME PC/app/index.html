@@ -31,7 +31,8 @@
     <input id="requete" type="search" enterkeyhint="search" autocomplete="off" placeholder="Rechercher" aria-label="Rechercher">
     <button type="submit" id="valider" aria-label="Lancer la recherche"></button>
   </form>
-  <button type="button" id="micro" aria-label="Parler à SEVEN" aria-pressed="false"></button>
+  <nav id="onglets" aria-label="Choisir la page" hidden></nav>
+  <button type="button" id="micro" class="micro" aria-label="Parler à SEVEN" aria-pressed="false"></button>
   <button type="button" id="connexion"><i></i><span></span></button>
   <button type="button" id="reglages" aria-label="Réglages"></button>
   <div id="bandeau-maj" hidden></div>
@@ -44,12 +45,16 @@
   <section id="vue" aria-live="polite"></section>
   <section id="ultron" aria-label="SEVEN">
     <button type="button" id="sphere" aria-label="Ouvrir la conversation avec SEVEN"><canvas></canvas></button>
-    <button type="button" id="mains-libres" aria-pressed="false">Mains libres</button>
+    <button type="button" id="ecrire" class="puce">Écrire</button>
+    <button type="button" id="mains-libres" class="puce" aria-pressed="false">Mains libres</button>
     <div class="legende"><strong>SEVEN</strong><span id="etat">En veille</span><p id="entendu" aria-live="polite"></p></div>
   </section>
 </main>
 
-<nav id="barre" aria-label="Navigation"></nav>
+<footer>
+  <div id="en-cours" role="group" aria-label="Lecture et volume du PC" hidden></div>
+  <nav id="barre" aria-label="Navigation"></nav>
+</footer>
 <div id="commande" hidden></div>
 <div id="message" role="status" hidden></div>
 <dialog id="fenetre" aria-labelledby="titre-fenetre"></dialog>

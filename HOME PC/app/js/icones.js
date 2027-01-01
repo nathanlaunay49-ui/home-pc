@@ -4,6 +4,11 @@ window.HP = window.HP || {};
 HP.dessins = {
   accueil: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />',
   souris: '<rect x="5" y="2" width="14" height="20" rx="7" /><path d="M12 6v4" />',
+  controle: '<rect x="7" y="2" width="10" height="20" rx="3" /><circle cx="12" cy="8" r="2.2" /><path d="M10.500 14h.01M13.500 14h.01M10.500 17.500h.01M13.500 17.500h.01" />',
+  lecteur: '<rect width="20" height="16" x="2" y="4" rx="3" /><path d="m10 9 5 3-5 3z" />',
+  marche: '<path d="M12 2v10" /><path d="M18.400 6.600a9 9 0 1 1-12.800 0" />',
+  lune: '<path d="M20 14.200A8.500 8.500 0 1 1 9.800 4a6.800 6.800 0 0 0 10.200 10.200z" />',
+  moinsfin: '<path d="M5 12h14" />',
   clavier: '<path d="M10 8h.01" /><path d="M12 12h.01" /><path d="M14 8h.01" /><path d="M16 12h.01" /><path d="M18 8h.01" /><path d="M6 8h.01" /><path d="M7 16h10" /><path d="M8 12h.01" /><rect width="20" height="16" x="2" y="4" rx="2" />',
   audio: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" />',
   ecran: '<rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" />',

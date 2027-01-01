@@ -16,19 +16,18 @@
     const recherches = h.filter((c) => c.action === 'rechercher').slice(0, 4);
     return [
       el('div', { class: 'horloge' }, horloge()),
-      HP.medias.bandeau(),
-      el('h2', {}, 'Derniers raccourcis'),
+      el('h2', { class: recents.length ? null : 'si-vide' }, 'Derniers raccourcis'),
       recents.length
         ? el('div', { class: 'recents' }, recents.map((c) => {
           const r = HP.raccourcis.trouver(c.raccourci);
           return el('button', { type: 'button', onclick: () => HP.commandes.ouvrir(r) }, HP.raccourcis.pastille(r), el('span', {}, r.nom));
         }))
-        : el('p', { class: 'vide' }, 'Touchez une application : elle restera ici, à portée de main.'),
-      el('h2', {}, 'Dernières recherches'),
+        : el('p', { class: 'vide si-vide' }, 'Touchez une application : elle restera ici, à portée de main.'),
+      el('h2', { class: recherches.length ? null : 'si-vide' }, 'Dernières recherches'),
       recherches.length
         ? el('ul', { class: 'recherches' }, recherches.map((c) => el('li', {}, el('button', { type: 'button', onclick: () => HP.commandes.rechercher(c.requete, c.moteur) },
           icone('recherche'), el('span', {}, c.requete), el('small', {}, HP.commandes.MOTEURS[c.moteur].nom)))))
-        : el('p', { class: 'vide' }, 'Vos recherches s’afficheront ici pour les relancer d’un geste.'),
+        : el('p', { class: 'vide si-vide' }, 'Vos recherches s’afficheront ici pour les relancer d’un geste.'),
     ];
   };
 
@@ -59,40 +58,44 @@
 
   /* ---------- Souris et clavier : manette.js. Audio : medias.js. Écran : ecran.js ---------- */
   const { souris, clavier } = HP.manette;
-  const mesFichiers = () => el('button', { type: 'button', class: 'bouton discret grand', onclick: () => HP.vues.aller('fichiers') }, icone('dossier'), 'Mes films et musiques');
-  const audio = () => [...HP.medias.audio(), mesFichiers()];
+  const audio = () => HP.medias.audio();
   const fichiers = () => HP.fichiers.vue();
   const ecran = () => HP.ecran.vue();
 
-  /* ---------- Veille et arrêt ---------- */
+  /* ---------- Plus ---------- */
   const alimentation = () => {
-    const quand = el('select', { id: 'quand', 'aria-label': 'Quand' }, [[0, 'Maintenant'], [15, 'Dans 15 minutes'], [30, 'Dans 30 minutes'], [45, 'Dans 45 minutes'], [60, 'Dans 1 heure'], [90, 'Dans 1 h 30'], [120, 'Dans 2 heures']]
+    const quand = el('select', { id: 'quand' }, [[0, 'Maintenant'], [15, 'Dans 15 minutes'], [30, 'Dans 30 minutes'], [45, 'Dans 45 minutes'], [60, 'Dans 1 heure'], [90, 'Dans 1 h 30'], [120, 'Dans 2 heures']]
       .map(([v, t]) => el('option', { value: v }, t)));
-    const b = (nom, commande) => el('button', { type: 'button', onclick: async () => { const r = await HP.commandes.energie(commande, Number(quand.value)); if (!r.envoyee) HP.message(r.raison); } }, nom);
-    return el('div', { class: 'etats' }, quand, b('Mettre en veille', 'veille'), b('Éteindre', 'eteindre'), b('Redémarrer', 'redemarrer'));
+    const b = (nom, ic, commande) => el('button', { type: 'button', onclick: async () => { const r = await HP.commandes.energie(commande, Number(quand.value)); if (!r.envoyee) HP.message(r.raison); } }, icone(ic), nom);
+    return [el('label', { class: 'rangee' }, el('span', {}, 'Quand'), quand),
+      el('div', { class: 'tuiles' }, b('Veille', 'lune', 'veille'), b('Éteindre', 'marche', 'eteindre'), b('Redémarrer', 'defaut', 'redemarrer'))];
   };
+  const rangee = (ic, nom, faire) => el('button', { type: 'button', class: 'rangee', onclick: faire }, icone(ic), el('span', {}, nom), icone('suite'));
 
   const plus = () => [
-    el('h2', {}, 'Alimentation du PC'),
-    alimentation(),
-    el('label', { class: 'bascule' }, el('span', {}, 'Baisser le son en douceur avant la fin d’une minuterie'), el('input', { id: 'reg-doux', type: 'checkbox', role: 'switch', checked: HP.reglages.doux, onchange: (e) => HP.changerReglage('doux', e.target.checked) })),
+    el('h2', {}, 'Éteindre le PC'),
+    ...alimentation(),
     el('p', { class: 'note' }, 'Vous aurez toujours quelques secondes pour annuler. Pour pouvoir rallumer le PC à distance, préférez la veille.'),
+    el('label', { class: 'bascule' }, el('span', {}, 'Baisser le son en douceur avant la fin d’une minuterie'), el('input', { id: 'reg-doux', type: 'checkbox', role: 'switch', checked: HP.reglages.doux, onchange: (e) => HP.changerReglage('doux', e.target.checked) })),
     el('h2', {}, 'Sur le PC'),
-    el('div', { class: 'etats' },
-      el('button', { type: 'button', onclick: async () => { const r = await HP.commandes.accueil(); HP.message(r.envoyee ? 'L’accueil est affiché sur le PC.' : r.raison); } }, icone('accueil'), 'Afficher l’accueil'),
-      el('button', { type: 'button', onclick: () => HP.vues.aller('fichiers') }, icone('dossier'), 'Mes films et musiques'),
-      el('button', { type: 'button', onclick: HP.allumage.regler }, icone('lecture'), 'Allumer à distance')),
-    el('h2', {}, 'États de SEVEN'),
-    el('div', { class: 'etats' }, Object.entries(HP.sphere.ETATS).map(([cle, e]) => el('button', { type: 'button', 'data-etat': cle, onclick: () => HP.ultron.montrer(cle) }, e.nom))),
+    el('div', { class: 'rangees' },
+      rangee('accueil', 'Afficher l’accueil', async () => { const r = await HP.commandes.accueil(); HP.message(r.envoyee ? 'L’accueil est affiché sur le PC.' : r.raison); }),
+      rangee('dossier', 'Mes films et musiques', () => HP.vues.aller('fichiers')),
+      rangee('marche', 'Allumer à distance', HP.allumage.regler)),
     el('h2', {}, 'Application'),
-    el('div', { class: 'etats' },
-      el('button', { type: 'button', onclick: () => HP.editeur.raccourci() }, icone('ajouter'), 'Ajouter un raccourci'),
-      el('button', { type: 'button', onclick: () => HP.editeur.raccourci({ type: 'scene' }) }, icone('ajouter'), 'Créer une scène'),
-      el('button', { type: 'button', onclick: () => HP.editeur.reglages() }, icone('reglages'), 'Réglages'),
-      document.fullscreenEnabled && el('button', { type: 'button', onclick: () => {
+    el('div', { class: 'rangees' },
+      rangee('ajouter', 'Ajouter un raccourci', () => HP.editeur.raccourci()),
+      rangee('ajouter', 'Créer une scène', () => HP.editeur.raccourci({ type: 'scene' })),
+      rangee('reglages', 'Réglages', () => HP.editeur.reglages()),
+      document.fullscreenEnabled && rangee('plein', 'Plein écran', () => {
         const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
         p.catch(() => HP.message('Ce navigateur refuse le plein écran.'));
-      } }, icone('ecran'), 'Plein écran')),
+      })),
+    el('h2', {}, 'États de SEVEN'),
+    el('div', { class: 'etats' }, Object.entries(HP.sphere.ETATS).map(([cle, e]) => el('button', { type: 'button', 'data-etat': cle, onclick: () => {
+      if (!document.querySelector('#ultron').offsetHeight) HP.vues.aller('accueil'); /* sur téléphone, la sphère est sur l'accueil */
+      HP.ultron.montrer(cle);
+    } }, e.nom))),
   ];
 
   const VUES = { accueil, conversation, souris, clavier, audio, ecran, plus, fichiers };

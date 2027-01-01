@@ -1,17 +1,17 @@
-bws+ZhJxIrBbAgvZYYYmNQjV0lQu5qPPwI1KM/+PEltKZMTD7qoTZx4VjC+O0ckTEoBYDu43ibvfu0GVWF/dCA==
+K72ZjCFjgt0daFS9CAjBb990QsL5xUDTLUcjHViLRfwnMIYxQWHfN8EehAb/a7s2vsBadaJFJMo/1hw+dQ1fBQ==
 {
-"version": 18,
-"etiquette": "f944cd6ac505172fa5b81aea226ac5967f5712d6",
+"version": 19,
+"etiquette": "397bf0320cc27fb55e59e1ad07b4b18f3f3851a6",
 "notes": [
-"ULTRON s'appelle maintenant SEVEN. Dites « Seven, ouvre YouTube ».",
-"Nouvelle sphère, sur la télé comme sur le téléphone : cœur lumineux, filaments, voiles et éclats.",
-"L'écran de la télé montre seulement l'heure, la date et la sphère. Tout se commande depuis le téléphone.",
-"L'application du téléphone est plus épurée, avec toutes ses fonctions."
+"Application du téléphone plus simple : quatre onglets, et le micro de SEVEN au centre, sous le pouce.",
+"Pause et volume toujours à portée, au-dessus de la barre du bas.",
+"« Contrôle » réunit la souris, le clavier et l'écran. « Lecteur » réunit la lecture en cours et vos fichiers.",
+"Page « Plus » plus claire, avec de grandes lignes. Toutes les commandes sont gardées."
 ],
 "fichiers": {
 "LISEZ-MOI.md": [
-"2079a513edeb020e70719f0f1f48abcc3ba918b4860ccae50bb64ea63b473b10",
-14142
+"f0a354b7c06a0245a4faee2c7f698f079a792fde074cfee59eb77854edefb791",
+14835
 ],
 "Lancer HOME PC.bat": [
 "e33aba1402b52f44151e4f57802c8a64149e47484b74e60488d12e414a9f5caa",
@@ -22,8 +22,8 @@ bws+ZhJxIrBbAgvZYYYmNQjV0lQu5qPPwI1KM/+PEltKZMTD7qoTZx4VjC+O0ckTEoBYDu43ibvfu0GV
 5400
 ],
 "app/css/style.css": [
-"468847311645aca209b9febe261de0d8c91fc90abcffc3c89a862c03f1211f8c",
-33042
+"84f4ee61c4c89fe9226185d0aaeff10ab2fabcf72d57c752421e22b68c50c5ab",
+36226
 ],
 "app/icones/icone-180.png": [
 "2f06f8c97f931071ed738dc88449a8a48bcc188b05bf9440ebbb6531b779c74c",
@@ -38,16 +38,16 @@ bws+ZhJxIrBbAgvZYYYmNQjV0lQu5qPPwI1KM/+PEltKZMTD7qoTZx4VjC+O0ckTEoBYDu43ibvfu0GV
 214004
 ],
 "app/index.html": [
-"6344dea4eb25966799f4f8ab4e0a5745cb30a3c4209d50bb43ec302844d82b8f",
-3678
+"c98587f0d1b6e72eaf294cbe3f9fc440156e1a9e62d3e4bc1a4dcb86ef94a273",
+3942
 ],
 "app/js/allumage.js": [
 "2dd1155a4a59ab8692080507df8cb099b5d815c880142e3c9015b7f94710bba3",
 4200
 ],
 "app/js/app.js": [
-"1f6ece819048a0c5f584c991e1299216a1bc782da02881fbf943d6a398946503",
-9839
+"34c6ac438b94fa891bc237ff4ef94c4412fc193c43472e147296df7ce0f7c128",
+11607
 ],
 "app/js/base.js": [
 "8961cde12ff7c1394390a3e9caa084b63396ec6dbe9eb1732771cd52256a10d8",
@@ -78,8 +78,8 @@ bws+ZhJxIrBbAgvZYYYmNQjV0lQu5qPPwI1KM/+PEltKZMTD7qoTZx4VjC+O0ckTEoBYDu43ibvfu0GV
 4117
 ],
 "app/js/icones.js": [
-"d25bb0229c1bcba868c38c5f01b12116e1d07dd1b686926533f9a1e6e0465af0",
-27468
+"f4c0181e28f8f4600357df7c624a3a4d532316a73d41fb2cd73917491bd10f7a",
+27947
 ],
 "app/js/lib/jsQR.js": [
 "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
@@ -94,8 +94,8 @@ bws+ZhJxIrBbAgvZYYYmNQjV0lQu5qPPwI1KM/+PEltKZMTD7qoTZx4VjC+O0ckTEoBYDu43ibvfu0GV
 11179
 ],
 "app/js/medias.js": [
-"dede7eb10b2b24d32ef5d46d8b0fce445deea51603280345477c2aafff002776",
-5678
+"9abd86ab53d11c67509bab536f6c600bacc4dab9819bdeeb623b888a644c2a2c",
+6767
 ],
 "app/js/micro.js": [
 "38858aca18645d64a7813acaa2cbaabd0b0d0019f141229a84420f7e4aad444f",
@@ -126,8 +126,8 @@ bws+ZhJxIrBbAgvZYYYmNQjV0lQu5qPPwI1KM/+PEltKZMTD7qoTZx4VjC+O0ckTEoBYDu43ibvfu0GV
 26064
 ],
 "app/js/vues.js": [
-"b6dccf4298ebbb4db9531fde8cd0d3397ad1c7b27fadc95716402c7c26791f13",
-7418
+"44b4f02fd64f3a38e69e9b4673d26eefc9c7cee4a145742d1845f372f81211e6",
+7375
 ],
 "app/manifest.webmanifest": [
 "1f99192d77c1bd69cd49f8c6e5188dbf7f0e153406998c6c0872bf08de721caa",
@@ -5782,7 +5782,7 @@ bws+ZhJxIrBbAgvZYYYmNQjV0lQu5qPPwI1KM/+PEltKZMTD7qoTZx4VjC+O0ckTEoBYDu43ibvfu0GV
 1944
 ],
 "serveur.py": [
-"ed1269dc2f5cf6f19735c1b7c09797ba857d13d767c12110c3bd907c39c90490",
+"c0233f805c12810beb9f116705afc0248543ec39dcf7d072fb765de514edd7f0",
 45374
 ],
 "video.py": [
