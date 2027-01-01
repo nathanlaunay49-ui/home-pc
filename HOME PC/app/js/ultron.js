@@ -184,6 +184,26 @@
     return v(m[1] === 'avance' ? 'J’avance.' : 'Je recule.', m[1] === 'avance' ? 'avancer' : 'reculer', Math.max(1, Math.round(s / 10)));
   };
 
+  /* ---------- YouTube sur la télé ---------- */
+  const SUR_TELE = /\b(?:sur|a|dans) (?:la |ma )?(?:tele|television|televiseur)\b/, SUR_PC = /\bsur (?:le |mon |l )?(?:pc|ordinateur|ordi)\b/;
+  const comprendreTele = (phrase) => {
+    const dite = SUR_TELE.test(phrase);
+    if (SUR_PC.test(phrase) || !(dite || HP.reglages.tele)) return null;
+    const n = sansPolitesse(phrase.replace(SUR_TELE, ' ').replace(/\s+/g, ' ').trim());
+    const ordre = (reponse, commande, requete) => ({ reponse, faire: async () => {
+      const r = await HP.commandes.tele(commande, requete);
+      return !r.envoyee ? { ...r, dit: true } : commande === 'video' ? { ...r, reponse: `Je lance ${r.titre} sur la télé.` } : r;
+    } });
+    if (dite && /^(?:mets? (?:en )?pause|pause|stop|arrete)$/.test(n)) return ordre('Je mets la télé en pause.', 'pause');
+    if (dite && /^(?:reprends?|lecture|play|continue)(?: la (?:lecture|video))?$/.test(n)) return ordre('Je reprends la lecture sur la télé.', 'lecture');
+    if (!/\byou ?tube\b/.test(n) || /\b(?:plein ecran|sous titres)\b/.test(n)) return null;
+    if (/^(?:ferme|fermer|quitte|quitter|eteins) you ?tube$/.test(n)) return ordre('Je ferme YouTube sur la télé.', 'fermer');
+    if (/^(?:(?:ouvre|ouvres|ouvrir|lance|lances|lancer|mets|met|mettre|demarre|va|affiche) (?:moi |nous )?(?:sur )?)?you ?tube$/.test(n)) return ordre('J’ouvre YouTube sur la télé.', 'ouvrir');
+    const m = n.match(/^(?:ouvre|lances?|lancer|mets?|mettre|joues?|regarder?|recherches?|rechercher|cherches?|chercher|trouves?|trouver) (?:moi |nous )?(.+)$/);
+    const sujet = m && m[1].replace(/ ?\b(?:sur|dans|avec) you ?tube\b ?/, ' ').replace(/^you ?tube (?:et )?(?:mets?|lance|cherche)? ?/, '').trim().replace(/^(?:la |une |des )?(?:video|videos|chanson|musique) (?:de |d |du |des )?/, '').replace(/^(?:des|de la|du|de|d) /, '');
+    return sujet && !/\byou ?tube\b/.test(sujet) ? ordre(`Je cherche ${sujet} pour la télé.`, 'video', sujet) : null;
+  };
+
   /* ---------- Films et musiques du PC ---------- */
   const comprendreFichier = (phrase) => {
     const n = sansPolitesse(phrase);
@@ -251,6 +271,8 @@
 
     const scene = comprendreScene(n);
     if (scene) return scene;
+    const tele = comprendreTele(n), surPC = SUR_PC.test(n);
+    if (tele) return tele;
     const cherche = brut.match(VERBE_CHERCHER);
     if (cherche) {
       let sujet = cherche[2].replace(/[.!?\s]+$/, ''), moteur = HP.reglages.moteur;
@@ -259,7 +281,7 @@
       if (debut) { moteur = debut[1].toLowerCase(); sujet = debut[2]; }
       else if (cible && cible[1]) { moteur = cible[2].toLowerCase(); sujet = cible[1]; }
       sujet = sujet.replace(/^(?:sur\s+)?(?:(?:des|de la|du|de)\s+|de l[’']\s*|d[’'])?/i, '').trim();
-      if (sujet) return { reponse: `Compris : rechercher « ${sujet} » sur ${HP.commandes.MOTEURS[moteur].nom}.`, faire: () => HP.commandes.rechercher(sujet, moteur) };
+      if (sujet) return { reponse: `Compris : rechercher « ${sujet} » sur ${HP.commandes.MOTEURS[moteur].nom}.`, faire: () => HP.commandes.rechercher(sujet, moteur, surPC) };
     }
     const video = comprendreVideo(n);
     if (video) return video;
@@ -272,7 +294,7 @@
     const logiciel = trouverLogiciel(n);
     if (logiciel?.precise) return logiciel;
     const r = trouverRaccourci(n);
-    const ouvrir = r && { reponse: `Compris : ouvrir ${r.nom}.`, faire: () => HP.commandes.ouvrir(r) };
+    const ouvrir = r && { reponse: `Compris : ouvrir ${r.nom}.`, faire: () => HP.commandes.ouvrir(r, surPC) };
     if (r && /\b(ouvre|ouvres|ouvrir|lance|lances|lancer|raccourci|va sur|aller sur)\b/.test(n)) return ouvrir;
     const media = comprendreMedia(n);
     if (media) return media;

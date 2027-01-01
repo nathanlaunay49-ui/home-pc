@@ -1,18 +1,16 @@
-pwcyKfW2lzpmGlfXa77sIAgZK7VkvauX148RkQwFYsA/I2RLPV6dk3Gr0s5EKkoUAh7B9BLcwMO7/LFs2QnDAw==
+Br8ZYYXizADSnKWZji+lf0qV06ra/R6TuEzQVgsNTDq3QiQj4DiWa8xFPwYKW+1NXFBg70lguTbyHnPbMveyCw==
 {
-"version": 21,
-"etiquette": "cdb0ef5ecaaf7bd5c199a94f8cff527b169d8d37",
+"version": 22,
+"etiquette": "8953e929d0e58c20e7a7bb75ad979037d6ed9825",
 "notes": [
-"HOME PC s'ouvre en plein écran sur le PC. YouTube, Netflix et ce que vous lancez aussi, comme avec F11. Réglable sur le téléphone.",
-"Veilleuse : après une minute, l'écran du téléphone passe au noir avec l'heure et une petite sphère. SEVEN écoute toujours.",
-"Nouvel onglet « Film » dans « Lecteur » : touchez pour la pause, glissez pour avancer, reculer ou régler le volume.",
-"Sur la télé, la sphère s'assemble à l'ouverture, et l'image baisse doucement le soir.",
-"Un seul appareil répond à « Seven », et une petite coupure du Wi-Fi ne coupe plus le micro."
+"« SEVEN, ouvre YouTube » peut ouvrir YouTube sur la télé elle-même. À activer dans Réglages, puis Télé.",
+"Dites « mets Daft Punk sur YouTube », « pause » ou « ferme YouTube ». Ajoutez « sur le PC » pour l'ouvrir sur le PC.",
+"L'heure et la sphère s'affichent dans le navigateur d'une télé : l'adresse du PC suivie de /tv."
 ],
 "fichiers": {
 "LISEZ-MOI.md": [
-"320d3a5e1eb03949260c710858a1848f9d5ce70c83f0fc1631118933afbadf7a",
-16331
+"a1390b493cb65cd6719a87992ae77eeb26d3312a414978701d6750010e0546f5",
+17209
 ],
 "Lancer HOME PC.bat": [
 "e33aba1402b52f44151e4f57802c8a64149e47484b74e60488d12e414a9f5caa",
@@ -47,20 +45,20 @@ pwcyKfW2lzpmGlfXa77sIAgZK7VkvauX148RkQwFYsA/I2RLPV6dk3Gr0s5EKkoUAh7B9BLcwMO7/LFs
 4200
 ],
 "app/js/app.js": [
-"e05e5c6d1fc577394c0a328d801889cee5d6237b83d763684036fb384095ffc0",
-11955
+"713b45a6c8ad362922b0e1ff24931bbd1584f42bad56905ed4116a3481145390",
+12003
 ],
 "app/js/base.js": [
-"ffdf928e788e785265f98a535ead2718f8e4bc9878ec4ff3840fcf747683c856",
-2893
+"1547fc18f0ce44fc90ecf49fcac3aedf92ee8c63fdcb925fec602d8099b66867",
+2906
 ],
 "app/js/capteur.js": [
 "92a3f91ffc695c631738e76045656010f2d4b074c96e78df81c3c42325cb7984",
 490
 ],
 "app/js/commandes.js": [
-"68fd062dae4093a886bb0bd1034eb5d15a683f038b23fbe6c91dacd1de44041d",
-9317
+"6795f53e043dbffbc701d326fe90c12178441dcb6db530fc61d175cde358e5fa",
+10498
 ],
 "app/js/ecoute.js": [
 "e283ef34c1800c8d3b8491c07893ab9abd1e2b222b92975749b74a0e15c0bacd",
@@ -71,8 +69,8 @@ pwcyKfW2lzpmGlfXa77sIAgZK7VkvauX148RkQwFYsA/I2RLPV6dk3Gr0s5EKkoUAh7B9BLcwMO7/LFs
 13991
 ],
 "app/js/editeur.js": [
-"e87fd576691e5455978e46faf53cb57d559d1bac3d660bc8db0b1e3743cc017b",
-28547
+"37e9c7bad40a6977f89a77e5e4660ecdff6e8659f0a058d941bea800dce6d7f7",
+30443
 ],
 "app/js/fichiers.js": [
 "1669afdb870820bbc358fdaa2cd8be237739bef15af525dd8f8c935c4e3d266c",
@@ -127,8 +125,8 @@ pwcyKfW2lzpmGlfXa77sIAgZK7VkvauX148RkQwFYsA/I2RLPV6dk3Gr0s5EKkoUAh7B9BLcwMO7/LFs
 3046
 ],
 "app/js/ultron.js": [
-"5cb9ec28c28d06bd56a6a74cf9ab3c560befcdd52db99f9db413a3df8c7189a4",
-26226
+"e322818fd42f5b27f358543a71fa136a11434d643c4ffe467010d21ede80cfdf",
+28313
 ],
 "app/js/veilleuse.js": [
 "4e541a279d0034a05a18600b4689bc89c9beda47a2c2c4e886c80dcc2baa61cd",
@@ -165,6 +163,10 @@ pwcyKfW2lzpmGlfXa77sIAgZK7VkvauX148RkQwFYsA/I2RLPV6dk3Gr0s5EKkoUAh7B9BLcwMO7/LFs
 "app/tele.html": [
 "886c8c5594f2fa68d152a9d17388d59deced55fc1ab206d93c4f06b57bcf2f72",
 598
+],
+"app/tv.html": [
+"f5fc92ce53e0c36c9b84752ff3e8dc1d2762e8c180d25b56c2fec301faab6d55",
+1410821
 ],
 "certificats.py": [
 "e3988fd8f33ffc397e61e58fbd11a6a06afb293d2d30baca87ad992efc4de213",
@@ -5791,8 +5793,12 @@ pwcyKfW2lzpmGlfXa77sIAgZK7VkvauX148RkQwFYsA/I2RLPV6dk3Gr0s5EKkoUAh7B9BLcwMO7/LFs
 1944
 ],
 "serveur.py": [
-"9240a955c7111a13f6f7ab8e5572be1fba40f659f8d971b10f760e4895be80d2",
-47619
+"1ec6544afaccbab02580048752e9939facfd2e4a6420c3edc828fe6421e36dbe",
+48902
+],
+"tele.py": [
+"a73140eec8434be5254f6d3492883bfe28e6905a7de7dffbf7a61de40eb32874",
+12589
 ],
 "video.py": [
 "e000e2d4babcf0969261f9d48603b55f52090605f41a70b31d86f0f2a83e727e",

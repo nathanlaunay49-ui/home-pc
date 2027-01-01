@@ -233,6 +233,27 @@
   const ouvertes = new Set(['PC', 'Mise à jour']);
   const section = (titre, ...contenu) => el('details', { class: 'section', open: ouvertes.has(titre), ontoggle: (e) => { if (e.target === e.currentTarget) ouvertes[e.currentTarget.open ? 'add' : 'delete'](titre); } },
     el('summary', {}, el('h3', {}, titre), icone('suite')), el('div', {}, ...contenu));
+  /* YouTube sur la télé : le PC la trouve sur le réseau, comme le bouton « diffuser » d'un téléphone. */
+  const blocTele = () => {
+    const liste = el('div', { id: 'teles', class: 'ligne', role: 'status', style: 'margin-top: 10px' });
+    const montrer = ({ teles, choix }) => liste.replaceChildren(...(teles.length ? teles.map((t) => el('button', { type: 'button', class: 'bouton discret', 'aria-pressed': String(t.id === choix), onclick: async () => {
+      try {
+        await HP.connexion.appeler('api/commande', { action: 'tele', commande: 'choisir', tele: t.id });
+        montrer({ teles, choix: t.id });
+        HP.message(`${t.nom} est choisie.`);
+      } catch (e) { HP.message(e.message); }
+    } }, (t.id === choix ? '✓ ' : '') + t.nom)) : [el('p', { class: 'note' }, 'Aucune télé trouvée. Allumez-la et vérifiez qu’elle est sur le même réseau que le PC.')]));
+    return el('div', {},
+      el('label', { class: 'bascule' }, el('span', {}, 'Ouvrir YouTube sur la télé'), el('input', { id: 'reg-tele', type: 'checkbox', role: 'switch', checked: HP.reglages.tele, onchange: (e) => HP.changerReglage('tele', e.target.checked) })),
+      el('p', { class: 'note' }, 'Dans l’appli YouTube de la télé, et non sur l’écran du PC. Le PC doit rester allumé. Le volume se règle avec la télécommande.'),
+      el('div', { class: 'ligne' }, el('button', { type: 'button', class: 'bouton discret', onclick: async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        liste.replaceChildren(el('p', { class: 'note' }, 'Je cherche…'));
+        try { montrer(await HP.connexion.appeler('api/commande', { action: 'tele', commande: 'chercher' }, 45000)); } catch (x) { liste.replaceChildren(el('p', { class: 'note' }, x.message)); }
+        b.disabled = false;
+      } }, 'Chercher ma télé')), liste);
+  };
   const reglages = () => { ouvrir('Réglages',
     section('PC', blocServeur()),
     section('Mise à jour', HP.miseajour.bloc()),
@@ -245,6 +266,7 @@
     section('Plein écran',
       el('label', { class: 'bascule' }, el('span', {}, 'Ouvrir en plein écran sur le PC'), el('input', { id: 'reg-plein', type: 'checkbox', role: 'switch', checked: HP.reglages.plein, onchange: (e) => HP.changerReglage('plein', e.target.checked) })),
       el('p', { class: 'note' }, 'Pour les sites, les recherches et les films lancés depuis cet appareil. Comme la touche F11 : elle permet aussi d’en sortir, sur le PC ou depuis la page Clavier.')),
+    section('Télé', blocTele()),
     section('Souris', curseur('Vitesse', 'souris', 0.4, 3, (v) => '× ' + v.toFixed(2).replace('.', ','))),
     section('Recherche',
       el('div', { class: 'champ' }, el('span', {}, 'Moteur habituel'), choix('reg-moteur', { google: 'Google', youtube: 'YouTube' }, HP.reglages.moteur, (v) => { HP.changerReglage('moteur', v); document.dispatchEvent(new Event('moteur')); }))),

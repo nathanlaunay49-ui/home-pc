@@ -22,7 +22,7 @@
     if (HP.connexion.etat === 'arelier') return { envoyee: false, raison: 'Cet appareil n’est pas encore relié au PC.' };
     try {
       if (['ouvrir', 'rechercher', 'lire', 'scene'].includes(commande.action)) commande = { ...commande, plein: HP.reglages.plein };
-      const r = await HP.connexion.appeler('api/commande', commande, ['scene', 'lire'].includes(commande.action) ? 45000 : 6000);
+      const r = await HP.connexion.appeler('api/commande', commande, ['scene', 'lire', 'tele'].includes(commande.action) || (commande.action === 'lecture' && HP.reglages.tele) ? 45000 : 6000);
       HP.connexion.prevoir(r.energie);
       return { ...r, envoyee: true };
     } catch (e) {
@@ -42,6 +42,9 @@
     return resultat;
   };
 
+  /* YouTube, et non un autre site dont l'adresse contient ce mot. */
+  const estYoutube = (url) => { try { return /^(?:(?:www|m)\.)?youtube\.com$/.test(new URL(url).hostname); } catch { return false; } };
+
   HP.commandes = {
     MOTEURS,
     historique: () => historique,
@@ -51,7 +54,16 @@
       HP.stockage.ecrire('titres', []);
       document.dispatchEvent(new Event('historique'));
     },
-    ouvrir: (r) => (r.type === 'scene' ? HP.commandes.scene(r) : r.type === 'logiciel' ? HP.commandes.logiciel({ id: r.logiciel, nom: r.nom }, r.id) : lancer({
+    /* YouTube sur la télé elle-même. commande : ouvrir, video (avec requete), fermer, lecture, pause, suivant ou precedent */
+    async tele(commande, requete) {
+      const c = { action: 'tele', commande, ...(requete && { requete }) }, r = await transmettre(c);
+      if (['ouvrir', 'video'].includes(commande)) document.dispatchEvent(new CustomEvent('commande', { detail: { ...c, ...r, titre: r.titre || requete || 'YouTube' } }));
+      return r;
+    },
+    /* surPC : la personne a dit « sur le PC », le réglage de la télé ne compte pas. */
+    ouvrir: (r, surPC = false) => (!surPC && HP.reglages.tele && r.type === 'site' && estYoutube(r.url) ? HP.commandes.tele('ouvrir')
+      : !surPC && HP.reglages.tele && r.type === 'recherche' && r.moteur === 'youtube' ? HP.commandes.tele('video', r.requete)
+      : r.type === 'scene' ? HP.commandes.scene(r) : r.type === 'logiciel' ? HP.commandes.logiciel({ id: r.logiciel, nom: r.nom }, r.id) : lancer({
       action: 'ouvrir', raccourci: r.id, titre: r.nom,
       lien: r.type === 'recherche' ? lien(r.moteur, r.requete) : r.url,
     })),
@@ -82,9 +94,9 @@
     video: (commande, fois = 1) => transmettre({ action: 'video', commande, fois }),
     /* commande : veille, eteindre, redemarrer ou annuler */
     energie: (commande, minutes = 0) => transmettre({ action: 'energie', commande, minutes, doux: HP.reglages.doux }),
-    rechercher: (requete, moteur = HP.reglages.moteur) => lancer({
+    rechercher: (requete, moteur = HP.reglages.moteur, surPC = false) => (!surPC && HP.reglages.tele && moteur === 'youtube' ? HP.commandes.tele('video', requete) : lancer({
       action: 'rechercher', requete, moteur, titre: requete, lien: lien(moteur, requete),
-    }),
+    })),
   };
 
   /* La liaison avec le PC.
