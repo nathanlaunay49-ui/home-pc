@@ -20,7 +20,7 @@ touchez « Relier », puis photographiez le QR code. C'est à faire une seule fo
 - « Accueil » : la recherche, SEVEN et vos applications. Un appui long sur une application permet de la modifier.
 - « Contrôle » : la souris, le clavier et l'écran du PC. L'onglet rouvre la dernière page utilisée.
 - Le rond bleu du milieu : parler à SEVEN. Pour lui écrire, touchez « Écrire » ou la sphère.
-- « Lecteur » : la vidéo ou la musique en cours, et vos fichiers.
+- « Lecteur » : la vidéo ou la musique en cours, la télécommande « Film » et vos fichiers.
 - « Plus » : éteindre le PC, l'allumage à distance, les scènes et les réglages.
 - Au-dessus de la barre, pause et volume restent toujours à portée du pouce quand le PC est relié.
 
@@ -42,6 +42,8 @@ Selon le téléphone, l'autorisation du micro peut revenir à l'ouverture, et un
 L'écoute marche seulement quand HOME PC est affiché et l'écran allumé : les téléphones coupent le micro des pages en arrière-plan ou verrouillées. Elle reprend au retour dans l'application, et se met en pause pendant que vous écrivez.
 Chaque phrase entendue près du micro est transcrite par votre PC, puis oubliée si elle ne contient pas « SEVEN ». Elle ne part pas sur Internet.
 Pendant ce temps, l'écran reste allumé, la batterie baisse plus vite et le PC garde l'écoute en mémoire. Une télévision forte peut gêner.
+Après une minute sans toucher l'écran, la veilleuse le passe au noir, avec l'heure et une petite sphère. SEVEN écoute toujours ; touchez l'écran pour revenir. Elle se désactive dans les réglages, partie « Écoute ».
+Si un téléphone et une tablette entendent le même « SEVEN », un seul répond.
 
 La conversation libre est facultative. Elle se branche sur la page du PC : Ollama (gratuit, sur le PC) ou un service en ligne avec votre clé.
 
@@ -82,6 +84,7 @@ Si Windows ne sait pas lire un fichier, installez VLC, gratuit.
 
 ## Télécommande vidéo
 
+Dans « Lecteur », « Film » transforme tout l'écran en télécommande : touchez pour la pause, glissez à gauche ou à droite pour 10 secondes, vers le haut ou le bas pour le volume.
 Dans « Lecteur », les boutons « Reculer », « Avancer », « Sous-titres » et « Plein écran » agissent sur la vidéo au premier plan du PC.
 Ils connaissent YouTube, Netflix, Disney+ et Prime Video dans le navigateur, ainsi que VLC et le Lecteur multimédia de Windows. Ailleurs, HOME PC refuse au lieu d'appuyer au hasard.
 Netflix, Disney+ et le Lecteur multimédia n'ont pas de touche pour les sous-titres : choisissez-les avec la page « Écran ».
@@ -106,6 +109,7 @@ L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « App
 ## L'écran de la télé
 
 Sur le PC, HOME PC montre seulement l'heure, la date et la sphère animée. Il n'y a rien à toucher et SEVEN n'y parle pas : les raccourcis, la voix et les réglages sont sur le téléphone.
+À l'ouverture, la sphère s'assemble en quatre secondes. De 20 h 30 à 23 h 30, l'image baisse doucement ; elle retrouve son éclat entre 6 h et 7 h 30.
 
 Dites « SEVEN, retour à l'accueil », ou touchez « Afficher l'accueil » dans « Plus ». L'heure et la sphère passent devant les autres fenêtres du PC.
 La vidéo ou la musique en cours continue : dites « pause » pour l'arrêter.

@@ -3,6 +3,9 @@
   const $ = (s) => document.querySelector(s);
   let version = null, rates = 0;
 
+  /* 0 le jour, 1 en pleine nuit : baisse de 20 h 30 à 23 h 30, remonte de 6 h à 7 h 30. */
+  const nuit = (h) => (h >= 12 ? Math.min(1, Math.max(0, (h - 20.5) / 3)) : Math.min(1, Math.max(0, (7.5 - h) / 1.5)));
+
   /* Chaque seconde : juste aussi après une veille. */
   const horloge = () => {
     const d = new Date(), deux = (n) => String(n).padStart(2, '0'), heures = deux(d.getHours()), minutes = deux(d.getMinutes());
@@ -14,6 +17,9 @@
     h.textContent = heures;
     m.textContent = minutes;
     $('#date').textContent = `${jour[0].toUpperCase()}${jour.slice(1)} ${d.getDate() === 1 ? '1er' : d.getDate()} ${mois}`;
+    const n = nuit(d.getHours() + d.getMinutes() / 60);
+    document.body.style.setProperty('--nuit', n.toFixed(3));
+    HP.sphere.nuit(n);
     /* L'image se décale un peu chaque minute : une télé OLED garde la marque d'un dessin immobile. */
     const t = d.getHours() * 60 + d.getMinutes();
     $('main').style.translate = `${(Math.sin(t / 7) * 1.5).toFixed(2)}vw ${(Math.cos(t / 11) * 1.5).toFixed(2)}vh`;
@@ -37,4 +43,14 @@
   setInterval(horloge, 1000);
   HP.sphere.demarrer($('#sphere canvas'));
   surveiller();
+
+  /* À l'ouverture, la sphère s'assemble, puis l'heure apparaît. Pas après une mise à jour : la page se recharge seulement. */
+  let vue = false;
+  try { vue = !!sessionStorage.getItem('reveil'); sessionStorage.setItem('reveil', '1'); } catch { /* sans mémoire, le réveil se rejoue */ }
+  if (!vue && !document.querySelector('.sans-webgl')) {
+    const lever = () => document.body.classList.remove('dort');
+    document.body.classList.add('dort');
+    HP.sphere.reveiller(lever);
+    setTimeout(lever, 12000); /* l'heure ne doit jamais manquer, même si la sphère est lente */
+  }
 })();
