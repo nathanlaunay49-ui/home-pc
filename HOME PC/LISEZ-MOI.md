@@ -42,6 +42,8 @@ Selon le téléphone, l'autorisation du micro peut revenir à l'ouverture, et un
 L'écoute marche seulement quand HOME PC est affiché et l'écran allumé : les téléphones coupent le micro des pages en arrière-plan ou verrouillées. Elle reprend au retour dans l'application, et se met en pause pendant que vous écrivez.
 Chaque phrase entendue près du micro est transcrite par votre PC, puis oubliée si elle ne contient pas « SEVEN ». Elle ne part pas sur Internet.
 Pendant ce temps, l'écran reste allumé, la batterie baisse plus vite et le PC garde l'écoute en mémoire. Une télévision forte peut gêner.
+Dites « SEVEN » à l'anglaise. Un ordre court et complet, comme « SEVEN, mets en pause » ou « SEVEN, mets le son à 50 % », part dès que vous vous taisez, même si une musique joue. Parlez près de l'appareil quand le son est fort. Le volume réglé est celui de Windows : il vaut pour Spotify comme pour le navigateur.
+
 Après une minute sans toucher l'écran, la veilleuse le passe au noir, avec l'heure et une petite sphère. SEVEN écoute toujours ; touchez l'écran pour revenir. Elle se désactive dans les réglages, partie « Écoute ».
 Si un téléphone et une tablette entendent le même « SEVEN », un seul répond.
 

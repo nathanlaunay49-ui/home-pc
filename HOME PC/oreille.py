@@ -33,6 +33,7 @@ class Oreille(Paquet):
 
     def preparer(self):
         """Charge le modèle pendant que la personne parle : la réponse vient plus vite."""
+        self.dernier = time.monotonic()  # un appareil écoute : on garde le modèle en mémoire
         if self.installee and not self.moteur:
             threading.Thread(target=self._preparer, daemon=True).start()
 

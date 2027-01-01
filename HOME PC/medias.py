@@ -205,9 +205,12 @@ class Medias:
             if muet is not None:
                 self.volume.couper(muet)
                 return
-            self.volume.regler(max(0, min(100, niveau if niveau is not None else actuel + pas)))
+            cible = max(0, min(100, niveau if niveau is not None else actuel + pas))
+            self.volume.regler(cible)
             if coupe and (niveau or (pas or 0) > 0):
                 self.volume.couper(False)
+            if abs(self.volume.lire()[0] - cible) > 10:  # certaines sorties HDMI acceptent la demande sans rien changer
+                raise Indisponible("Windows n'a pas changé le volume de cette sortie audio. Réglez-le sur la télé.")
         except OSError:
             if niveau is not None:
                 raise Indisponible("Ce PC n'accepte pas un volume précis. Utilisez les boutons plus et moins.") from None
