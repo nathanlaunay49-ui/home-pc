@@ -92,21 +92,26 @@
     if (!HP.ecoute.actif()) document.activeElement?.blur();
     HP.ecoute.basculer();
   };
-  $('#mains-libres').onclick = () => HP.ecoute.mainsLibres();
+  $('#mains-libres').onclick = () => HP.ecoute.changerVeille();
   document.addEventListener('micro', () => {
     const actif = HP.ecoute.actif();
     for (const b of document.querySelectorAll('.micro')) {
       b.setAttribute('aria-pressed', actif);
       b.setAttribute('aria-label', actif ? 'Terminer la phrase' : 'Parler à SEVEN');
     }
-    $('#mains-libres').setAttribute('aria-pressed', HP.ecoute.veille());
+    nommerMicro();
     nommerEtat();
     if (actif && !['accueil', 'conversation'].includes(HP.vues.courante())) HP.vues.aller('conversation');
   });
   document.addEventListener('resultat', (e) => HP.sphere.eclat(e.detail));
-  const nommerEtat = () => { $('#etat').textContent = HP.ecoute.actif() ? 'Je vous écoute' : HP.ecoute.veille() && document.body.dataset.ultron === 'repos' ? 'Dites « SEVEN »' : HP.sphere.nomEtat(); };
+  const nommerEtat = () => { $('#etat').textContent = HP.ecoute.actif() ? 'Je vous écoute' : HP.ecoute.etatVeille() === 'appui' ? 'Touchez l’écran une fois pour que je vous écoute' : HP.ecoute.veille() && document.body.dataset.ultron === 'repos' ? 'Dites « SEVEN »' : HP.sphere.nomEtat(); };
+  const nommerMicro = () => {
+    const e = HP.ecoute.etatVeille();
+    $('#mains-libres').textContent = { coupee: 'Micro coupé', impossible: 'Activer l’écoute', appui: 'Activer l’écoute' }[e] || 'Micro activé';
+    $('#mains-libres').setAttribute('aria-pressed', !['coupee', 'impossible', 'appui'].includes(e));
+  };
   document.addEventListener('etat-ultron', nommerEtat);
-  document.addEventListener('connexion', nommerEtat);
+  document.addEventListener('connexion', () => { nommerEtat(); nommerMicro(); });
   /* Hors de la conversation, la phrase entendue et la réponse s'affichent sous la sphère. */
   document.addEventListener('fil', () => { const m = HP.ultron.fil.at(-1); $('#entendu').textContent = m ? m.texte : ''; });
 
@@ -165,7 +170,7 @@
     vv.addEventListener('resize', ajuster);
   }
 
-  dessinerApps(); dessinerMoteur(); dessinerConnexion();
+  dessinerApps(); dessinerMoteur(); dessinerConnexion(); nommerMicro();
   HP.sphere.demarrer($('#sphere canvas'));
   HP.vues.aller('accueil');
   /* Arrivée par le QR code : l'adresse se termine par #lier=code. */
@@ -186,6 +191,6 @@
   surveiller();
   if (HP.connexion.local) addEventListener('focus', () => HP.connexion.tester()); /* ramené devant à la demande du téléphone */
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { HP.ecoute.abandonner(); HP.ecoute.arreterVeille('Mode mains libres arrêté : il ne marche que lorsque HOME PC est affiché.'); HP.voix.taire(); } else HP.connexion.tester();
+    if (document.hidden) { HP.ecoute.abandonner(); HP.ecoute.arreterVeille(); HP.voix.taire(); } else HP.connexion.tester();
   });
 })();

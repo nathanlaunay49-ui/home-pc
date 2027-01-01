@@ -34,12 +34,14 @@ touchez « Relier », puis photographiez le QR code. C'est à faire une seule fo
 Touchez le micro, au milieu de la barre du bas (en haut si le téléphone est couché), parlez, puis attendez : l'écoute s'arrête au silence. Un second appui l'arrête tout de suite.
 L'écoute occupe environ 800 Mo de mémoire sur le PC ; elle les rend après quinze minutes sans demande.
 
-### Mains libres
+### SEVEN toujours à l'écoute
 
-Touchez « Mains libres » près de la sphère, puis dites la phrase d'une traite : « SEVEN, ouvre YouTube ».
-Ce mode marche seulement quand HOME PC est affiché et l'écran allumé : les téléphones coupent le micro des pages en arrière-plan ou verrouillées.
-Dans ce mode, chaque phrase entendue près du micro est transcrite par votre PC, puis oubliée si elle ne contient pas « SEVEN ». Elle ne part pas sur Internet.
-Le micro reste ouvert : la batterie baisse plus vite, et une télévision forte peut gêner.
+Ouvrez l'application, puis dites la phrase d'une traite : « SEVEN, ouvre YouTube » ou « Dis SEVEN, mets en pause ». Il n'y a rien à toucher.
+Le bouton « Micro activé », près de la sphère, coupe l'écoute et la remet. Le choix est gardé. On le trouve aussi dans les réglages, « Écoute ».
+Selon le téléphone, l'autorisation du micro peut revenir à l'ouverture, et un premier appui sur l'écran peut être nécessaire pour l'écoute ou la voix.
+L'écoute marche seulement quand HOME PC est affiché et l'écran allumé : les téléphones coupent le micro des pages en arrière-plan ou verrouillées. Elle reprend au retour dans l'application, et se met en pause pendant que vous écrivez.
+Chaque phrase entendue près du micro est transcrite par votre PC, puis oubliée si elle ne contient pas « SEVEN ». Elle ne part pas sur Internet.
+Pendant ce temps, l'écran reste allumé, la batterie baisse plus vite et le PC garde l'écoute en mémoire. Une télévision forte peut gêner.
 
 La conversation libre est facultative. Elle se branche sur la page du PC : Ollama (gratuit, sur le PC) ou un service en ligne avec votre clé.
 

@@ -1,5 +1,5 @@
 /* Le micro : enregistre une phrase, s'arrête au silence, la fait transcrire par le PC et la donne à SEVEN.
-   Sans le mode mains libres, rien n'est capté avant l'appui sur le bouton. Rien ne part sur Internet. */
+   SEVEN écoute son nom dès que l'application est affichée, sauf si le micro est coupé. Rien ne part sur Internet. */
 (() => {
   const FREQUENCE = 16000, MAXIMUM = 25, SILENCE = 1.1, SANS_VOIX = 7;
   let session = null, passage = 0;
@@ -124,7 +124,8 @@
     s.source.connect(capteur);
     s.capteur = capteur;
     capteur.connect(s.contexte.destination); /* le capteur ne sort aucun son : il doit seulement être branché */
-    if (s.contexte.state !== 'running') await s.contexte.resume();
+    /* Sans appui préalable, certains navigateurs laissent cette demande en attente : on ne reste pas bloqué dessus. */
+    if (s.contexte.state !== 'running') await Promise.race([s.contexte.resume(), new Promise((r) => setTimeout(r, 1500))]);
   };
   const puissance = (bloc) => { let somme = 0; for (const x of bloc) somme += x * x; return Math.sqrt(somme / bloc.length); };
 
@@ -179,8 +180,8 @@
     return null;
   };
 
-  /* ---------- Mains libres : attend le mot « SEVEN » ----------
-     Marche seulement quand HOME PC est affiché : un téléphone coupe le micro des pages en arrière-plan.
+  /* ---------- Toujours à l'écoute : attend le mot « SEVEN » ----------
+     Démarre tout seul (voir « assurer »). Marche seulement quand HOME PC est affiché : un téléphone coupe le micro des pages en arrière-plan.
      Chaque phrase entendue est transcrite par le PC ; sans le mot « SEVEN », elle est oubliée. */
   const FENETRE = 8000, LONG = 10;
 
@@ -216,12 +217,13 @@
     /* Le micro s'éteint pendant la réponse : SEVEN ne s'entend pas parler et sa voix garde son volume. */
     v.occupe = true;
     v.jusqua = 0;
-    couper(v);
+    /* Avant le tout premier appui, l'iPhone ne laisse jouer un son que si le micro est ouvert : on le garde, sans l'écouter. */
+    if (HP.voix.touche) couper(v);
     try {
       if (phrase) await HP.ultron.demander(phrase); else await HP.voix.dire('Oui ?');
     } finally { v.occupe = false; }
     if (veille !== v) return;
-    try { await brancher(v); } catch (e) { arreterVeille(REFUS[e.name] || 'Le mode mains libres s’est arrêté. Touchez « Mains libres » pour le relancer.'); return; }
+    if (!v.flux) { try { await brancher(v); } catch (e) { echec(e); return; } }
     if (!phrase && veille === v) ecouterLaSuite(v);
   };
 
@@ -240,14 +242,12 @@
       else if (suite && plein) await obeir(v, phrase);
       else if (suite) ecouterLaSuite(v);
     } catch (e) {
-      if (veille === v && ++v.pannes >= 3) arreterVeille('Mode mains libres arrêté. ' + e.message);
+      if (veille === v && ++v.pannes >= 3) { arreterVeille(); attendre(); }
       else if (suite) reposer(v);
     } finally { v.envoi = false; }
   };
 
   const demarrerVeille = async () => {
-    HP.ultron.interrompre();
-    HP.voix.amorcer();
     const contexte = new (window.AudioContext || window.webkitAudioContext)();
     const v = veille = { contexte, frequence: contexte.sampleRate, fond: 0.004, jusqua: 0, pannes: 0 };
     vider(v);
@@ -271,25 +271,64 @@
       if (v.silence > 0.8 || v.duree > LONG) { const b = v.blocs; vider(v); juger(v, b); }
     };
     document.dispatchEvent(new Event('micro'));
-    try { await brancher(v); } catch (e) { arreterVeille(REFUS[e.name] || 'Le micro n’a pas pu démarrer sur cet appareil.'); return; }
+    try { await brancher(v); } catch (e) { if (veille === v) echec(e); return; }
     if (veille !== v) return;
+    essais = 0;
     garderEcran(v);
     v.vu = performance.now();
+    contexte.onstatechange = () => { v.vu = performance.now(); document.dispatchEvent(new Event('micro')); };
+    document.dispatchEvent(new Event('micro'));
     /* Appel téléphonique, Siri… : le micro peut être coupé sans prévenir. */
-    v.garde = setInterval(() => { if (!v.occupe && v.flux && performance.now() - v.vu > 8000) arreterVeille('Le téléphone a coupé le micro. Touchez « Mains libres » pour reprendre.'); }, 3000);
-    HP.message('Dites par exemple « SEVEN, ouvre YouTube », d’une seule traite.');
+    v.garde = setInterval(() => { if (!v.occupe && v.flux && contexte.state !== 'suspended' && performance.now() - v.vu > 8000) { arreterVeille(); attendre(); } }, 3000);
+    if (!HP.stockage.lire('veilleVue', false)) {
+      HP.stockage.ecrire('veilleVue', true);
+      HP.message('SEVEN vous écoute. Dites par exemple « SEVEN, ouvre YouTube », d’une seule traite.');
+    }
   };
+
+  /* ---------- Démarrage automatique ---------- */
+  let debloque = -1e4, refuse = false, essais = 0, pasAvant = 0;
+  /* Après un raté (appel téléphonique, autre application), on réessaie tout seul, de moins en moins souvent. */
+  const attendre = () => { pasAvant = performance.now() + Math.min(60000, 2000 * 2 ** essais++); };
+  const echec = (e) => {
+    /* Un refus ne se redemande pas tout seul : il faut toucher « Activer l'écoute ». */
+    if (e.name === 'NotAllowedError' || e.name === 'NotFoundError') { refuse = true; arreterVeille(REFUS[e.name]); } else { arreterVeille(); attendre(); }
+  };
+  /* Quand on écrit, le micro est rendu au téléphone : sa dictée en a besoin. */
+  const ecrit = () => document.activeElement?.matches('textarea, input:not([type=range], [type=checkbox], [type=radio], [type=file], [type=color])');
+  const possible = () => !HP.connexion.local && !obstacle();
+  const assurer = () => {
+    const voulu = HP.reglages.veille && !document.hidden && !ecrit() && possible();
+    if (!voulu) { if (veille && !veille.occupe) arreterVeille(); return; }
+    if (!veille && !session && !refuse && performance.now() >= pasAvant && !['reflexion', 'execution', 'parole'].includes(document.body.dataset.ultron)) demarrerVeille();
+  };
+  setInterval(assurer, 2000);
+  document.addEventListener('connexion', assurer);
+  document.addEventListener('visibilitychange', () => { pasAvant = essais = 0; });
+  for (const t of ['focusin', 'focusout']) document.addEventListener(t, () => setTimeout(assurer, 50));
+  /* Le premier appui, n'importe où, débloque la voix et, si besoin, le micro. */
+  for (const t of ['touchend', 'click', 'keydown']) document.addEventListener(t, () => {
+    HP.voix.touche = true;
+    HP.voix.amorcer();
+    if (HP.ecoute.etatVeille() === 'appui') { debloque = performance.now(); veille.contexte.resume().catch(() => {}); }
+  }, true);
 
   HP.ecoute = {
     corriger, son16, appel,
     actif: () => !!session,
     veille: () => !!veille,
-    mainsLibres() {
-      if (veille) { arreterVeille(); return; }
-      const faire = obstacle();
-      if (faire) { faire(); return; }
-      if (session) abandonner(session);
-      demarrerVeille();
+    /* 'active', 'appui' (un appui est attendu), 'pause' (le micro revient tout seul), 'coupee' ou 'impossible' */
+    etatVeille: () => (!HP.reglages.veille ? 'coupee' : veille ? (veille.flux && veille.contexte.state === 'suspended' ? 'appui' : 'active') : refuse || !possible() ? 'impossible' : 'pause'),
+    /* Le bouton du micro : couper, remettre, ou expliquer ce qui manque. */
+    changerVeille() {
+      if (performance.now() - debloque < 800) return; /* cet appui vient de lancer l'écoute */
+      if (HP.reglages.veille && !refuse && possible()) { HP.changerReglage('veille', false); arreterVeille(); } else {
+        HP.changerReglage('veille', true);
+        refuse = false; pasAvant = essais = 0;
+        const faire = obstacle();
+        if (faire) faire(); else { HP.voix.amorcer(); assurer(); }
+      }
+      document.dispatchEvent(new Event('micro'));
     },
     arreterVeille,
     async basculer() {
