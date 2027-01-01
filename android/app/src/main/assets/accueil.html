@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOME PC</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle at 50% 30%, #0a2350, #030a18 65%); color: #e6f7ff; font: 17px/1.5 system-ui, sans-serif; }
+  main { width: 100%; max-width: 420px; display: grid; gap: 16px; text-align: center; }
+  h1 { font-size: 26px; line-height: 1.25; }
+  p { color: #a9c6e6; }
+  button, input { font: inherit; width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid #1f4f8f; background: #071a38; color: #e6f7ff; padding: 0 16px; }
+  button.plein { background: #1478ff; border-color: #1478ff; font-weight: 600; }
+  button.lien { border: 0; background: none; color: #7fd4ff; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #7fd4ff; outline-offset: 2px; }
+  video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 20px; border: 2px solid #1478ff; background: #020610; }
+  form { display: grid; gap: 12px; text-align: left; }
+  label { display: grid; gap: 4px; color: #a9c6e6; }
+  .vue { display: grid; gap: 16px; }
+  #erreur { color: #ffc46b; }
+  #erreur:empty { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <section class="vue" id="recherche"><h1>HOME PC</h1><p role="status">Je cherche votre PC…</p></section>
+
+  <section class="vue" id="absent" hidden>
+    <h1>Votre PC ne répond pas</h1>
+    <p>Il est éteint, en veille ou sur un autre réseau. HOME PC s’ouvrira tout seul dès qu’il répondra.</p>
+    <button type="button" class="plein" id="allumer">Allumer le PC</button>
+    <button type="button" class="lien" data-relier>Relier à nouveau</button>
+  </section>
+
+  <section class="vue" id="inconnu" hidden>
+    <h1>PC non reconnu</h1>
+    <p>Une machine répond à l’adresse de votre PC, mais ce n’est pas celle que vous avez reliée. Si vous avez réinstallé HOME PC, reliez-le à nouveau.</p>
+    <button type="button" class="plein" data-relier>Relier</button>
+  </section>
+
+  <section class="vue" id="relier" hidden>
+    <h1>Relier au PC</h1>
+    <p>Lancez HOME PC sur l’ordinateur, puis visez le QR code affiché.</p>
+    <video id="image" playsinline muted hidden></video>
+    <button type="button" class="plein" id="viser">Viser le QR code</button>
+    <button type="button" class="lien" id="taper">Taper le code à la place</button>
+    <form id="main" hidden>
+      <label>Adresse du PC <input id="adresse" inputmode="decimal" autocomplete="off" placeholder="192.168.1.20"></label>
+      <label>Code à six chiffres <input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000"></label>
+      <button class="plein">Relier</button>
+    </form>
+  </section>
+  <p id="erreur" role="alert"></p>
+</main>
+<script src="/jsQR.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let flux = null, minuteur;
+  const montrer = (vue) => {
+    for (const s of document.querySelectorAll('.vue')) s.hidden = s.id !== vue;
+    $('erreur').textContent = '';
+    clearTimeout(minuteur);
+    if (vue !== 'relier') fermer();
+  };
+  const fermer = () => { flux?.getTracks().forEach((p) => p.stop()); flux = null; $('image').hidden = true; $('viser').hidden = false; };
+
+  /* Réponses de l'application */
+  window.etatPC = (etat) => {
+    if (!$('relier').hidden || !$('inconnu').hidden) return;
+    if (etat === 'present') { HOMEPC.entrer(); return; }
+    if ($('absent').hidden) montrer('absent');
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => HOMEPC.chercher(), 3000);
+  };
+  window.echec = (raison) => { $('erreur').textContent = raison; };
+  window.signalParti = (r) => { $('erreur').textContent = r === 'oui' ? 'Signal envoyé. Le PC peut mettre une minute à démarrer.' : 'Le signal n’est pas parti. Vérifiez le Wi-Fi.'; };
+
+  /* Le QR code du PC : http://adresse:8080/#lier=code, avec ou sans micro.html */
+  const lu = (texte) => {
+    const m = texte.match(/^https?:\/\/([0-9.]+)(?::\d+)?\/(?:micro\.html)?#lier=([\w-]+)$/);
+    if (!m) { $('erreur').textContent = 'Ce QR code n’est pas celui de HOME PC.'; return false; }
+    fermer();
+    $('erreur').textContent = '';
+    HOMEPC.relier(m[1], m[2]);
+    return true;
+  };
+  const viser = async () => {
+    $('erreur').textContent = '';
+    const video = $('image'), toile = document.createElement('canvas'), dessin = toile.getContext('2d', { willReadFrequently: true });
+    try {
+      flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } });
+      video.srcObject = flux;
+      video.hidden = false;
+      $('viser').hidden = true;
+      await video.play();
+    } catch { fermer(); $('erreur').textContent = 'L’appareil photo n’est pas disponible. Autorisez-le pour HOME PC, ou tapez le code.'; return; }
+    const regarder = () => {
+      if (!flux) return;
+      const c = Math.min(video.videoWidth, video.videoHeight), t = Math.min(c, 720);
+      if (c) {
+        toile.width = toile.height = t;
+        dessin.drawImage(video, (video.videoWidth - c) / 2, (video.videoHeight - c) / 2, c, c, 0, 0, t, t);
+        const r = jsQR(dessin.getImageData(0, 0, t, t).data, t, t);
+        if (r && lu(r.data)) return;
+      }
+      setTimeout(regarder, 150);
+    };
+    regarder();
+  };
+
+  $('viser').onclick = viser;
+  $('taper').onclick = () => { $('main').hidden = false; $('taper').hidden = true; $('adresse').value = HOMEPC.ip(); $('adresse').focus(); };
+  $('main').onsubmit = (e) => {
+    e.preventDefault();
+    const code = $('code').value.replace(/\D/g, '');
+    if (code.length !== 6) { $('erreur').textContent = 'Le code contient six chiffres.'; return; }
+    $('erreur').textContent = '';
+    HOMEPC.relier($('adresse').value.trim(), code);
+  };
+  $('allumer').onclick = () => {
+    if (HOMEPC.peutAllumer()) HOMEPC.allumer();
+    else $('erreur').textContent = 'Je ne connais pas encore la carte réseau du PC. Allumez-le une fois à la main, puis ouvrez HOME PC ici.';
+  };
+  for (const b of document.querySelectorAll('[data-relier]')) b.onclick = () => { location.hash = 'relier'; };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) fermer(); });
+
+  const arriver = () => {
+    const ou = location.hash.slice(1);
+    if (!HOMEPC.ip() || ou === 'relier') { montrer('relier'); $('erreur').textContent = HOMEPC.raison(); }
+    else if (ou === 'inconnu') montrer('inconnu');
+    else if (ou === 'absent') { montrer('absent'); minuteur = setTimeout(() => HOMEPC.chercher(), 3000); }
+    else { montrer('recherche'); HOMEPC.chercher(); }
+  };
+  addEventListener('hashchange', arriver);
+  arriver();
+</script>
+</body>
+</html>
