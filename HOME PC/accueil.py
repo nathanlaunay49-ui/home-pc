@@ -14,7 +14,7 @@ import webbrowser
 import entrees
 import video
 
-PAGE = "http://localhost:8080/index.html"
+PAGE = "http://localhost:8080/tele.html"
 TITRE = re.compile(r"^HOME PC(?!.*(Recherche|Search))( (et|and) \d+ .*)?($| [-–—] )")  # fenêtre seule, ou onglet d'un navigateur
 PROFIL = pathlib.Path(__file__).resolve().parent / "donnees" / "navigateur"
 

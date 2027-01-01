@@ -252,3 +252,9 @@ progress { height: 12px; accent-color: var(--bleu); } .fait { color: var(--vert)
 
 #hors-ligne { order: 9; flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 20px; background: #0c2f66; } #hors-ligne[hidden] { display: none; }
 #hors-ligne p { margin: 0; color: var(--doux); font-size: 14px; line-height: 1.35; } #hors-ligne strong { display: block; color: #fff; font-weight: 500; font-size: 16px; } #hors-ligne .bouton { flex: none; } .pc-absent header { flex-wrap: wrap; }
+
+/* Écran de la télé : l'heure et la sphère, rien d'autre */
+.tele { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); cursor: none; user-select: none; background: radial-gradient(70vw 90vh at 50% 42%, #0a2a66 0, #061431 45%, transparent 78%), var(--nuit); }
+.tele main { display: grid; grid-template: auto auto / auto; place-content: center; justify-items: center; gap: 1vh; padding: 0; transition: translate 3s ease-in-out; }
+.tele #sphere { width: min(66vh, 80vw); }
+.tele #heure { font-size: min(17vh, 24vw); font-weight: 300; line-height: 1; letter-spacing: .02em; font-variant-numeric: tabular-nums; text-shadow: 0 0 4vh #1c8dff80; }

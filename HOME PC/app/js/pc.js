@@ -21,7 +21,7 @@
   };
   const progres = (texte, p) => [el('p', {}, `${texte} ${p} %`), el('progress', { max: 100, value: p })];
   const ecoute = (e) => {
-    if (e.etat === 'prete') changer($('#ecoute'), 'prete', el('p', { class: 'fait' }, 'Installée'), el('p', { class: 'texte' }, 'Sur ce PC, le micro du tableau de bord marche déjà. Pour un téléphone, choisissez « Avec le micro » au-dessus du QR code.'));
+    if (e.etat === 'prete') changer($('#ecoute'), 'prete', el('p', { class: 'fait' }, 'Installée'), el('p', { class: 'texte' }, 'Pour parler depuis un téléphone, choisissez « Avec le micro » au-dessus du QR code.'));
     else if (e.etat === 'installation') changer($('#ecoute'), 'i' + e.progres, ...progres('Installation en cours :', e.progres));
     else changer($('#ecoute'), 'absente' + e.erreur, e.erreur && el('p', { class: 'erreur' }, e.erreur),
       el('button', { type: 'button', class: 'bouton plein', onclick: () => ordre('api/pc/ecoute', { ok: true }).then(actualiser, (x) => HP.message(x.message)) }, `Installer l’écoute (${e.taille} Mo)`));
@@ -170,6 +170,8 @@
     if (!r.ok) throw new Error(j.erreur || 'Le PC a refusé la demande.');
     return j;
   };
+  /* En plein écran sous Windows ; ailleurs, dans cet onglet. */
+  $('#tele').onclick = (e) => { e.preventDefault(); ordre('api/commande', { action: 'accueil' }).catch(() => { location.href = 'tele.html'; }); };
   $('#arreter').onclick = () => envoyer('api/pc/arreter', { ok: true })
     .then(() => { absences = 3; remplacer('HOME PC est arrêté', 'Vous pouvez fermer cette page.'); });
   actualiser();

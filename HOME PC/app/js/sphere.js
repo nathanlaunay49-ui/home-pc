@@ -2,7 +2,9 @@
    HP.sphere.etat('repos' | 'ecoute' | 'reflexion' | 'execution' | 'parole')
    Elle ne montre que du réel : le son du micro, le rythme de la phrase prononcée, le résultat d'une commande,
    la liaison avec le PC. */
+window.HP = window.HP || {};
 (() => {
+  const TELE = document.body.classList.contains('tele'); /* grand écran branché au secteur */
   /* lumiere : halo, coeur : réacteur central, rotation : vitesse des anneaux, pulsation : ondes, recherche : traits qui convergent */
   const ETATS = {
     repos:     { nom: 'En veille',   lumiere: 0.80, coeur: 0.75, rotation: 0.16, pulsation: 0.06, recherche: 0 },
@@ -188,7 +190,7 @@ void main(){
     requestAnimationFrame(image);
     /* Au repos, 30 images par seconde suffisent. Sans toucher l'écran pendant une minute, 15 : le mouvement est lent et la batterie dure plus longtemps. */
     const ecart = t - avant;
-    if (document.hidden || ecart < (nom !== 'repos' ? 12 : t - touche > 60000 ? 62 : 30) || (nom === 'repos' && document.querySelector('dialog[open]')) || !toile.clientWidth) return;
+    if (document.hidden || ecart < (nom !== 'repos' ? 12 : !TELE && t - touche > 60000 ? 62 : 30) || (nom === 'repos' && document.querySelector('dialog[open]')) || !toile.clientWidth) return;
     avant = t;
     const dt = Math.min(ecart / 1000, 0.1), doux = 1 - Math.exp(-dt * 5);
     for (const k of ['lumiere', 'coeur', 'rotation', 'pulsation', 'recherche']) reel[k] += (cible[k] - reel[k]) * doux;
@@ -209,12 +211,12 @@ void main(){
     bandes[0] = voix;
 
     /* Appareil trop lent : on dessine moins de points plutôt que de saccader. */
-    if (nom !== 'repos') {
-      lentes = Math.max(0, lentes + (ecart > 34 ? 1 : -1));
+    if (nom !== 'repos' || TELE) {
+      lentes = Math.max(0, lentes + (ecart > (TELE ? 55 : 34) ? 1 : -1));
       if (lentes > 25 && qualite > 0.45) { qualite *= 0.8; lentes = 0; }
     }
 
-    const cote = Math.min(720, (toile.clientWidth * Math.min(devicePixelRatio || 1, 2)) * qualite | 0);
+    const cote = Math.min(TELE ? 1080 : 720, (toile.clientWidth * Math.min(devicePixelRatio || 1, 2)) * qualite | 0);
     if (toile.width !== cote) { toile.width = toile.height = cote; }
     gl.viewport(0, 0, cote, cote);
     gl.uniform2f(u.taille, cote, cote);

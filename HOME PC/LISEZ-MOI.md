@@ -86,15 +86,17 @@ Si le PC ne répond pas, ULTRON reprend la voix de l'appareil.
 ## Démarrer avec Windows
 
 Sur la page du PC, dans « Réglages de ce PC », activez « Lancer HOME PC quand j'ouvre ma session Windows ».
-Avec « Afficher l'accueil en plein écran », le PC arrive directement sur l'accueil de HOME PC après l'ouverture de la session.
-F11 quitte le plein écran, Alt + F4 ferme l'accueil. HOME PC continue de répondre au téléphone. Pour voir la page du QR code, double-cliquez sur « Lancer HOME PC ».
+Avec « Afficher l'écran de la télé en plein écran », le PC arrive directement sur l'heure et la sphère après l'ouverture de la session.
+F11 quitte le plein écran, Alt + F4 ferme cet écran. HOME PC continue de répondre au téléphone. Pour voir la page du QR code, double-cliquez sur « Lancer HOME PC ».
 Si Windows demande un code ou un mot de passe, il faut d'abord le taper : HOME PC ne contourne pas cet écran.
 Pour l'arrêter, utilisez « Arrêter HOME PC » sur cette page.
 L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « Applications de démarrage ».
 
-## Revenir à l'accueil sur le PC
+## L'écran de la télé
 
-Dites « ULTRON, retour à l'accueil », ou touchez « Afficher l'accueil » dans « Plus ». L'accueil de HOME PC passe devant les autres fenêtres du PC.
+Sur le PC, HOME PC montre seulement l'heure et la sphère animée. Il n'y a rien à toucher et ULTRON n'y parle pas : les raccourcis, la voix et les réglages sont sur le téléphone.
+
+Dites « ULTRON, retour à l'accueil », ou touchez « Afficher l'accueil » dans « Plus ». L'heure et la sphère passent devant les autres fenêtres du PC.
 La vidéo ou la musique en cours continue : dites « pause » pour l'arrêter.
 
 ## Allumer le PC à distance
@@ -174,7 +176,7 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 - `oreille.py` : écoute, `voix.py` : voix du PC, `paquets.py` : téléchargements vérifiés, `cerveau.py` : conversation facultative, `certificats.py` : connexion chiffrée
 - `miseajour.py` : mises à jour signées, `version.json` : empreinte de chaque fichier
 - `serveur.py` : actions autorisées et liaison des appareils
-- `app/` : l'application (`index.html`) et la page du QR code (`pc.html`)
+- `app/` : l'application du téléphone (`index.html`), l'écran de la télé (`tele.html`) et la page du QR code (`pc.html`)
 - `python/` : Python officiel pour Windows (Python Software Foundation)
 
 Licences : Lucide (ISC), Simple Icons (CC0), Saira (OFL), jsQR (Apache 2.0), qrcode-generator (MIT), PyWinRT (MIT), typing_extensions (PSF), sherpa-onnx (Apache 2.0), NumPy (BSD), cryptography (Apache 2.0 ou BSD), cffi (MIT), Pillow (MIT-CMU), phonétique de Piper et eSpeak NG (GPL 3.0, sources : github.com/OHF-Voice/piper1-gpl). Voix : Supertonic 3 de Supertone (OpenRAIL-M), modèle Piper « upmc » (CC BY-SA 4.0). Modèle d'écoute : Parakeet TDT 0.6B v3 de NVIDIA (CC-BY 4.0), version sherpa-onnx. Les marques appartiennent à leurs propriétaires.
