@@ -171,7 +171,7 @@ def parcours_normal():
 
 def reprise_du_zip():
     print("\n== Reprendre un ancien dossier zip, en marche ==")
-    for tour in range(5):  # plusieurs fois : une première version échouait de temps en temps
+    for tour in range(4):  # plusieurs fois : une première version échouait de temps en temps
         ancien = pathlib.Path(f"C:/Essai{tour}/Mes affaires/HOME PC")
         shutil.copytree(ICI.parent / "HOME PC", ancien)
         s = ancien / "serveur.py"
@@ -182,10 +182,15 @@ def reprise_du_zip():
         api("pc/demarrage", {"actif": True, "accueil": True})
         verifier("installation", silencieux() == 0)
         garde = (ancien / "donnees/appareils.json").read_text("utf-8")
+        for _ in range(2):  # trois ouvertures presque en même temps, comme un double-clic répété
+            subprocess.Popen([str(APP / "python/pythonw.exe"), "-E", "-s", "-B", "-X", "utf8", str(APP / "lancer.py"), "--application"], cwd=APP)
         verifier("nouveau lancé", (lancer(APP, "--application", "--reglages") or {}).get("version") == 24)
         pc = api("pc")
         verifier("appareil repris", [a["nom"] for a in pc["appareils"]] == ["Mon iPhone"], f"ancien : {garde} neuf : {(APP / 'donnees/appareils.json').read_text('utf-8')}")
-        print((APP / "donnees/journal.txt").read_text("utf-8", "replace"))
+        time.sleep(5)
+        verifier("un seul HOME PC ouvert", ps("(Get-Process pythonw | Measure-Object).Count") == "1")
+        journal = (APP / "donnees/journal.txt").read_text("utf-8", "replace")
+        verifier("journal propre", "viennent de" in journal and "Impossible" not in journal, journal)
         verifier("démarrage déplacé vers la nouvelle installation", str(APP) in demarrage() and "--accueil" in demarrage(), demarrage())
         verifier("désinstallé", retirer())
         shutil.rmtree(APP, ignore_errors=True)

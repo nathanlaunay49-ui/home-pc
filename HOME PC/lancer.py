@@ -36,6 +36,22 @@ def deja_lance():
         return None
 
 
+def chacun_son_tour():
+    """Deux ouvertures au même moment (double-clic répété) : la seconde attend que la première réponde. Renvoie la version qui répond, ou None."""
+    if sys.platform != "win32":
+        return None
+    k = ctypes.WinDLL("kernel32")
+    k.CreateMutexW.restype, k.CreateMutexW.argtypes = ctypes.c_void_p, (ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p)
+    k.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint32)
+    tour = k.CreateMutexW(None, 0, "HOME PC lancement")  # gardé jusqu'à la fin du programme : Windows le rend alors tout seul
+    for _ in range(60):
+        if not tour or k.WaitForSingleObject(tour, 500) in (0, 0x80):
+            return None
+        if (version := deja_lance()) is not None:
+            return version
+    return None
+
+
 def arreter_ancienne():
     """Demande à l'autre version de HOME PC de s'arrêter, comme le bouton de sa page."""
     demande = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/pc/arreter", b'{"ok":true}', {"Content-Type": "application/json"})
@@ -110,6 +126,8 @@ def main():
     elif not application:
         fenetre_sage()
     version = deja_lance()
+    if version is None:
+        version = chacun_son_tour()
     if version == VERSION:
         print("HOME PC est déjà lancé : j'ouvre sa page.")
         if application:

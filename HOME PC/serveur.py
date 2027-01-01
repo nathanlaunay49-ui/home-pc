@@ -346,13 +346,9 @@ class Liaison:
     def __init__(self, fichier=APPAREILS):
         self.fichier = fichier
         self.echecs = 0
-        if fichier.exists():
-            miseajour.attendre_lisible([fichier])
         try:
             self.appareils = json.loads(fichier.read_text("utf-8"))
-        except (OSError, ValueError) as e:
-            if fichier.exists():
-                print(f"La liste des appareils n'a pas pu être lue : {type(e).__name__} {e}", flush=True)
+        except (OSError, ValueError):
             self.appareils = {}
         self.passages = {}
         self.renouveler()

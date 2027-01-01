@@ -63,7 +63,7 @@ Name: "{autoprograms}\Réglages de HOME PC"; Filename: "{app}\python\pythonw.exe
 Name: "{autodesktop}\HOME PC"; Filename: "{app}\python\pythonw.exe"; Parameters: "-E -s -B -X utf8 ""{app}\lancer.py"" --application"; WorkingDir: "{app}"; IconFilename: "{app}\app\icones\home-pc.ico"; Comment: "Commander ce PC depuis le téléphone"; Tasks: bureau
 
 [Run]
-Filename: "{app}\python\pythonw.exe"; Parameters: "-E -s -B -X utf8 ""{app}\lancer.py"" --application --reglages"; WorkingDir: "{app}"; Description: "Ouvrir HOME PC"; Flags: postinstall nowait
+Filename: "{app}\python\pythonw.exe"; Parameters: "-E -s -B -X utf8 ""{app}\lancer.py"" --application --reglages"; WorkingDir: "{app}"; Description: "Ouvrir HOME PC"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]
 ; Les mises à jour ajoutent des fichiers que l'installateur ne connaît pas.
