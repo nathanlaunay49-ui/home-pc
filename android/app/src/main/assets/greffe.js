@@ -29,6 +29,12 @@
     allumage.pret = () => HOMEPC.peutAllumer();
     allumage.lancer = () => { if (HOMEPC.peutAllumer()) HOMEPC.allumer(); else expliquer(); };
   }
-  if (editeur) editeur.liaison = () => HOMEPC.reliaison();
+  /* « Relier » ouvre le lecteur de QR code de l'application, avec la raison si une liaison vient d'échouer. */
+  if (editeur) editeur.liaison = () => {
+    const dire = HP.message;
+    let raison = '';
+    HP.message = (texte) => { raison = texte; };
+    setTimeout(() => { HP.message = dire; if (connexion?.etat === 'relie') { if (raison) dire(raison); } else HOMEPC.reliaison(raison); }, 50);
+  };
   document.addEventListener('micro', () => HOMEPC.garderEcran(!!ecoute?.veille?.()));
 })();

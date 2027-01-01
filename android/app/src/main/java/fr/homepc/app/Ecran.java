@@ -54,6 +54,7 @@ public class Ecran extends Activity {
     private final ExecutorService reseau = Executors.newSingleThreadExecutor();
     private PermissionRequest attente;
     private ValueCallback<Uri[]> fichier;
+    private volatile String raisonEchec = "";
 
     private String ip() { return memoire.getString("ip", ""); }
     private String adressePC() { return "https://" + ip() + ":" + Reseau.PORT_SUR + "/"; }
@@ -146,7 +147,9 @@ public class Ecran extends Activity {
             });
         }
 
-        @JavascriptInterface public void reliaison() { runOnUiThread(() -> accueil("relier")); }
+        @JavascriptInterface public void reliaison(String raison) { raisonEchec = raison == null ? "" : raison; runOnUiThread(() -> accueil("relier")); }
+        /** Pourquoi la dernière liaison a échoué, lu une seule fois par la page intégrée. */
+        @JavascriptInterface public String raison() { String r = raisonEchec; raisonEchec = ""; return r; }
         @JavascriptInterface public void retenirCarte(String carte) { if (Reseau.signal(carte) != null) memoire.edit().putString("carte", carte).apply(); }
         @JavascriptInterface public void allumer() {
             reseau.execute(() -> dire("signalParti", Reseau.allumer(memoire.getString("carte", ""), Ecran.this.ip()) ? "oui" : "non"));

@@ -128,7 +128,7 @@
 
   const arriver = () => {
     const ou = location.hash.slice(1);
-    if (!HOMEPC.ip() || ou === 'relier') montrer('relier');
+    if (!HOMEPC.ip() || ou === 'relier') { montrer('relier'); $('erreur').textContent = HOMEPC.raison(); }
     else if (ou === 'inconnu') montrer('inconnu');
     else if (ou === 'absent') { montrer('absent'); minuteur = setTimeout(() => HOMEPC.chercher(), 3000); }
     else { montrer('recherche'); HOMEPC.chercher(); }
