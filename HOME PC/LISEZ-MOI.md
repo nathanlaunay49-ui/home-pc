@@ -82,6 +82,15 @@ Pour un autre dossier ou un disque, collez son adresse sur la page du PC, dans �
 « Derniers lancés » garde sur le téléphone les six derniers titres ; « Effacer l'historique », dans les réglages, les oublie.
 Si Windows ne sait pas lire un fichier, installez VLC, gratuit.
 
+## YouTube sur la télé
+
+Si votre télé apparaît quand vous touchez « diffuser » dans l'appli YouTube du téléphone, SEVEN peut ouvrir YouTube dessus, sans passer par l'écran du PC.
+Dans Réglages, puis Télé, touchez « Chercher ma télé », puis activez « Ouvrir YouTube sur la télé ».
+Dites « ouvre YouTube », « mets Daft Punk sur YouTube », « pause » ou « ferme YouTube ». Ajoutez « sur le PC » ou « sur la télé » pour choisir sur le moment.
+Le PC et la télé doivent être allumés, sur le même réseau. Le volume se règle avec la télécommande. Votre recherche est envoyée à YouTube.
+
+Pour afficher l'heure et la sphère dans le navigateur de la télé, tapez l'adresse du PC suivie de `/tv`, par exemple `http://192.168.1.20:8080/tv`.
+
 ## Télécommande vidéo
 
 Dans « Lecteur », « Film » transforme tout l'écran en télécommande : touchez pour la pause, glissez à gauche ou à droite pour 10 secondes, vers le haut ou le bas pour le volume.
@@ -189,11 +198,12 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 - `entrees.py` : souris et clavier de Windows
 - `logiciels.py` : liste et lancement des logiciels, `fichiers.py` : films et musiques
 - `ecran.py` : image de l'écran, `energie.py` : veille et arrêt, `video.py` : touches des lecteurs vidéo
+- `tele.py` : YouTube sur la télé
 - `medias.py` : lecture et volume de Windows
 - `oreille.py` : écoute, `voix.py` : voix du PC, `paquets.py` : téléchargements vérifiés, `cerveau.py` : conversation facultative, `certificats.py` : connexion chiffrée
 - `miseajour.py` : mises à jour signées, `version.json` : empreinte de chaque fichier
 - `serveur.py` : actions autorisées et liaison des appareils
-- `app/` : l'application du téléphone (`index.html`), l'écran de la télé (`tele.html`) et la page du QR code (`pc.html`)
+- `app/` : l'application du téléphone (`index.html`), l'écran de la télé (`tele.html`, et `tv.html` en version légère pour le navigateur d'une télé) et la page du QR code (`pc.html`)
 - `python/` : Python officiel pour Windows (Python Software Foundation)
 
 Licences : Lucide (ISC), Simple Icons (CC0), Saira (OFL), jsQR (Apache 2.0), qrcode-generator (MIT), PyWinRT (MIT), typing_extensions (PSF), sherpa-onnx (Apache 2.0), NumPy (BSD), cryptography (Apache 2.0 ou BSD), cffi (MIT), Pillow (MIT-CMU), phonétique de Piper et eSpeak NG (GPL 3.0, sources : github.com/OHF-Voice/piper1-gpl). Voix : Supertonic 3 de Supertone (OpenRAIL-M), modèle Piper « upmc » (CC BY-SA 4.0). Modèle d'écoute : Parakeet TDT 0.6B v3 de NVIDIA (CC-BY 4.0), version sherpa-onnx. Les marques appartiennent à leurs propriétaires.

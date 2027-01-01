@@ -34,6 +34,7 @@ import medias
 import miseajour
 import oreille
 import reveil
+import tele
 import video
 import voix
 
@@ -214,7 +215,15 @@ def action_scene(demande, pc):
         raise Refus(409, " ".join(dict.fromkeys(soucis)))
 
 
-ACTIONS = {"ouvrir": action_ouvrir, "rechercher": action_rechercher, "lecture": action_lecture, "volume": action_volume,
+def action_tele(demande, pc):
+    """YouTube sur la télé elle-même, sans passer par l'écran du PC."""
+    commande = demande.get("commande")
+    if not isinstance(commande, str) or commande not in tele.COMMANDES:
+        raise Refus(400, "Commande inconnue pour la télé.")
+    return pc.tele.commander(commande, texte(demande.get("requete"), 300) if commande == "video" else None, demande.get("tele"))
+
+
+ACTIONS = {"tele": action_tele, "ouvrir": action_ouvrir, "rechercher": action_rechercher, "lecture": action_lecture, "volume": action_volume,
            "energie": action_energie, "lancer": action_lancer,
            "lire": action_lire, "scene": action_scene, "video": action_video, "accueil": action_accueil}
 
@@ -223,6 +232,10 @@ def executer(demande, pc):
     nom = demande.get("action")
     if not isinstance(nom, str) or nom not in ACTIONS:
         raise Refus(400, "Action non autorisée.")
+    if nom == "lecture" and pc.tele.active and demande.get("commande") in medias.COMMANDES:
+        return pc.tele.commander(demande["commande"]) | {"surTele": True}  # la dernière vidéo lancée est sur la télé
+    if nom in ("ouvrir", "rechercher", "lancer", "lire", "scene"):
+        pc.tele.oublier()
     if nom in ("lecture", "volume") and not pc.son:
         raise Refus(501, "La lecture et le volume ne marchent que sous Windows pour l'instant.")
     if nom == "energie" and not pc.energie:
@@ -451,6 +464,7 @@ class Serveur(http.server.ThreadingHTTPServer):
         self.appels = Appels()
         self.parole = voix.Parole(dossier)
         self.cerveau = cerveau.Cerveau(dossier / "conversation.json", ecrire_fichier)
+        self.tele = tele.Tele(dossier / "tele.json", ecrire_fichier, adresse_locale)
         self.miseajour = miseajour.MiseAJour(VERSION, dossier, self.shutdown)
         self.autorite = None  # certificat public, quand la connexion chiffrée est prête
         self.sur = None
@@ -542,7 +556,12 @@ class Page(http.server.SimpleHTTPRequestHandler):
 
     empreintes = {}
 
+    TELES = re.compile(r"smart-?tv|hbbtv|vestel|opera tv|titanos|web0s|tizen|netcast", re.I)
+
     def send_head(self):
+        page = urllib.parse.urlsplit(self.path).path
+        if page == "/tv" or page in ("/", "/index.html") and self.TELES.search(self.headers.get("User-Agent", "")):
+            self.path = "/tv.html"  # le navigateur de la télé : l'heure et la sphère, en version légère
         if self.sur_ce_pc and self.headers.get("Host", "").rsplit(":", 1)[0] in ("localhost", "127.0.0.1") and urllib.parse.urlsplit(self.path).path in ("/", "/index.html"):
             self.send_response(302)  # l'écran du PC montre seulement l'heure et la sphère ; l'application est pour le téléphone
             self.send_header("Location", "/tele.html")
@@ -976,6 +995,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
         essai("Voix", lambda: ", ".join(f"{n} {f.etat()['etat']}" for n, f in s.parole.familles.items()))
         if s.parole.famille("ultron5").installee:
             essai("Voix SEVEN", lambda: f"oui, {len(s.parole.dire('Bonjour.', 'ultron5')) // 1024} Ko")
+        essai("Télé", lambda: f"{len(s.tele.chercher())} avec YouTube")
         essai("Mise à jour", lambda: (lambda m: m["erreur"] or ("nouvelle version prête" if m["nouvelle"] else "à jour" if m["vu"] else "pas encore vérifiée"))(s.miseajour.etat()))
         return {"texte": "\n".join(lignes)}
 
