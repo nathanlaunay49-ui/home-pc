@@ -87,6 +87,13 @@ def cliquer(texte):
     return bool(trouves)
 
 
+def devant():
+    u, b = ctypes.WinDLL("user32"), ctypes.create_unicode_buffer(300)
+    u.GetForegroundWindow.restype = ctypes.c_void_p
+    u.GetWindowTextW(ctypes.c_void_p(u.GetForegroundWindow()), b, 300)
+    return b.value
+
+
 def demarrage():
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN) as k:
@@ -127,6 +134,7 @@ def parcours_normal():
     setup.wait(60)
     time.sleep(12)
     photo("3-premiere-ouverture")
+    verifier("premiers réglages devant", devant().startswith("HOME PC : premiers"), devant())
     pc = api("pc")
     verifier("reconnu comme installé", pc["installe"])
     verifier("adresse pour le téléphone", pc["lien"] and pc["micro"])
@@ -152,6 +160,7 @@ def parcours_normal():
     lancer(APP, "--application")
     time.sleep(8)
     photo("6-reglages")
+    verifier("réglages devant l'écran de la télé", devant().startswith("HOME PC : relier"), devant())
     verifier("un seul serveur", ps("(Get-NetTCPConnection -LocalPort 8080 -State Listen | Select -Expand OwningProcess -Unique | Measure-Object).Count") == "1")
 
     print("\n== Ne jamais remplacer une version plus récente ==")
@@ -166,6 +175,7 @@ def parcours_normal():
     verifier("plus de démarrage", demarrage() is None)
     verifier("plus de règle de pare-feu", ps("(Get-NetFirewallRule -DisplayName 'HOME PC' -EA SilentlyContinue | Measure-Object).Count") == "0")
     print("reste :", [p.name for p in APP.iterdir()])
+    time.sleep(3)  # le désinstallateur finit de ranger
     shutil.rmtree(APP)
 
 

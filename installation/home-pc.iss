@@ -27,6 +27,7 @@ RestartApplications=no
 SetupIconFile=..\HOME PC\app\icones\home-pc.ico
 UninstallDisplayIcon={app}\app\icones\home-pc.ico
 WizardSmallImageFile=petite-55.png,petite-110.png,petite-165.png
+WizardImageFile=grande-164.png,grande-328.png
 #if Ver >= EncodeVer(6, 6, 0)
 WizardStyle=modern dark
 #else

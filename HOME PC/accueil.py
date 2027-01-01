@@ -196,6 +196,13 @@ def ouvrir_reglages(adresse):
     PROFIL.mkdir(parents=True, exist_ok=True)
     subprocess.Popen([programme, f"--app={adresse}", "--window-size=1180,860", f"--user-data-dir={PROFIL}", "--no-first-run", "--no-default-browser-check", "--hide-crash-restore-bubble"],
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+    for _ in range(40):  # Edge peut l'ouvrir derrière l'écran de la télé en plein écran
+        time.sleep(0.3)
+        f = next((f for f in fenetres() if f[1].lower() == "msedge.exe" and REGLAGES.match(f[2])), None)
+        if f:
+            time.sleep(0.7)
+            avancer(f[0])
+            return
 
 
 class Accueil:
