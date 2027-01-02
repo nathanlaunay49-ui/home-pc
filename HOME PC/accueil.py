@@ -179,6 +179,32 @@ class PleinEcran:
                 return
 
 
+REGLAGES = re.compile(r"^HOME PC : ")  # la configuration et les réglages, affichés comme une application
+
+
+def ouvrir_reglages(adresse):
+    """La page des réglages dans sa propre fenêtre. Si elle est déjà ouverte, elle revient devant."""
+    programme = edge() if entrees.WINDOWS else None
+    if not programme:
+        webbrowser.open(adresse)
+        return
+    f = next((f for f in fenetres() if f[1].lower() == "msedge.exe" and REGLAGES.match(f[2])), None)
+    if f:
+        avancer(f[0])
+        return
+    permettre()
+    PROFIL.mkdir(parents=True, exist_ok=True)
+    subprocess.Popen([programme, f"--app={adresse}", "--window-size=1180,860", f"--user-data-dir={PROFIL}", "--no-first-run", "--no-default-browser-check", "--hide-crash-restore-bubble"],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+    for _ in range(100):  # trente secondes au plus, pour un PC lent : Edge peut l'ouvrir derrière l'écran de la télé en plein écran
+        time.sleep(0.3)
+        f = next((f for f in fenetres() if f[1].lower() == "msedge.exe" and REGLAGES.match(f[2])), None)
+        if f:
+            time.sleep(0.7)
+            avancer(f[0])
+            return
+
+
 class Accueil:
     def __init__(self):
         self.verrou = threading.Lock()

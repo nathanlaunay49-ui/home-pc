@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <title>HOME PC : relier un téléphone</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
@@ -14,24 +15,16 @@
 </header>
 <main id="pc">
   <div>
-    <div class="segments" role="radiogroup" aria-label="Type de QR code" id="genre-qr">
-      <label><input type="radio" name="genre" value="lien" checked><span>Relier</span></label>
-      <label><input type="radio" name="genre" value="micro"><span>Avec le micro</span></label>
-    </div>
     <div class="qr" id="qr" role="img" aria-label="QR code de liaison"></div>
     <p class="code">Code à taper si besoin<strong id="code">…</strong></p>
   </div>
   <div>
-    <h2 id="titre-qr">Relier un téléphone ou une tablette</h2>
-    <ol id="aide-micro" hidden>
+    <h2>Relier un téléphone ou une tablette</h2>
+    <ol>
       <li>Connectez l’appareil au même Wi-Fi que ce PC.</li>
-      <li>Ouvrez son appareil photo et visez le QR code.</li>
-      <li>Suivez les étapes affichées sur l’appareil. C’est à faire une seule fois.</li>
-    </ol>
-    <ol id="aide-lien">
-      <li>Connectez l’appareil au même Wi-Fi que ce PC.</li>
-      <li>Ouvrez son appareil photo et visez le QR code.</li>
-      <li>Touchez le lien qui apparaît : HOME PC s’ouvre, déjà relié.</li>
+      <li>Ouvrez son appareil photo, visez le QR code et touchez le lien.</li>
+      <li>La première fois, suivez les étapes affichées pour autoriser le micro.</li>
+      <li>HOME PC s’ouvre sur l’appareil, et l’écran de la télé s’affiche ici.</li>
       <li>Dans le menu Partager (iPhone) ou ⋮ (Android), choisissez l’écran d’accueil pour ajouter l’icône.</li>
     </ol>
     <h3>Appareils reliés</h3>
@@ -67,7 +60,8 @@
       <h3>Démarrage</h3>
       <label class="bascule"><span>Lancer HOME PC quand j’ouvre ma session Windows</span><input type="checkbox" role="switch" id="demarrage" disabled></label>
       <label class="bascule"><span>Afficher l’écran de la télé en plein écran</span><input type="checkbox" role="switch" id="plein" disabled></label>
-      <p class="texte" id="aide-demarrage">Sur le PC, F11 quitte le plein écran et Alt + F4 ferme l’écran de la télé. HOME PC continue de répondre au téléphone. Pour revenir ici, double-cliquez sur « Lancer HOME PC ». Avant de supprimer le dossier, désactivez le lancement et arrêtez HOME PC.</p>
+      <p class="texte" id="aide-demarrage">Sur le PC, F11 quitte le plein écran et Alt + F4 ferme l’écran de la télé. HOME PC continue de répondre au téléphone. Pour revenir ici, rouvrez HOME PC.</p>
+      <p class="texte" id="aide-retirer">Avant de supprimer le dossier, désactivez le lancement et arrêtez HOME PC.</p>
     </section>
     <section>
       <h3>Allumage à distance</h3>

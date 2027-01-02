@@ -177,9 +177,12 @@
   const arrivee = async () => {
     const code = (location.hash.match(/^#lier=([\w-]+)$/) || [])[1];
     if (code) history.replaceState(null, '', location.pathname);
-    if (await HP.connexion.tester() === 'relie' || !code) return;
+    const deja = await HP.connexion.tester() === 'relie';
+    if (!code) return;
+    if (deja) { HP.connexion.accueillir(); return; }
     try {
       const nom = await HP.connexion.relier(code);
+      HP.connexion.accueillir();
       HP.message(`Relié à ${nom}. Touchez une application pour l’ouvrir sur le PC.`);
     } catch (e) { HP.editeur.liaison(); HP.message(e.message); }
   };

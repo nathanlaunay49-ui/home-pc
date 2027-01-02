@@ -1,28 +1,37 @@
-NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twPNcE8AA==
+qWEWcnHM336arkkc9gltx87G9DBtxtE5wQWerha3JGGnGRZBrr0UzISuhuh27IdvMpiunPQ4UEdf5AxJc6JQDg==
 {
-"version": 23,
-"etiquette": "f1c0140c6d58bafe2bea7342dd3437ffd8fd27de",
+"version": 25,
+"etiquette": "894ea07f0e8aeb1a0effd03b524700a97abb5b6c",
 "notes": [
-"« Seven » dit à l'anglaise est mieux reconnu, et les ordres courts partent plus vite.",
-"SEVEN vous entend même quand une musique joue : « SEVEN, mets le son à 50 % » marche avec Spotify.",
-"Les réponses vocales courantes sont prêtes d'avance."
+"Un seul QR code pour relier un téléphone, toujours avec le micro.",
+"L'écran de la télé s'affiche tout seul quand le téléphone s'ouvre après le QR code.",
+"HOME PC s'installe maintenant comme une vraie application Windows, avec des premiers réglages guidés.",
+"Deux ouvertures au même moment ne font plus oublier les appareils reliés."
 ],
 "fichiers": {
 "LISEZ-MOI.md": [
-"19ef6b338f65722811034760109f93d1cb67344956d8835f4a2df5b174adbd4e",
-17537
+"4e28bf3ac9a2ed2a9fa5caae7b2b86a57ff714519def842c148fb124552ccda0",
+18447
 ],
 "Lancer HOME PC.bat": [
 "e33aba1402b52f44151e4f57802c8a64149e47484b74e60488d12e414a9f5caa",
 372
 ],
 "accueil.py": [
-"975897466474e8d68ed6d1af067c04be80a65dd91ea95ee6e4e7d404406e704e",
-8746
+"aa49164b37744b99295bda9f4039f2c3b9efbab356344b2359fb35ea65b13153",
+9985
 ],
 "app/css/style.css": [
-"882b2c18cde42f94313a4431436dcc51bc94ef02a773ca783d3106d7412d5048",
-40232
+"227c0b7f40fc4e9448a17bc62d2b3be6b6df6c817d84b464688001261967aeaf",
+41131
+],
+"app/debut.html": [
+"a20704d6ad5f9bd369185f6e4383ac70751c48b5931e26a8895841064004d37d",
+3381
+],
+"app/icones/home-pc.ico": [
+"f648c25350fc5bdfa7cd0f6e0b736c43afd3b9844f813d9193b67454844673a1",
+83505
 ],
 "app/icones/icone-180.png": [
 "2f06f8c97f931071ed738dc88449a8a48bcc188b05bf9440ebbb6531b779c74c",
@@ -45,8 +54,8 @@ NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twP
 4200
 ],
 "app/js/app.js": [
-"713b45a6c8ad362922b0e1ff24931bbd1584f42bad56905ed4116a3481145390",
-12003
+"42fa4fa45a7f12f94ce6f931c2a0495e11bc2d281a2231cdf211754e30cab302",
+12104
 ],
 "app/js/base.js": [
 "1547fc18f0ce44fc90ecf49fcac3aedf92ee8c63fdcb925fec602d8099b66867",
@@ -57,8 +66,12 @@ NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twP
 490
 ],
 "app/js/commandes.js": [
-"6795f53e043dbffbc701d326fe90c12178441dcb6db530fc61d175cde358e5fa",
-10498
+"7c871a2b2ff38bbdc1a4fafc50e4cdcdd275f3f37daf2b8daa8eb44af2fbfedd",
+10755
+],
+"app/js/debut.js": [
+"ddf7a114bbd7fe20a311a7507d87024556bea53c27bca72037950bbe437febb7",
+4561
 ],
 "app/js/ecoute.js": [
 "b20d213fed10661986f7a477279509aa61cf413d5a89fd56690be6e58e028b11",
@@ -69,8 +82,8 @@ NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twP
 13991
 ],
 "app/js/editeur.js": [
-"37e9c7bad40a6977f89a77e5e4660ecdff6e8659f0a058d941bea800dce6d7f7",
-30443
+"d97f75c064450cd63b7c7bc0ae469ded27e4bc3fb85e4426b7954803cc0fb71b",
+30630
 ],
 "app/js/fichiers.js": [
 "1669afdb870820bbc358fdaa2cd8be237739bef15af525dd8f8c935c4e3d266c",
@@ -101,16 +114,16 @@ NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twP
 7642
 ],
 "app/js/micro.js": [
-"38858aca18645d64a7813acaa2cbaabd0b0d0019f141229a84420f7e4aad444f",
-5390
+"7b61cb15bfa6b9fcb004c594a4262ab445a8a787b13aeae9d8d3e84ecc3a2654",
+5542
 ],
 "app/js/miseajour.js": [
-"97e35de5d621a54e1b90b60ce02fc64dac29a1b2671e88fdd983f81a0bd71758",
-4708
+"9f77a03390001900fa1fcc63916d1abcbbbb2dc34a194fec879caa7e08939ff4",
+4694
 ],
 "app/js/pc.js": [
-"86dd3fa3f132c3ca962cf0d45e49dd524b03f445c678bd6f7cc4bfb83409b181",
-12503
+"cb2812df0545480394a3336d4d6a3cd5dfbf5da39b0e80121d29bcbf3082efb6",
+12260
 ],
 "app/js/raccourcis.js": [
 "456a668cc75897e30010003540f689eb31aba656ec6247de45b0394a6059dce1",
@@ -145,8 +158,8 @@ NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twP
 872
 ],
 "app/pc.html": [
-"abce7c2e6ec07c7ab41bc7bcf362b08bae7f2bb0cfb3677fca803c57943e0173",
-6023
+"89879a487f6bf68b5a3e1a9d9e58a8e8960e954d010ca0e9190a2bbb2fd44cba",
+5640
 ],
 "app/polices/LICENCE-Saira.txt": [
 "f2665d4718b452b3818a877191355ac884a6b9b419d35408fe7ee487e9e8f30f",
@@ -161,8 +174,8 @@ NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twP
 1887
 ],
 "app/tele.html": [
-"886c8c5594f2fa68d152a9d17388d59deced55fc1ab206d93c4f06b57bcf2f72",
-598
+"a2ac5164e52d8079c92aee413b69b0780f1c6f86ec02d7b3fcd6e3bcea5854dc",
+656
 ],
 "app/tv.html": [
 "f5fc92ce53e0c36c9b84752ff3e8dc1d2762e8c180d25b56c2fec301faab6d55",
@@ -197,8 +210,8 @@ NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twP
 9675
 ],
 "lancer.py": [
-"86a06d8f6ceec2f7e591eaa52f804ee9fb65ad1d87741d79a0a0de7aee3039d7",
-4910
+"6d49993d7891a80f9cc8f9aac430c0fe46d6ab6d382d1efe0592b94b1ef6b743",
+7608
 ],
 "logiciels.py": [
 "553a46ec316ea4361313c845bf381ca245cf27d7e4b6756e2a7b13abe114acae",
@@ -209,12 +222,12 @@ NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twP
 9198
 ],
 "miseajour.py": [
-"cdef626eb7553550599fc0bd5fee51fa0295972e86fa6f7e2053a7cd391f0da2",
-20500
+"1be4c5bad5472f7c10b0ac8655be849a3226e7a851f4b5c63fbfcec8a8d532df",
+21180
 ],
 "oreille.py": [
-"25965e1d450343c081012aa6d0596beb229f789c2e6b616d7c573b80ba4abc19",
-3702
+"e13e68685e3c9222c4daaea37cf7d09ad4127300a5ca9b9bd27d64eb96ce51c3",
+3732
 ],
 "paquets.py": [
 "0c256b05e1597df8c4b3bba41028c6485badaf11be7e92f78cc08c0b433be9fb",
@@ -5780,6 +5793,10 @@ NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twP
 "26026530507a7389e7892ce130e7c1753b32a2df03ec3721d45ad8c1705d40eb",
 6142688
 ],
+"python/pythonw.exe": [
+"9c1437a2e692e9ec9d8b9eb0fd8a6432f8376510ac81b174437ad6a216c2c84b",
+104160
+],
 "python/vcruntime140.dll": [
 "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
 178616
@@ -5793,8 +5810,8 @@ NnKz4E6L/wJ2jH+VFzy+yBwbj2/cqQJBkUXylURkOCYfmFfCyaw0JvWwelqHStop+nDLYLEXedFi0twP
 1944
 ],
 "serveur.py": [
-"7090d896bf6726a4d1759847c7336c380360a08a6cb03919d9b374ba7526ddb2",
-49122
+"c094e40174af9ba1312a7dc6d784505aff15c600b9f8882558d2e9ac7393c49e",
+49584
 ],
 "tele.py": [
 "a73140eec8434be5254f6d3492883bfe28e6905a7de7dffbf7a61de40eb32874",

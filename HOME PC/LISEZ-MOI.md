@@ -2,18 +2,22 @@
 
 ## Installer sur le PC Windows
 
-1. Faites un clic droit sur le fichier zip, puis « Extraire tout ».
-2. Ouvrez le dossier « HOME PC » et double-cliquez sur « Lancer HOME PC ».
-3. Si Windows affiche « Windows a protégé votre ordinateur », touchez « Informations complémentaires », puis « Exécuter quand même ». Le programme n'a pas de signature payante.
-4. Si le pare-feu pose la question, autorisez les réseaux privés.
+1. Ouvrez « HOME-PC-Installation.exe ».
+2. Si Windows affiche « Windows a protégé votre ordinateur », touchez « Informations complémentaires », puis « Exécuter quand même ». Le programme n'a pas de signature payante.
+3. Touchez « Installer ». Windows demande une fois l'autorisation d'ouvrir le PC au téléphone : répondez « Oui ».
+4. HOME PC s'ouvre et vous guide : relier le téléphone, installer l'écoute, choisir le démarrage avec Windows.
 
-Python est déjà dans le dossier. Il faut Windows 10 ou 11 en 64 bits (processeur Intel ou AMD).
+Rien d'autre n'est à installer. Il faut Windows 10 ou 11 en 64 bits (processeur Intel ou AMD).
+HOME PC se range dans votre session, sans droits d'administrateur. L'autorisation sert seulement au pare-feu : elle ne vaut que pour les appareils du même réseau, et le réseau actuel est réglé en « Privé ». Décochez la case si vous n'êtes pas chez vous.
+Chaque PC a ses propres réglages, ses propres appareils et sa propre clé : installer HOME PC chez quelqu'un d'autre ne change rien au vôtre.
+
+Si un ancien dossier HOME PC existe déjà, ses réglages, ses appareils et ses voix sont repris. Vous pouvez ensuite supprimer ce dossier et son zip.
 
 ## Relier le téléphone ou la tablette
 
 Le PC affiche un QR code. Visez-le avec l'appareil photo et touchez le lien.
-Ajoutez ensuite l'icône à l'écran d'accueil. Sur iPhone, l'icône peut demander une seconde liaison :
-touchez « Relier », puis photographiez le QR code. C'est à faire une seule fois.
+La première fois, le téléphone vous guide pour autoriser le micro. Ajoutez ensuite l'icône à l'écran d'accueil.
+Dès que l'application s'ouvre, le PC affiche tout seul l'écran de la télé. « Afficher l'accueil », dans « Plus », le rappelle à tout moment.
 
 ## Se repérer dans l'application
 
@@ -27,7 +31,7 @@ touchez « Relier », puis photographiez le QR code. C'est à faire une seule fo
 ## Parler à SEVEN
 
 1. Sur la page du PC, touchez « Installer l'écoute ». Le téléchargement fait 488 Mo, une seule fois. Il faut environ 2 Go libres pendant l'installation, puis 700 Mo.
-2. Au-dessus du QR code, choisissez « Avec le micro », puis visez le QR code avec le téléphone.
+2. Visez le QR code de la page du PC avec le téléphone.
 3. Suivez les étapes affichées. Sur iPhone et iPad, il faut installer puis activer un certificat fabriqué par votre PC. Sur Android, il faut accepter un avertissement.
 4. Ajoutez la nouvelle page à l'écran d'accueil et supprimez l'ancienne icône, qui n'a pas accès au micro.
 
@@ -112,8 +116,8 @@ Si le PC ne répond pas, SEVEN reprend la voix de l'appareil.
 
 Sur la page du PC, dans « Réglages de ce PC », activez « Lancer HOME PC quand j'ouvre ma session Windows ».
 Avec « Afficher l'écran de la télé en plein écran », le PC arrive directement sur l'heure et la sphère après l'ouverture de la session.
-Quand un appareil est déjà relié, « Lancer HOME PC » ouvre aussi cet écran. Un second double-clic montre la page du QR code et des réglages.
-F11 quitte le plein écran, Alt + F4 ferme cet écran. HOME PC continue de répondre au téléphone. Pour voir la page du QR code, double-cliquez sur « Lancer HOME PC ».
+Quand un appareil est déjà relié, HOME PC ouvre aussi cet écran. Un second double-clic sur son icône montre la page du QR code et des réglages.
+F11 quitte le plein écran, Alt + F4 ferme cet écran. HOME PC continue de répondre au téléphone. Pour voir la page du QR code, rouvrez HOME PC, ou « Réglages de HOME PC » dans le menu Démarrer.
 Si Windows demande un code ou un mot de passe, il faut d'abord le taper : HOME PC ne contourne pas cet écran.
 Pour l'arrêter, utilisez « Arrêter HOME PC » sur cette page.
 L'option s'enlève au même endroit, ou dans le Gestionnaire des tâches, « Applications de démarrage ».
@@ -137,7 +141,7 @@ La veille est plus sûre que l'arrêt complet : tous les PC ne savent pas s'allu
 
 ## Quand le PC est éteint
 
-L'icône installée avec « Avec le micro » garde une copie de l'application : elle s'ouvre même si le PC est éteint, puis se reconnecte toute seule. L'icône simple (http) a besoin du PC pour s'ouvrir.
+L'icône ajoutée depuis la page sécurisée (https) garde une copie de l'application : elle s'ouvre même si le PC est éteint, puis se reconnecte toute seule. Une ancienne icône simple (http) a besoin du PC pour s'ouvrir.
 Dans la box, réservez au PC son adresse actuelle (bail DHCP statique) : le téléphone le retrouvera toujours au même endroit.
 
 ## Ce qui fonctionne
@@ -173,13 +177,11 @@ Sur la page du PC, touchez « Vérifier ce PC » dans « Diagnostic ». Le résu
 
 ## Retirer HOME PC
 
-1. Sur la page du PC, désactivez le démarrage avec Windows.
-2. Touchez « Arrêter HOME PC ».
-3. Supprimez le dossier et le zip.
+Dans les Paramètres de Windows, ouvrez « Applications », puis « HOME PC » et « Désinstaller ». Windows demande s'il faut garder vos réglages.
+Avec l'ancien dossier zip : sur la page du PC, désactivez le démarrage avec Windows, touchez « Arrêter HOME PC », puis supprimez le dossier. Les liaisons et l'écoute sont dans `donnees`.
 
-Les liaisons et l'écoute sont dans son sous-dossier `donnees`.
 Sur iPhone, supprimez aussi le certificat : Réglages, Général, VPN et gestion de l'appareil, HOME PC.
-Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphone et les données du navigateur.
+Il peut rester l'icône du téléphone et les données du navigateur.
 
 ## Sécurité
 
@@ -189,14 +191,14 @@ Il peut rester l'autorisation de Python dans le pare-feu, l'icône du téléphon
 - L'écran n'est envoyé qu'aux appareils reliés, et seulement quand la page « Écran » est ouverte. SEVEN n'y a pas accès.
 - Windows bloque la souris et le clavier à distance dans les fenêtres ouvertes en administrateur.
 - Chaque appareil reçoit sa clé grâce à un code valable dix minutes et une seule fois.
-- L'adresse « Avec le micro » est chiffrée (https). L'adresse simple (http) ne l'est pas : utilisez-la seulement chez vous, et n'y tapez pas de mot de passe.
+- L'adresse ouverte par le QR code est chiffrée (https), une fois le micro préparé. L'adresse simple (http) ne l'est pas : utilisez-la seulement chez vous, et n'y tapez pas de mot de passe.
 - Le certificat fabriqué par le PC est limité aux adresses de réseau domestique. Sa clé secrète reste dans `donnees` : ne partagez jamais ce dossier.
 - Votre voix est transcrite sur le PC et n'est pas enregistrée. Avec un service de conversation en ligne, le texte des questions libres et des derniers échanges lui est envoyé.
 - Un modèle de conversation ne peut proposer qu'ouvrir un raccourci, rechercher, commander la lecture ou le volume, jamais l'arrêt du PC, et seulement vos raccourcis existants. Tout le reste est ignoré.
 
 ## Fichiers
 
-- `Lancer HOME PC.bat`, `lancer.py` : démarrage, `demarrage.py` : lancement avec Windows, `accueil.py` : accueil en plein écran, `reveil.py` : adresse de la carte réseau
+- `lancer.py` : démarrage (`Lancer HOME PC.bat` pour l'ancien dossier zip), `app/debut.html` : premiers réglages, `demarrage.py` : lancement avec Windows, `accueil.py` : accueil en plein écran, `reveil.py` : adresse de la carte réseau
 - `entrees.py` : souris et clavier de Windows
 - `logiciels.py` : liste et lancement des logiciels, `fichiers.py` : films et musiques
 - `ecran.py` : image de l'écran, `energie.py` : veille et arrêt, `video.py` : touches des lecteurs vidéo

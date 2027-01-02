@@ -57,7 +57,7 @@ class Oreille(Paquet):
                 num_threads=max(1, min(4, (os.cpu_count() or 2) // 2)))
         except Exception as e:
             print(f"L'écoute n'a pas pu démarrer : {e}", flush=True)
-            raise Muette("L'écoute n'a pas pu démarrer sur ce PC. Le détail est dans la fenêtre noire.") from None
+            raise Muette("L'écoute n'a pas pu démarrer sur ce PC. Le détail est dans la fenêtre noire, ou dans donnees\\journal.txt.") from None
         threading.Thread(target=self._surveiller, daemon=True).start()
 
     def _surveiller(self):

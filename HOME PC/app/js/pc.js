@@ -21,7 +21,7 @@
   };
   const progres = (texte, p) => [el('p', {}, `${texte} ${p} %`), el('progress', { max: 100, value: p })];
   const ecoute = (e) => {
-    if (e.etat === 'prete') changer($('#ecoute'), 'prete', el('p', { class: 'fait' }, 'Installée'), el('p', { class: 'texte' }, 'Pour parler depuis un téléphone, choisissez « Avec le micro » au-dessus du QR code.'));
+    if (e.etat === 'prete') changer($('#ecoute'), 'prete', el('p', { class: 'fait' }, 'Installée'), el('p', { class: 'texte' }, 'Pour parler depuis un téléphone, visez le QR code de cette page, puis touchez le rond bleu de l’application.'));
     else if (e.etat === 'installation') changer($('#ecoute'), 'i' + e.progres, ...progres('Installation en cours :', e.progres));
     else changer($('#ecoute'), 'absente' + e.erreur, e.erreur && el('p', { class: 'erreur' }, e.erreur),
       el('button', { type: 'button', class: 'bouton plein', onclick: () => ordre('api/pc/ecoute', { ok: true }).then(actualiser, (x) => HP.message(x.message)) }, `Installer l’écoute (${e.taille} Mo)`));
@@ -118,18 +118,10 @@
     if (choisi === 'aucun') choisir({ type: 'aucun' }, e.target); else conversation(dernier);
   };
 
-  let genreQr = 'lien';
-  $('#genre-qr').onchange = (e) => {
-    genreQr = e.target.value;
-    const micro = genreQr === 'micro';
-    $('#titre-qr').textContent = micro ? 'Autoriser le micro d’un appareil' : 'Relier un téléphone ou une tablette';
-    $('#aide-micro').hidden = !micro; $('#aide-lien').hidden = micro;
-    actualiser();
-  };
-
   const dessiner = (d) => {
     HP.miseajour.recevoir(d.miseajour); ecoute(d.ecoute); demarrage(d.demarrage); dossiers(d.dossiers); conversation(d.conversation);
-    const voulu = genreQr === 'micro' ? d.micro : d.lien;
+    if (d.installe) $('#aide-retirer').textContent = 'Pour retirer HOME PC : Paramètres de Windows, Applications, HOME PC, Désinstaller.';
+    const voulu = d.micro || d.lien; /* sans connexion sécurisée, au moins la télécommande */
     if (voulu !== lien) {
       lien = voulu;
       if (lien) {
@@ -137,7 +129,7 @@
         q.addData(lien);
         q.make();
         $('#qr').innerHTML = q.createSvgTag({ scalable: true, margin: 0 });
-      } else $('#qr').textContent = d.lien ? 'La connexion sécurisée n’a pas démarré. Le détail est dans la fenêtre noire du PC.' : 'Aucun réseau trouvé. Connectez ce PC au Wi-Fi ou à la box.';
+      } else $('#qr').textContent = 'Aucun réseau trouvé. Connectez ce PC au Wi-Fi ou à la box.';
       $('#code').textContent = d.code.replace(/(...)(...)/, '$1 $2');
     }
     const nouveau = connus && d.appareils.find((a) => !connus.includes(a.id));

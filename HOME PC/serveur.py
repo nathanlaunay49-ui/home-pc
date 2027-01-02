@@ -41,7 +41,7 @@ import voix
 ICI = pathlib.Path(__file__).resolve().parent
 APP = ICI / "app"
 APPAREILS = ICI / "donnees" / "appareils.json"
-VERSION = 23
+VERSION = 25
 PORT = 8080
 PORT_SUR = 8443  # le même serveur, chiffré : obligatoire pour le micro
 DUREE_CODE = 600  # un code de liaison vit dix minutes
@@ -174,6 +174,8 @@ def action_video(demande, pc):
 
 
 def action_accueil(demande, pc):
+    if demande.get("arrivee") is True and time.monotonic() - pc.configuration < 5:
+        return  # les premiers réglages sont encore à l'écran : ils ouvriront l'écran de la télé à la fin
     try:
         pc.accueil.afficher()
     except OSError:
@@ -466,6 +468,7 @@ class Serveur(http.server.ThreadingHTTPServer):
         self.cerveau = cerveau.Cerveau(dossier / "conversation.json", ecrire_fichier)
         self.tele = tele.Tele(dossier / "tele.json", ecrire_fichier, adresse_locale)
         self.miseajour = miseajour.MiseAJour(VERSION, dossier, self.shutdown)
+        self.configuration = -60  # dernière nouvelle de la page des premiers réglages
         self.autorite = None  # certificat public, quand la connexion chiffrée est prête
         self.sur = None
         super().__init__(("0.0.0.0", port), Page)
@@ -1108,6 +1111,8 @@ class Page(http.server.SimpleHTTPRequestHandler):
 
     def pc(self):
         self.exiger_pc()
+        if urllib.parse.urlsplit(self.path).query == "premiers-reglages":
+            self.server.configuration = time.monotonic()
         liaison = self.server.liaison
         secret, code = liaison.actuel()
         ip = adresse_locale()
@@ -1116,7 +1121,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
             appareils = [{"id": i, "nom": a["nom"], "depuis": a["depuis"]} for i, a in liaison.appareils.items()]
         return {"nom": platform.node(), "adresse": base, "lien": base and f"{base}#lier={secret}", "code": code, "appareils": appareils,
                 "micro": base and self.server.sur and f"{base}micro.html#lier={secret}",
-                "ecoute": self.server.oreille.etat(), "miseajour": self.server.miseajour.etat(), "dossiers": self.dossiers(), "demarrage": demarrage.etat(),
+                "ecoute": self.server.oreille.etat(), "miseajour": self.server.miseajour.etat(), "dossiers": self.dossiers(), "demarrage": demarrage.etat(), "installe": (ICI / "unins000.exe").is_file(),
                 "conversation": {**self.server.cerveau.etat(), "ollama": self.server.cerveau.ollama_vu()}}
 
     def retirer(self):

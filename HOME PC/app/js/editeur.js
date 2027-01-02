@@ -316,9 +316,11 @@
       erreur.textContent = '';
       try { await travail(); } catch (e) { erreur.textContent = e.message; }
     };
-    const relier = async (code) => {
+    const relier = async (code, avecMicro) => {
       const nom = await HP.connexion.relier(code);
       fenetre().close();
+      if (avecMicro && location.protocol === 'http:' && !navigator.standalone && HP.connexion.sur) { location.href = 'micro.html'; return; }
+      HP.connexion.accueillir();
       HP.message('Relié à ' + nom + '.');
     };
     const photo = el('input', { type: 'file', id: 'l-photo', class: 'cache', accept: 'image/*', capture: 'environment', onchange: () => essayer(async () => {
@@ -328,7 +330,7 @@
       const lu = await lirePhoto(f);
       const m = lu.match(/^https?:\/\/([0-9.]+)(?::\d+)?\/(?:micro\.html)?#lier=([\w-]+)$/);
       if (!m) throw new Error('Ce QR code n’est pas celui de HOME PC.');
-      if (m[1] === location.hostname) { await relier(m[2]); return; }
+      if (m[1] === location.hostname) { await relier(m[2], lu.includes('/micro.html#')); return; }
       /* Le PC a une autre adresse : on y va, la liaison se fait à l'ouverture. */
       erreur.replaceChildren(el('a', { class: 'bouton plein', href: lu, target: self === top ? '_top' : '_blank', rel: 'noopener' }, 'Ouvrir HOME PC sur ce PC'));
     }) });
@@ -356,7 +358,7 @@
       ? el('div', { class: 'groupe' }, el('p', { class: 'texte' }, 'L’écoute s’installe une seule fois, sur le PC.'),
         el('ol', { class: 'etapes' }, el('li', {}, 'Sur le PC, ouvrez la page du QR code de HOME PC.'), el('li', {}, 'Dans « Écoute », choisissez « Installer l’écoute ».'), el('li', {}, 'Attendez la fin du téléchargement, puis touchez à nouveau le micro ici.')))
       : el('div', { class: 'groupe' }, el('p', { class: 'texte' }, 'Les téléphones n’autorisent le micro que sur une connexion sécurisée. Il faut la préparer une seule fois.'),
-        el('ol', { class: 'etapes' }, el('li', {}, 'Sur la page du PC, choisissez « Avec le micro » au-dessus du QR code.'), el('li', {}, 'Visez ce QR code avec l’appareil photo.'), el('li', {}, 'Suivez les étapes affichées.')),
+        el('ol', { class: 'etapes' }, el('li', {}, 'Sur le PC, rouvrez HOME PC pour afficher le QR code.'), el('li', {}, 'Visez-le avec l’appareil photo.'), el('li', {}, 'Suivez les étapes affichées.')),
         !navigator.standalone && location.protocol === 'http:' && el('div', { class: 'ligne' }, el('a', { class: 'bouton plein', href: page }, 'Préparer cet appareil'))));
   };
 
