@@ -1,5 +1,5 @@
 ; HOME PC : programme d'installation pour Windows (Inno Setup 6).
-; Fabriqué par .github/workflows/installation.yml. Une seule page, sans droits d'administrateur,
+; Fabriqué et essayé par .github/workflows/installation.yml. Une seule page, sans droits d'administrateur,
 ; sauf pour l'étape facultative qui ouvre le pare-feu au téléphone.
 #ifndef Version
   #error Donnez la version : ISCC /DVersion=24 home-pc.iss
