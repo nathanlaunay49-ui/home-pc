@@ -16,8 +16,8 @@ Si un ancien dossier HOME PC existe déjà, ses réglages, ses appareils et ses 
 ## Relier le téléphone ou la tablette
 
 Le PC affiche un QR code. Visez-le avec l'appareil photo et touchez le lien.
-Ajoutez ensuite l'icône à l'écran d'accueil. Sur iPhone, l'icône peut demander une seconde liaison :
-touchez « Relier », puis photographiez le QR code. C'est à faire une seule fois.
+La première fois, le téléphone vous guide pour autoriser le micro. Ajoutez ensuite l'icône à l'écran d'accueil.
+Dès que l'application s'ouvre, le PC affiche tout seul l'écran de la télé. « Afficher l'accueil », dans « Plus », le rappelle à tout moment.
 
 ## Se repérer dans l'application
 
@@ -31,7 +31,7 @@ touchez « Relier », puis photographiez le QR code. C'est à faire une seule fo
 ## Parler à SEVEN
 
 1. Sur la page du PC, touchez « Installer l'écoute ». Le téléchargement fait 488 Mo, une seule fois. Il faut environ 2 Go libres pendant l'installation, puis 700 Mo.
-2. Au-dessus du QR code, choisissez « Avec le micro », puis visez le QR code avec le téléphone.
+2. Visez le QR code de la page du PC avec le téléphone.
 3. Suivez les étapes affichées. Sur iPhone et iPad, il faut installer puis activer un certificat fabriqué par votre PC. Sur Android, il faut accepter un avertissement.
 4. Ajoutez la nouvelle page à l'écran d'accueil et supprimez l'ancienne icône, qui n'a pas accès au micro.
 
@@ -141,7 +141,7 @@ La veille est plus sûre que l'arrêt complet : tous les PC ne savent pas s'allu
 
 ## Quand le PC est éteint
 
-L'icône installée avec « Avec le micro » garde une copie de l'application : elle s'ouvre même si le PC est éteint, puis se reconnecte toute seule. L'icône simple (http) a besoin du PC pour s'ouvrir.
+L'icône ajoutée depuis la page sécurisée (https) garde une copie de l'application : elle s'ouvre même si le PC est éteint, puis se reconnecte toute seule. Une ancienne icône simple (http) a besoin du PC pour s'ouvrir.
 Dans la box, réservez au PC son adresse actuelle (bail DHCP statique) : le téléphone le retrouvera toujours au même endroit.
 
 ## Ce qui fonctionne
@@ -191,7 +191,7 @@ Il peut rester l'icône du téléphone et les données du navigateur.
 - L'écran n'est envoyé qu'aux appareils reliés, et seulement quand la page « Écran » est ouverte. SEVEN n'y a pas accès.
 - Windows bloque la souris et le clavier à distance dans les fenêtres ouvertes en administrateur.
 - Chaque appareil reçoit sa clé grâce à un code valable dix minutes et une seule fois.
-- L'adresse « Avec le micro » est chiffrée (https). L'adresse simple (http) ne l'est pas : utilisez-la seulement chez vous, et n'y tapez pas de mot de passe.
+- L'adresse ouverte par le QR code est chiffrée (https), une fois le micro préparé. L'adresse simple (http) ne l'est pas : utilisez-la seulement chez vous, et n'y tapez pas de mot de passe.
 - Le certificat fabriqué par le PC est limité aux adresses de réseau domestique. Sa clé secrète reste dans `donnees` : ne partagez jamais ce dossier.
 - Votre voix est transcrite sur le PC et n'est pas enregistrée. Avec un service de conversation en ligne, le texte des questions libres et des derniers échanges lui est envoyé.
 - Un modèle de conversation ne peut proposer qu'ouvrir un raccourci, rechercher, commander la lecture ou le volume, jamais l'arrêt du PC, et seulement vos raccourcis existants. Tout le reste est ignoré.

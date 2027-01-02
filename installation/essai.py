@@ -145,6 +145,9 @@ def parcours_normal():
     verifier("téléphone relié", api("lier", {"code": pc["code"], "nom": "iPhone d'essai"})["cle"])
     time.sleep(4)
     photo("4-telephone-relie")
+    api("commande", {"action": "accueil", "arrivee": True})
+    time.sleep(6)
+    verifier("les premiers réglages restent devant", devant().startswith("HOME PC : premiers"), devant())
     api("pc/demarrage", {"actif": True, "accueil": False})
     verifier("démarrage avec Windows", "pythonw.exe" in (demarrage() or "") and str(APP) in demarrage(), demarrage())
     for lieu in (ps("[Environment]::GetFolderPath('Desktop')"), ps("[Environment]::GetFolderPath('Programs')")):
@@ -164,6 +167,9 @@ def parcours_normal():
     time.sleep(1)
     photo("6-reglages")
     verifier("réglages devant l'écran de la télé", devant().startswith("HOME PC : relier"), devant())
+    time.sleep(6)
+    api("commande", {"action": "accueil", "arrivee": True})
+    verifier("écran de la télé affiché à l'arrivée du téléphone", attendre(lambda: devant() == "HOME PC", 25), devant())
     verifier("un seul serveur", ps("(Get-NetTCPConnection -LocalPort 8080 -State Listen | Select -Expand OwningProcess -Unique | Measure-Object).Count") == "1")
 
     print("\n== Ne jamais remplacer une version plus récente ==")
@@ -188,7 +194,7 @@ def reprise_du_zip():
         ancien = pathlib.Path(f"C:/Essai{tour}/Mes affaires/HOME PC")
         shutil.copytree(ICI.parent / "HOME PC", ancien)
         s = ancien / "serveur.py"
-        s.write_text(s.read_text("utf-8").replace("VERSION = 24", "VERSION = 23"), "utf-8")
+        s.write_text(s.read_text("utf-8").replace("VERSION = 25", "VERSION = 24"), "utf-8")
         subprocess.Popen([str(ancien / "python/python.exe"), "-E", "-s", "-B", "-X", "utf8", str(ancien / "lancer.py"), "--discret"], cwd=ancien, creationflags=0x08000000)
         verifier("ancien lancé", attendre(lambda: api("etat")))
         api("lier", {"code": api("pc")["code"], "nom": "Mon iPhone"})
@@ -197,7 +203,7 @@ def reprise_du_zip():
         garde = (ancien / "donnees/appareils.json").read_text("utf-8")
         for _ in range(2):  # trois ouvertures presque en même temps, comme un double-clic répété
             subprocess.Popen([str(APP / "python/pythonw.exe"), "-E", "-s", "-B", "-X", "utf8", str(APP / "lancer.py"), "--application"], cwd=APP)
-        verifier("nouveau lancé", (lancer(APP, "--application", "--reglages") or {}).get("version") == 24)
+        verifier("nouveau lancé", (lancer(APP, "--application", "--reglages") or {}).get("version") == 25)
         pc = api("pc")
         verifier("appareil repris", [a["nom"] for a in pc["appareils"]] == ["Mon iPhone"], f"ancien : {garde} neuf : {(APP / 'donnees/appareils.json').read_text('utf-8')}")
         time.sleep(5)

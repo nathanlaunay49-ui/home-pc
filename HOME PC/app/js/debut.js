@@ -23,7 +23,7 @@
     z.dataset.cle = cle;
     $('#suite-ecoute').textContent = e.etat === 'absente' ? 'Continuer sans la voix' : 'Continuer';
     $('#suite-ecoute').className = e.etat === 'absente' ? 'bouton discret' : 'bouton plein';
-    if (e.etat === 'prete') z.replaceChildren(el('p', { class: 'fait' }, 'L’écoute est installée.'), el('p', { class: 'texte' }, 'Sur le téléphone, touchez le rond bleu : HOME PC vous guide pour autoriser le micro.'));
+    if (e.etat === 'prete') z.replaceChildren(el('p', { class: 'fait' }, 'L’écoute est installée.'), el('p', { class: 'texte' }, 'Sur le téléphone, touchez le rond bleu, puis parlez.'));
     else if (e.etat === 'installation') z.replaceChildren(el('p', {}, `Téléchargement en cours : ${e.progres} %`), el('progress', { max: 100, value: e.progres }));
     else z.replaceChildren(...[e.erreur && el('p', { class: 'erreur' }, e.erreur),
       el('button', { type: 'button', class: 'bouton plein', onclick: () => ordre('api/pc/ecoute', { ok: true }).then(actualiser, (x) => HP.message(x.message)) }, `Installer l’écoute (${e.taille} Mo)`)].filter(Boolean));
@@ -31,8 +31,8 @@
 
   const dessiner = (d) => {
     ecoute(d.ecoute);
-    if (d.lien !== lien || !$('#qr').hasChildNodes()) {
-      lien = d.lien;
+    if ((d.micro || d.lien) !== lien || !$('#qr').hasChildNodes()) {
+      lien = d.micro || d.lien;
       if (lien) {
         const q = qrcode(0, 'M');
         q.addData(lien);
@@ -57,7 +57,7 @@
   };
   const actualiser = async () => {
     try {
-      const r = await fetch('api/pc', { cache: 'no-store' });
+      const r = await fetch(etape < 4 ? 'api/pc?premiers-reglages' : 'api/pc', { cache: 'no-store' });
       if (r.status === 403) { $('#debut').replaceChildren(el('p', {}, 'Ouvrez cette page sur l’ordinateur où HOME PC est lancé.')); clearInterval(minuteur); return; }
       dessiner(await r.json());
       absences = 0;
@@ -70,9 +70,10 @@
     b.disabled = true;
     try {
       if (!$('#demarrage').disabled) await ordre('api/pc/demarrage', { actif: $('#demarrage').checked, accueil: $('#plein').checked });
-      $('#bilan').textContent = (relie ? 'Votre téléphone commande maintenant ce PC. Essayez d’y toucher YouTube. ' : 'Aucun téléphone n’est encore relié : le QR code vous attend dans les réglages. ')
+      $('#bilan').textContent = (relie ? 'L’écran de la télé va s’afficher. Essayez de toucher YouTube sur le téléphone. ' : 'Aucun téléphone n’est encore relié : le QR code vous attend dans les réglages. ')
         + ($('#demarrage').checked ? 'HOME PC se lancera tout seul avec Windows.' : 'Pensez à ouvrir HOME PC quand vous voulez l’utiliser.');
       aller(4);
+      if (relie) setTimeout(() => ordre('api/commande', { action: 'accueil' }).catch(() => {}), 4000);
     } catch (x) { HP.message(x.message); }
     b.disabled = false;
   };

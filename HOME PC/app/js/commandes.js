@@ -177,5 +177,7 @@
       await HP.connexion.tester();
       return r.nom;
     },
+    /* L'application vient de s'ouvrir, reliée par le QR code : le PC affiche l'écran de la télé. Sans effet ailleurs que sous Windows. */
+    accueillir: () => HP.connexion.appeler('api/commande', { action: 'accueil', arrivee: true }).catch(() => {}),
   };
 })();

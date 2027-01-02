@@ -47,17 +47,3 @@ jobs:
         with:
           name: captures-${{ matrix.partie }}
           path: installation/captures/
-  # Un brouillon, visible du propriétaire seulement : il contient le programme et les captures à relire.
-  deposer:
-    needs: essayer
-    if: always() && needs.essayer.result != 'skipped'
-    runs-on: ubuntu-24.04
-    permissions: { contents: write }
-    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: recu }
-      - run: |
-          cd recu && zip -qr ../captures.zip captures-* ; cd ..
-          gh release delete installation-essai --yes || true
-          gh release create installation-essai --draft --title "Essai de l'installation Windows" --notes "Brouillon automatique." --target "$GITHUB_SHA" recu/programme/HOME-PC-Installation.exe captures.zip

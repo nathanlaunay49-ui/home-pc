@@ -4,7 +4,7 @@
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const android = /Android/.test(ua), safari = !/CriOS|FxiOS|EdgiOS|GSA\//.test(ua);
-  let affiche = '';
+  let affiche = '', direct = false;
 
   /* L'icône se charge seulement si le téléphone fait confiance à ce PC. */
   const confiance = () => new Promise((ok) => {
@@ -36,6 +36,7 @@
     }
     if (!HP.connexion.sur) { montrer('sans', el('h2', {}, 'Connexion sécurisée indisponible'), el('p', { class: 'texte' }, 'Fermez HOME PC sur le PC, relancez-le, puis recommencez.')); return; }
     if (await confiance()) {
+      if (direct) { direct = false; await entrer(); } /* déjà préparé : rien à toucher */
       montrer('pret', el('h2', {}, 'Tout est prêt'), el('p', { class: 'fait' }, 'Cet appareil fait confiance à votre PC.'), bouton('Ouvrir HOME PC avec le micro'), icone());
     } else if (ios) {
       montrer('ios', el('h2', {}, 'Préparer le micro'),
@@ -63,10 +64,12 @@
   const arrivee = async () => {
     const code = (location.hash.match(/^#lier=([\w-]+)$/) || [])[1];
     if (code) {
+      direct = true;
       history.replaceState(null, '', location.pathname);
       if (await HP.connexion.tester() !== 'relie') await HP.connexion.relier(code).catch(() => {});
     }
     await verifier();
+    direct = false;
   };
   arrivee();
   let occupe = false;
