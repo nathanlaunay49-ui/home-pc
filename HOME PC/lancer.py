@@ -93,12 +93,11 @@ def prevenir(message, application):
 
 
 def deja_relie():
-    """Un appareil est-il relié au HOME PC déjà lancé ?"""
+    """Un appareil est-il relié à ce HOME PC ? Lu dans son fichier : la réponse est immédiate."""
     try:
-        with LOCAL.open(f"http://127.0.0.1:{PORT}/api/pc", timeout=8) as r:
-            return bool(json.load(r)["appareils"])
-    except (OSError, ValueError, KeyError, TypeError):
-        return True
+        return bool(json.loads(JOURNAL.with_name("appareils.json").read_text("utf-8")))
+    except (OSError, ValueError):
+        return False
 
 
 def montrer_reglages(relie):
